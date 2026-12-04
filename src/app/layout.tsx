@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import AnimatedFavicon from "@/components/site/AnimatedFavicon";
 
 const mono = localFont({
   src: "./fonts/martian-mono-latin-standard-normal.woff2",
@@ -41,7 +42,6 @@ export const metadata: Metadata = {
     template: "%s · Kayode Kolawole",
   },
   description,
-  icons: { icon: "/icon.png" },
   // Preview deploys (like next.kaythekreative.dev on the redesign branch) stay out of search.
   robots: process.env.VERCEL_ENV === "preview" ? { index: false, follow: false } : undefined,
   openGraph: {
@@ -61,7 +61,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${mono.variable} ${sans.variable} ${serif.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <AnimatedFavicon />
+      </body>
     </html>
   );
 }
