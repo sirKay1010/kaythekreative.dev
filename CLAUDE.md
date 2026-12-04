@@ -1,6 +1,8 @@
-# Kay's portfolio: Kay the Engineer / Kay the kreative
+# kaythekreative.dev: Kay the Engineer / Kay the kreative
 
 Personal site for Kayode "Kay" Kolawole. One person, two sides: a software engineer (KayTheEngineer) and a photographer and filmmaker (kaythekreative). Target launch: **31 December 2026**.
+
+**Name and domain: kaythekreative.dev** (decided December 2026, available). The name is the kreative side and the `.dev` is the engineer side, so the URL itself is both. The project, package and repo all use this name.
 
 ## The concept
 
@@ -68,7 +70,7 @@ Search the code for `PLACEHOLDER`.
 
 1. **Kay Wrapped 2026:** a tap-through, story-style year in review in the Spotify style.
 2. Real footage and photos on the kreative side.
-3. Domain. Shortlist: kaythe.com, or kaythe.dev / kaythe.co (`/engineer` and `/kreative` read as "Kay the ___"). Alternatives: kaykolawole.com, plus kaythekreative.com as a redirect.
+3. Domain: register **kaythekreative.dev** and point it at the deployment.
 4. Polish, mobile QA, performance pass, launch.
 
 ## Commands

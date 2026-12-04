@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     template: "%s · Kayode Kolawole",
   },
   description,
-  icons: { icon: "/my-portfolio-icon.png" },
+  icons: { icon: "/icon.png" },
   openGraph: {
     type: "website",
     title: "Kay the Engineer, Kay the kreative",
