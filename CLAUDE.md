@@ -6,8 +6,10 @@ Personal site for Kayode "Kay" Kolawole. One person, two sides: a software engin
 
 **Same Kay, turned over. Pick a side.** (This echoes a line on the OrderUp site, which Kay built: "the same object, turned over. Pick your side.")
 
-- The landing (`/`) is split down the middle by the stem of a giant geometric K. Its stem is structure (engineer, left) and its arms open out to the right (kreative).
-- Moving the cursor makes that side open wider. "Kay the ____" decodes between ENGINEER (Martian Mono) and *kreative* (Fraunces italic). Clicking a side, or swiping on mobile, swings the K open and routes to `/engineer` or `/kreative`.
+- The landing (`/`) is a split screen: blueprint (engineer) on the left, ember (kreative) on the right, so first-time visitors see two sides at a glance.
+- One particle mark floats in the centre and turns over as you lean (igloo-style dissolve and re-form): `</>` on the engineer side, a camera on the kreative side. Halfway through the turn, edge on to the seam, the particles stand up as the K. The K is the hinge, not the hero (Kay is unsure about its weight; keep it small and brief). Particles left of the seam render as cyan pixels, right of it as warm bokeh. The seam slides toward whichever side is showing.
+- Cursor: left third `</>`, middle the K, right third camera. Mobile: swipe to turn, tap a side. Left alone it loops K, `</>`, K, camera. Clicking a side blows the mark apart and routes to `/engineer` or `/kreative`.
+- Headline: "KAY THE" (mono, full cream) on its own line above the decoding word, ENGINEER (Martian Mono) or *kreative* (Fraunces italic). Top left is Kay's name, top right is "kaythekreative". No CV or email links on the landing: those live inside each side.
 - Both sides carry a "turn it over" switch to the other side.
 
 ## Kay's decisions (don't relitigate without asking)
@@ -30,13 +32,14 @@ Personal site for Kayode "Kay" Kolawole. One person, two sides: a software engin
 ## Structure
 
 ```
-src/app/page.tsx              landing → components/hinge/Hinge.tsx
+src/app/page.tsx              landing → components/landing/Landing.tsx
 src/app/engineer/page.tsx     blueprint "sheets": hero, work, hire, experience, tools, contact
 src/app/kreative/page.tsx     scene, intro, gallery, booking offers, contact
 src/app/opengraph-image.tsx   social preview image
 src/lib/content.ts            ALL copy and data. Edit here first.
-src/lib/shapes.ts             particle shapes (Lucide outlines plus the K)
-src/components/hinge/         Hinge.tsx (rAF loop, no re-renders), kGeometry.ts (the K path)
+src/lib/shapes.ts             particle shapes (Lucide outlines, the K, and marks: code, camera)
+src/lib/kGeometry.ts          the solid geometric K path (KGlyph, social preview image)
+src/components/landing/       Landing.tsx (canvas rAF loop, no re-renders), kit.tsx (headline, chrome, helpers)
 src/components/SocialMorph.tsx   canvas particle morph plus label carousel
 src/components/ScrambleText.tsx  decode text effect
 src/components/site/          SideNav, ContactForm (Formspree), SiteFooter, KGlyph

@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { kPath } from "@/components/hinge/kGeometry";
+import { kPath } from "@/lib/kGeometry";
 
 export const alt = "Kay the Engineer, Kay the kreative";
 export const size = { width: 1200, height: 630 };

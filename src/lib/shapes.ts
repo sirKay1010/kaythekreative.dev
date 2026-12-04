@@ -35,19 +35,59 @@ export const shapeStroke: Partial<Record<SocialShape, number>> = { k: 3.4 };
  * Sample `count` points (normalised to -1..1) from a shape's stroked outline.
  */
 export function sampleShape(shape: SocialShape, count: number, res = 160): Float32Array {
+  return samplePaths(shapePaths[shape], count, { stroke: shapeStroke[shape] ?? 2.3, res });
+}
+
+/** The landing marks, one per side (24 unit Lucide space). */
+export const marks = {
+  code: ["m18 16 4-4-4-4", "m6 8-4 4 4 4", "m14.5 4-5 16"],
+  // A simple camera: body with a viewfinder hump, a two ring lens, flash and shutter button.
+  camera: [
+    "M2 9a2 2 0 0 1 2-2h3l1.5-2.5h7L17 7h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z",
+    "M7.8 13.5a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0-8.4 0",
+    "M10.6 13.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0",
+    "M18.6 10h.01",
+    "M3.6 5.2h2",
+  ],
+};
+
+type SampleOpts = { stroke?: number; res?: number; unit?: number };
+
+/**
+ * Sample points (normalised to -1..1) from SVG path strings drawn in a `unit` x `unit` box.
+ */
+export function samplePaths(paths: string[], count: number, opts: SampleOpts = {}): Float32Array {
+  const { stroke = 2.3, res = 160, unit = 24 } = opts;
+  return sampleDrawing(
+    (ctx) => {
+      ctx.lineWidth = stroke;
+      for (const d of paths) ctx.stroke(new Path2D(d));
+    },
+    count,
+    { res, unit },
+  );
+}
+
+/**
+ * Sample points from anything drawn with white strokes or fills on a `unit` x `unit` canvas.
+ */
+function sampleDrawing(
+  draw: (ctx: CanvasRenderingContext2D) => void,
+  count: number,
+  { res = 200, unit = 24 }: { res?: number; unit?: number } = {},
+): Float32Array {
   const out = new Float32Array(count * 2);
   if (typeof document === "undefined") return out;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = res;
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   if (!ctx) return out;
-  const s = res / 24;
-  ctx.scale(s, s);
+  ctx.scale(res / unit, res / unit);
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  ctx.lineWidth = shapeStroke[shape] ?? 2.3;
   ctx.strokeStyle = "#fff";
-  for (const d of shapePaths[shape]) ctx.stroke(new Path2D(d));
+  ctx.fillStyle = "#fff";
+  draw(ctx);
 
   const data = ctx.getImageData(0, 0, res, res).data;
   const hits: number[] = [];
@@ -57,6 +97,7 @@ export function sampleShape(shape: SocialShape, count: number, res = 160): Float
     }
   }
   const n = hits.length / 2;
+  if (!n) return out;
   for (let i = 0; i < count; i++) {
     const j = Math.floor(Math.random() * n) * 2;
     // jitter inside the pixel so particles never stack on a lattice

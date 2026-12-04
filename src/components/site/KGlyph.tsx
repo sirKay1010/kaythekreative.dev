@@ -1,4 +1,4 @@
-import { kPath } from "@/components/hinge/kGeometry";
+import { kPath } from "@/lib/kGeometry";
 
 const D = kPath(7, 2, 20, 3.4, 43, 52);
 

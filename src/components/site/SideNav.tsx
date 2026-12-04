@@ -26,7 +26,7 @@ export default function SideNav({ side }: { side: Side }) {
       }`}
     >
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-5 md:px-8">
-        <Link href="/" className="flex items-center gap-2.5" aria-label="Back to the hinge">
+        <Link href="/" className="flex items-center gap-2.5" aria-label="Back to the start">
           <KGlyph className="size-5" />
           <span className={eng ? "font-mono text-[11px] uppercase tracking-[0.25em]" : "font-serif text-lg italic"}>
             {eng ? "Kay the Engineer" : "Kay the kreative"}
