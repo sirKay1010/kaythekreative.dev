@@ -1,6 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+
+const REDUCED = "(prefers-reduced-motion: reduce)";
+const subscribeReduced = (cb: () => void) => {
+  const mq = window.matchMedia(REDUCED);
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+};
+const getReduced = () => window.matchMedia(REDUCED).matches;
+const getReducedOnServer = () => false;
 
 const SETS = {
   code: "01<>/{}[]=+#_*",
@@ -21,10 +30,11 @@ export default function ScrambleText({ text, charset = "mixed", duration = 650, 
   const [shown, setShown] = useState(text);
   const frame = useRef(0);
   const from = useRef(text);
+  // With reduced motion the text is rendered as is, so there is nothing to animate or sync.
+  const reduced = useSyncExternalStore(subscribeReduced, getReduced, getReducedOnServer);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setShown(text);
+    if (reduced) {
       from.current = text;
       return;
     }
@@ -55,11 +65,11 @@ export default function ScrambleText({ text, charset = "mixed", duration = 650, 
     cancelAnimationFrame(frame.current);
     frame.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame.current);
-  }, [text, charset, duration, replayKey]);
+  }, [text, charset, duration, replayKey, reduced]);
 
   return (
     <span className={className} aria-label={text}>
-      <span aria-hidden>{shown}</span>
+      <span aria-hidden>{reduced ? text : shown}</span>
     </span>
   );
 }

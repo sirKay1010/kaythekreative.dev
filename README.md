@@ -18,7 +18,7 @@ The landing is a split screen, with a blueprint on the left and ember on the rig
 
 ## Stack
 
-- [Next.js 15](https://nextjs.org) (App Router) and TypeScript
+- [Next.js 16](https://nextjs.org) (App Router, Turbopack) and TypeScript
 - Tailwind CSS 4
 - Canvas 2D particle effects, with no WebGL or animation library, to keep pages light on mobile data
 - Self-hosted fonts: Martian Mono, Fraunces and Instrument Sans
