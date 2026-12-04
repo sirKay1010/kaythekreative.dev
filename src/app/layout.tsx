@@ -42,6 +42,8 @@ export const metadata: Metadata = {
   },
   description,
   icons: { icon: "/icon.png" },
+  // Preview deploys (like next.kaythekreative.dev on the redesign branch) stay out of search.
+  robots: process.env.VERCEL_ENV === "preview" ? { index: false, follow: false } : undefined,
   openGraph: {
     type: "website",
     title: "Kay the Engineer, Kay the kreative",
