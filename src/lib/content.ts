@@ -75,8 +75,16 @@ export const engineerOffers: Offer[] = [
     title: "An extra pair of hands",
     body:
       "Contract engineering inside your team on .NET, Blazor, React or Next.js. Features, tests, deployment scripts, the unglamorous bits included.",
-    proof: "207 tests on one product",
+    proof: "Inside teams at GTBank, Platr and KoladTech",
   },
+];
+
+// The engineer hero's numbers: general, never about one product.
+export const engineerStats = [
+  { value: "5", label: "products shipped since 2024" }, // PLACEHOLDER: confirm, OrderUp and House of Shalie are in progress
+  { value: "3+", label: "years building for production" },
+  { value: "5", label: "teams built with since 2021" }, // from the experience list below
+  { value: "2", label: "countries, and remote anywhere" }, // Nigeria and The Gambia
 ];
 
 export type Project = {
@@ -103,7 +111,8 @@ export const projects: Project[] = [
     summary:
       "The bank's merchant QR-payments platform: a staff portal for onboarding merchants and a merchant portal for tracking and reconciling payments.",
     stack: [".NET 10", "ASP.NET Core", "EF Core", "SQL Server", "xUnit"],
-    stat: { value: "734", label: "merchants in six months" },
+    // GTQR results only as relative measures Kay has given (e.g. "40%" / "faster onboarding"),
+    // never raw counts. PLACEHOLDER until he shares one.
     confidential: true,
   },
   {
@@ -164,7 +173,7 @@ export const experience: Role[] = [
     when: "Apr 2026 to now",
     title: "Software Engineer",
     org: "GTBank (GTCO) Gambia",
-    note: "Led GTQR end to end: architecture, security, 207 automated tests, deployment and UAT.",
+    note: "Led GTQR end to end: architecture, security, automated testing, deployment and UAT.",
   },
   {
     when: "Nov 2025 to now",
@@ -266,7 +275,7 @@ export const landingPeek = {
       '  open: "contract work",',
       "};",
     ],
-    stat: { value: "734", label: "merchants in six months" },
+    stat: { value: "3+", label: "years building for production" },
     open: "Available for contract work",
     reach: "Remote · open to travel",
     coords: "13.4° N · 16.6° W", // roughly Greater Banjul

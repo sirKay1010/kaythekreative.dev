@@ -1,5 +1,6 @@
 import Link from "next/link";
 import KGlyph from "./KGlyph";
+import SectionNav from "./SectionNav";
 import type { Side } from "@/lib/content";
 
 const LINKS: Record<Side, { href: string; label: string }[]> = {
@@ -33,15 +34,7 @@ export default function SideNav({ side }: { side: Side }) {
           </span>
         </Link>
         <nav className="flex items-center gap-5 md:gap-7">
-          <ul className={`hidden gap-6 md:flex ${eng ? "font-mono text-[11px] uppercase tracking-[0.2em]" : "text-sm"}`}>
-            {LINKS[side].map((l) => (
-              <li key={l.href}>
-                <a href={l.href} className={eng ? "hover:text-eng-accent" : "hover:text-kre-gold"}>
-                  {l.label}
-                </a>
-              </li>
-            ))}
-          </ul>
+          <SectionNav side={side} links={LINKS[side]} />
           <Link
             href={`/${other}`}
             className={`group flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs transition ${

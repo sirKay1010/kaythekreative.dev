@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Image from "next/image";
 import SideNav from "@/components/site/SideNav";
 import SiteFooter from "@/components/site/SiteFooter";
 import ContactForm from "@/components/site/ContactForm";
 import GtqrMock from "@/components/engineer/GtqrMock";
-import { education, engineerOffers, experience, person, projects, stack, taglines } from "@/lib/content";
+import SheetTransition from "@/components/engineer/SheetTransition";
+import CursorTrail from "@/components/engineer/CursorTrail";
+import { education, engineerOffers, engineerStats, experience, person, projects, stack, taglines } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Kay the Engineer",
@@ -12,31 +15,64 @@ export const metadata: Metadata = {
     "Contract software engineer for fintech platforms, websites with a point of view and AI assistants with guardrails. Currently leading GTQR at GTBank Gambia.",
 };
 
-function Sheet({ n, label }: { n: string; label: string }) {
+/*
+ * The engineer side is a set of drawing sheets on a drafting table. The blueprint grid is the
+ * table: it stays put behind everything. The cover (sheet 01) sits on the open grid; every
+ * section after it is a solid sheet laid on top, so long text reads on a plain dark ground
+ * and the grid only shows in the margins. Moving between sheets is a sheet change
+ * (SheetTransition), and the cursor leaves a faint pixel trail (CursorTrail).
+ */
+
+const SHEETS = "05";
+
+/** A soft dark clearing behind text that sits straight on the grid. */
+function Clearing() {
   return (
-    <p className="mb-6 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.25em] text-eng-accent">
-      <span>Sheet {n}</span>
-      <span className="h-px w-10 bg-eng-accent/50" />
-      <span className="text-eng-dim">{label}</span>
-    </p>
+    <span
+      aria-hidden
+      className="absolute -inset-x-10 -inset-y-10 -z-10 bg-[radial-gradient(closest-side,rgb(11_13_15/0.94),rgb(11_13_15/0.7)_55%,transparent)]"
+    />
   );
 }
 
-const STATS = [
-  { v: "734", l: "merchants on GTQR in six months" },
-  { v: "207", l: "automated tests on one product" },
-  { v: "5", l: "products shipped since 2024" },
-  { v: "3+", l: "years building for production" },
-];
+function Sheet({ id, n, label, className = "", children }: { id: string; n: string; label: string; className?: string; children: ReactNode }) {
+  return (
+    <section id={id} data-sheet={n} data-label={label} tabIndex={-1} className="mx-auto max-w-7xl scroll-mt-20 px-2 py-5 outline-none md:px-6 md:py-8">
+      <div className="sheet-frame relative border border-eng-line bg-eng-bg px-5 pb-16 pt-12 md:px-10 md:pb-20 md:pt-14 lg:px-14">
+        {/* registration corners, like the edge of a printed sheet */}
+        <span aria-hidden className="brackets pointer-events-none absolute -inset-px text-eng-accent/45 [--b:14px]" />
+        <p className="mb-10 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.25em] text-eng-accent">
+          <span>Sheet {n}</span>
+          <span className="h-px w-10 bg-eng-accent/50" />
+          <span className="text-eng-dim">{label}</span>
+        </p>
+        <div className={className}>{children}</div>
+        <p aria-hidden className="absolute bottom-4 right-5 font-mono text-[10px] uppercase tracking-[0.2em] text-eng-dim/70">
+          {n} / {SHEETS}
+        </p>
+      </div>
+    </section>
+  );
+}
 
 export default function EngineerPage() {
   return (
-    <div className="blueprint min-h-svh text-eng-ink">
+    <div className="min-h-svh text-eng-ink">
+      {/* the drafting table: fixed, so the sheets slide over it */}
+      <div aria-hidden className="blueprint fixed inset-0 -z-10" />
       <SideNav side="engineer" />
+      <SheetTransition />
+      <CursorTrail />
 
-      {/* ---------- HERO ---------- */}
-      <section className="relative mx-auto grid min-h-[94svh] max-w-7xl content-center gap-14 px-5 pb-16 pt-28 md:px-8 lg:grid-cols-[1.4fr_1fr]">
-        <div>
+      {/* ---------- 01 COVER ---------- */}
+      <section
+        id="top"
+        data-sheet="01"
+        data-label="Kay the Engineer"
+        className="relative mx-auto grid min-h-[94svh] max-w-7xl content-center gap-14 px-5 pb-16 pt-28 md:px-8 lg:grid-cols-[1.4fr_1fr]"
+      >
+        <div className="relative isolate">
+          <Clearing />
           <p className="mb-8 font-mono text-[11px] uppercase tracking-[0.25em] text-eng-dim">
             KAY/ENG · Software engineer · {person.location} · Remote OK
           </p>
@@ -45,7 +81,7 @@ export default function EngineerPage() {
             <br />
             that <span className="text-eng-accent">work.</span>
           </h1>
-          <p className="mt-8 max-w-xl text-lg leading-relaxed text-eng-ink/80">
+          <p className="mt-8 max-w-xl text-lg leading-relaxed text-eng-ink/90">
             Contract engineer for fintech platforms, websites with a point of view, and AI assistants that stay inside
             the lines. Right now I&apos;m leading GTQR, the merchant payments platform at GTBank Gambia.
           </p>
@@ -53,25 +89,33 @@ export default function EngineerPage() {
             <a href="#contact" className="bg-eng-accent px-6 py-3.5 font-mono text-xs font-medium uppercase tracking-[0.2em] text-eng-bg transition hover:bg-eng-ink">
               Start a build →
             </a>
-            <a href={person.cv} target="_blank" rel="noopener" className="border border-eng-line px-6 py-3.5 font-mono text-xs uppercase tracking-[0.2em] transition hover:border-eng-ink">
+            <a
+              href={person.cv}
+              target="_blank"
+              rel="noopener"
+              className="border border-eng-line bg-eng-bg px-6 py-3.5 font-mono text-xs uppercase tracking-[0.2em] transition hover:border-eng-ink"
+            >
               Download CV
             </a>
           </div>
         </div>
 
-        {/* dimension-line stats */}
-        <dl className="self-end">
-          {STATS.map((s) => (
-            <div key={s.l} className="group relative border-l border-eng-line py-4 pl-6">
-              <span className="absolute -left-[3px] top-1/2 size-[5px] -translate-y-1/2 bg-eng-accent" />
-              <dt className="font-mono text-4xl font-medium tracking-[-0.04em] md:text-5xl">{s.v}</dt>
-              <dd className="mt-1 font-mono text-[11px] uppercase tracking-[0.18em] text-eng-dim">{s.l}</dd>
-            </div>
-          ))}
-        </dl>
+        {/* dimension-line stats: general numbers, never one product's */}
+        <div className="relative isolate self-end">
+          <Clearing />
+          <dl>
+            {engineerStats.map((s) => (
+              <div key={s.label} className="relative border-l border-eng-line py-4 pl-6">
+                <span className="absolute -left-[3px] top-1/2 size-[5px] -translate-y-1/2 bg-eng-accent" />
+                <dt className="font-mono text-4xl font-medium tracking-[-0.04em] md:text-5xl">{s.value}</dt>
+                <dd className="mt-1 font-mono text-[11px] uppercase tracking-[0.18em] text-eng-ink/70">{s.label}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
 
         {/* drawing title block */}
-        <div className="grid grid-cols-2 border border-eng-line font-mono text-[10px] uppercase tracking-[0.18em] text-eng-dim md:grid-cols-4 lg:col-span-2">
+        <div className="grid grid-cols-2 border border-eng-line bg-eng-bg font-mono text-[10px] uppercase tracking-[0.18em] text-eng-dim md:grid-cols-4 lg:col-span-2">
           {[
             ["Drawn by", "K. Kolawole"],
             ["Based", person.location],
@@ -86,9 +130,8 @@ export default function EngineerPage() {
         </div>
       </section>
 
-      {/* ---------- WORK ---------- */}
-      <section id="work" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-24 md:px-8">
-        <Sheet n="02" label="Selected work" />
+      {/* ---------- 02 WORK ---------- */}
+      <Sheet id="work" n="02" label="Selected work">
         <h2 className="mb-14 max-w-3xl text-4xl leading-tight tracking-tight md:text-5xl">
           Payments, products and websites. Shipped, and still standing.
         </h2>
@@ -113,15 +156,15 @@ export default function EngineerPage() {
                 {p.stat && (
                   <p className="mt-6">
                     <span className="font-mono text-3xl text-eng-accent">{p.stat.value}</span>
-                    <span className="ml-2 text-sm text-eng-dim">{p.stat.label}</span>
+                    <span className="ml-2 text-sm text-eng-ink/70">{p.stat.label}</span>
                   </p>
                 )}
               </div>
               <div className="md:col-span-3">
-                <p className="leading-relaxed text-eng-ink/80">{p.summary}</p>
+                <p className="leading-relaxed text-eng-ink/90">{p.summary}</p>
                 <ul className="mt-5 flex flex-wrap gap-1.5">
                   {p.stack.map((t) => (
-                    <li key={t} className="border border-eng-line px-2 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-eng-dim">
+                    <li key={t} className="border border-eng-line px-2 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-eng-ink/70">
                       {t}
                     </li>
                   ))}
@@ -145,81 +188,73 @@ export default function EngineerPage() {
             </li>
           ))}
         </ol>
-      </section>
+      </Sheet>
 
-      {/* ---------- HIRE ---------- */}
-      <section id="hire" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-24 md:px-8">
-        <Sheet n="03" label="Contract work" />
+      {/* ---------- 03 HIRE ---------- */}
+      <Sheet id="hire" n="03" label="Contract work">
         <h2 className="mb-14 max-w-3xl text-4xl leading-tight tracking-tight md:text-5xl">
           Hire me for the build, or for the bits nobody else wants to own.
         </h2>
         <div className="grid border-l border-t border-eng-line md:grid-cols-2">
           {engineerOffers.map((o) => (
-            <article key={o.code} className="relative border-b border-r border-eng-line bg-eng-bg/40 p-8 transition hover:bg-eng-raise">
+            <article key={o.code} className="relative border-b border-r border-eng-line p-8 transition hover:bg-eng-raise">
               <p className="font-mono text-5xl font-medium tracking-[-0.06em] text-eng-line [-webkit-text-stroke:1px_rgb(111_211_255/0.6)]">
                 {o.code}
               </p>
               <h3 className="mt-6 text-2xl tracking-tight">{o.title}</h3>
-              <p className="mt-3 leading-relaxed text-eng-ink/75">{o.body}</p>
+              <p className="mt-3 leading-relaxed text-eng-ink/90">{o.body}</p>
               <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.16em] text-eng-accent">↳ {o.proof}</p>
             </article>
           ))}
         </div>
-      </section>
+      </Sheet>
 
-      {/* ---------- EXPERIENCE ---------- */}
-      <section id="experience" className="mx-auto grid max-w-7xl scroll-mt-20 gap-16 px-5 py-24 md:px-8 lg:grid-cols-[1.5fr_1fr]">
-        <div>
-          <Sheet n="04" label="Experience" />
-          <ol className="border-t border-eng-line">
-            {experience.map((r) => (
-              <li key={r.org} className="grid gap-2 border-b border-eng-line py-6 md:grid-cols-[170px_1fr] md:gap-8">
-                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-eng-dim">{r.when}</p>
-                <div>
-                  <h3 className="text-xl tracking-tight">
-                    {r.title} <span className="text-eng-dim">at</span> {r.org}
-                  </h3>
-                  <p className="mt-1.5 text-eng-ink/70">{r.note}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-        <div>
-          <Sheet n="05" label="Tools" />
-          <dl className="grid gap-6">
-            {Object.entries(stack).map(([k, v]) => (
-              <div key={k}>
-                <dt className="mb-2 font-mono text-[11px] uppercase tracking-[0.2em] text-eng-dim">{k}</dt>
-                <dd className="flex flex-wrap gap-1.5">
-                  {v.map((t) => (
-                    <span key={t} className="border border-eng-line px-2 py-1 font-mono text-[11px] text-eng-ink/85">
-                      {t}
-                    </span>
-                  ))}
-                </dd>
+      {/* ---------- 04 EXPERIENCE AND TOOLS ---------- */}
+      <Sheet id="experience" n="04" label="Experience and tools" className="grid gap-16 lg:grid-cols-[1.5fr_1fr]">
+        <ol className="border-t border-eng-line">
+          {experience.map((r) => (
+            <li key={r.org} className="grid gap-2 border-b border-eng-line py-6 md:grid-cols-[170px_1fr] md:gap-8">
+              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-eng-dim">{r.when}</p>
+              <div>
+                <h3 className="text-xl tracking-tight">
+                  {r.title} <span className="text-eng-dim">at</span> {r.org}
+                </h3>
+                <p className="mt-1.5 leading-relaxed text-eng-ink/85">{r.note}</p>
               </div>
-            ))}
-            <div>
-              <dt className="mb-2 font-mono text-[11px] uppercase tracking-[0.2em] text-eng-dim">Education</dt>
-              {education.map((e) => (
-                <dd key={e} className="text-sm leading-7 text-eng-ink/80">
-                  {e}
-                </dd>
-              ))}
+            </li>
+          ))}
+        </ol>
+        <dl className="grid content-start gap-6">
+          {Object.entries(stack).map(([k, v]) => (
+            <div key={k}>
+              <dt className="mb-2 font-mono text-[11px] uppercase tracking-[0.2em] text-eng-dim">{k}</dt>
+              <dd className="flex flex-wrap gap-1.5">
+                {v.map((t) => (
+                  <span key={t} className="border border-eng-line px-2 py-1 font-mono text-[11px] text-eng-ink/90">
+                    {t}
+                  </span>
+                ))}
+              </dd>
             </div>
-          </dl>
-        </div>
-      </section>
+          ))}
+          <div>
+            <dt className="mb-2 font-mono text-[11px] uppercase tracking-[0.2em] text-eng-dim">Education</dt>
+            {education.map((e) => (
+              <dd key={e} className="text-sm leading-7 text-eng-ink/90">
+                {e}
+              </dd>
+            ))}
+          </div>
+        </dl>
+      </Sheet>
 
-      {/* ---------- CONTACT ---------- */}
-      <section id="contact" className="mx-auto grid max-w-7xl scroll-mt-20 gap-12 px-5 py-24 md:px-8 lg:grid-cols-[1fr_1.3fr]">
+      {/* ---------- 05 CONTACT ---------- */}
+      <Sheet id="contact" n="05" label="Contact" className="grid gap-12 lg:grid-cols-[1fr_1.3fr]">
         <div>
-          <Sheet n="06" label="Contact" />
           <h2 className="font-mono text-[clamp(36px,5vw,72px)] font-medium uppercase leading-[0.95] tracking-[-0.06em]">
             Start a <span className="text-eng-accent">build.</span>
           </h2>
-          <p className="mt-6 max-w-md text-eng-ink/75">
+          <p className="mt-6 max-w-md leading-relaxed text-eng-ink/90">
             Tell me what you need and when you need it. Contract, remote or on-site. {taglines.engineer}
           </p>
           <a href={`mailto:${person.email}?subject=%5BBuild%5D%20`} className="mt-6 inline-block font-mono text-sm text-eng-accent underline-offset-4 hover:underline">
@@ -227,7 +262,7 @@ export default function EngineerPage() {
           </a>
         </div>
         <ContactForm side="engineer" />
-      </section>
+      </Sheet>
 
       <SiteFooter side="engineer" />
     </div>

@@ -19,7 +19,8 @@ Personal site for Kayode "Kay" Kolawole. One person, two sides: a software engin
 
 - Both halves get equal weight. The engineer side leans toward **freelance and contract work**. Visitors on either side should be able to reach out for that side's work.
 - Kay is remote and open to travel. He currently works at GTBank (GTCO) Gambia.
-- **GTQR is confidential.** Never show real screens. Use the blurred, invented mock (`GtqrMock.tsx`). The site only uses figures already on his CV (734 merchants in six months, 207 tests). Check with Kay before adding any more detail.
+- **GTQR is confidential.** Never show real screens. Use the blurred, invented mock (`GtqrMock.tsx`). No raw figures for GTQR anywhere (no merchant counts, test counts or totals): results only as relative measures, such as a percentage improvement, and only ones Kay has given. Check with Kay before adding any more detail.
+- The engineer hero's numbers are general (products, years, teams, countries), never about one product.
 - JusGiveaway is credited as a small team. Kay led the front end and did some backend work.
 - BeepR and the old portfolio card are gone.
 - "Cool, creative and functional." **Absolutely no AI defaults or generic template looks.** Every section needs a real idea behind it.
@@ -36,7 +37,7 @@ Personal site for Kayode "Kay" Kolawole. One person, two sides: a software engin
 
 ```
 src/app/page.tsx              landing → components/landing/Landing.tsx
-src/app/engineer/page.tsx     blueprint "sheets": hero, work, hire, experience, tools, contact
+src/app/engineer/page.tsx     drawing sheets on a fixed grid: cover, work, hire, experience and tools, contact
 src/app/kreative/page.tsx     scene, intro, gallery, booking offers, contact
 src/app/opengraph-image.tsx   social preview image
 src/lib/content.ts            ALL copy and data. Edit here first.
@@ -46,12 +47,13 @@ src/components/landing/       Landing.tsx (canvas rAF loop, no re-renders), kit.
                               tilt.ts (phone tilt against gravity), Peek.tsx (the pieces of each side's world)
 src/components/SocialMorph.tsx   canvas particle morph plus label carousel
 src/components/ScrambleText.tsx  decode text effect
-src/components/site/          SideNav, ContactForm (Formspree), SiteFooter, KGlyph
+src/components/engineer/      GtqrMock, SheetTransition (sheet change between sections), CursorTrail
+src/components/site/          SideNav, SectionNav (sliding marker), ContactForm (Formspree), SiteFooter, KGlyph
 ```
 
 ## Design system
 
-- **Engineer:** graphite `#0b0d0f`, blueprint grid (`.blueprint`), cyan accent `#6fd3ff`, Martian Mono for display and labels. Motifs: drawing title block, dimension lines, sheet numbers, snapping crosshair.
+- **Engineer:** graphite `#0b0d0f`, blueprint grid (`.blueprint`), cyan accent `#6fd3ff`, Martian Mono for display and labels. Motifs: drawing title block, dimension lines, sheet numbers, snapping crosshair. Readability: long text sits on solid sheets laid over the grid, never straight on it (the cover uses a soft clearing behind its text).
 - **Kreative:** ember `#170c08`, film grain (`.grain`), coral `#ff7a4d` and gold `#f2b562`, Fraunces italic with the SOFT axis. Motifs: light leaks, viewfinder, REC timecode, glowing chips (`.chip-rim`).
 - **Shared:** cream `#f3ede4` for the K. Instrument Sans for body text.
 - Fonts are self-hosted in `src/app/fonts` via `next/font/local`.
@@ -68,6 +70,7 @@ Search the code for `PLACEHOLDER`.
 - Placeholder lines: "Golden hour, somewhere in Banjul" and "Booking shoots for 2027".
 - `public/resume.pdf` is the old 2025 CV and includes a phone number. Replace it with the new CV.
 - Confirm "5 products shipped since 2024", since OrderUp and House of Shalie are still in progress.
+- A relative measure for GTQR (for example a percentage improvement), if Kay wants one on the GTQR card.
 
 ## Next up
 

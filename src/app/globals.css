@@ -137,6 +137,38 @@ body {
     background-repeat: no-repeat;
   }
 
+  /* Engineer: changing sheet (SheetTransition.tsx). A fresh sheet is drawn down over the
+     page behind a scan line, named, then lifted away to reveal where you landed. */
+  .sheet-swap {
+    visibility: hidden;
+  }
+  .sheet-swap[data-phase="cover"],
+  .sheet-swap[data-phase="reveal"] {
+    visibility: visible;
+  }
+  .sheet-swap[data-phase="cover"] .sheet-swap-cover {
+    animation: swap-in 420ms var(--ease-hinge) both;
+  }
+  .sheet-swap[data-phase="reveal"] .sheet-swap-cover {
+    animation: swap-out 520ms var(--ease-hinge) both;
+  }
+  .sheet-swap[data-phase="cover"] .sheet-swap-edge {
+    animation: swap-edge 420ms var(--ease-hinge) both;
+  }
+  .sheet-swap[data-phase="reveal"] .sheet-swap-edge {
+    animation: swap-edge 520ms var(--ease-hinge) both;
+  }
+  .sheet-swap[data-phase="cover"] .sheet-swap-label {
+    animation: swap-label 300ms 140ms ease-out both;
+  }
+  .sheet-swap[data-phase="reveal"] .sheet-swap-label {
+    animation: swap-label 200ms ease-in reverse both;
+  }
+  /* the sheet you land on lights its frame for a moment */
+  [data-arrived] .sheet-frame {
+    animation: sheet-arrive 1.3s ease-out;
+  }
+
   /* Landing, phones: a piece of a side's world (Peek.tsx). --tv is how far the view has
      travelled into that side, set by the landing's loop. A piece fades in over the half peek
      before --at, and back out as the view returns; --gone fades it out going further.
@@ -187,6 +219,29 @@ body {
 @keyframes drift {
   from { transform: translate3d(0, 0, 0) scale(1); }
   to { transform: translate3d(var(--dx, 8vw), var(--dy, -6vh), 0) scale(1.25); }
+}
+@keyframes swap-in {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes swap-out {
+  from { clip-path: inset(0); }
+  to { clip-path: inset(100% 0 0 0); }
+}
+@keyframes swap-edge {
+  from { translate: 0 0; opacity: 1; }
+  85% { opacity: 1; }
+  to { translate: 0 100svh; opacity: 0; }
+}
+@keyframes swap-label {
+  from { opacity: 0; translate: 0 8px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes sheet-arrive {
+  from {
+    border-color: rgb(111 211 255 / 0.75);
+    box-shadow: 0 0 0 1px rgb(111 211 255 / 0.2), 0 0 48px rgb(111 211 255 / 0.12);
+  }
 }
 @keyframes fade-in {
   from { opacity: 0; }
