@@ -69,7 +69,7 @@ export const engineerOffers: Offer[] = [
     title: "An extra pair of hands",
     body:
       "Contract engineering inside your team on .NET, Blazor, React or Next.js. Features, tests, deployment scripts, the unglamorous bits included.",
-    proof: "Inside teams at GTBank, Platr and KoladTech",
+    proof: "Inside teams at Platr and KoladTech",
   },
 ];
 
@@ -79,7 +79,7 @@ export const engineerHero = {
   name: "Kayode Kolawole",
   tag: "/ENG",
   line: `Software engineer · ${person.location} · Remote OK`,
-  verbs: ["build", "create", "ship"],
+  verbs: ["build", "create", "code"],
   intro:
     "Software engineer who blends creativity with code to build modern, meaningful applications. Right now exploring and bringing AI into the mix.",
 };
@@ -87,18 +87,44 @@ export const engineerHero = {
 // The engineer hero's numbers: general, never about one product.
 export const engineerStats = [
   { value: "5", label: "products shipped since 2024" }, // PLACEHOLDER: confirm, OrderUp and House of Shalie are in progress
-  { value: "3+", label: "years building for production" },
+  { value: "5+", label: "years building for production" }, // since 2021
   { value: "5", label: "teams built with since 2021" }, // from the experience list below
   { value: "2", label: "countries, and remote anywhere" }, // Nigeria and The Gambia
 ];
 
-// Kay in particles, in the engineer hero (ParticlePortrait.tsx). Drawn like a figure on the
-// sheet, with a readout of how far the head has turned toward the cursor.
+// Kay in particles (portrait.ts): small in the engineer hero, where clicking him opens the
+// about card, a detail drawing of him enlarged, which the particles fly out to (AboutKay.tsx).
 export const engineerPortrait = {
   fig: "Fig. 01",
   view: "Front elevation",
   rotation: "Rotation",
   alt: "Kay's portrait drawn in cyan pixels: the afro, a steady look, the patterned shirt. It turns its head toward your cursor.",
+  tag: "A", // the detail callout on the small figure
+  open: "About me",
+  openLabel: "About Kay: opens Detail A, his portrait enlarged with a few words about him",
+};
+
+export const engineerAbout = {
+  detail: "Detail A",
+  heading: "Kay, enlarged",
+  scale: "Scale 2:1",
+  close: "Close",
+  kicker: "About",
+  name: "Kayode Kolawole.",
+  aka: "Kay, to most people.",
+  // PLACEHOLDER: a first draft, built only from Kay's own details on this site. Kay to rewrite.
+  body: [
+    "I've been building software since 2021, from a staff registration app at FCDA in Abuja to banking software at GTBank in The Gambia, with teams in both countries along the way. On my own time I build websites with a point of view and AI assistants that stay inside the lines.",
+    "I care about the part people touch as much as the part they never see, which is why the other half of me works behind a camera, as kaythekreative. Same Kay, turned over.",
+  ],
+  facts: [
+    ["Goes by", "Kay"],
+    ["Based", "The Gambia, remote OK"],
+    ["Now", "Software Engineer, GTBank Gambia"],
+    ["Studied", "B.Eng. Computer Engineering, University of Ilorin"],
+    ["Off the clock", "Photographer and filmmaker"],
+  ],
+  turnOver: "Turn it over",
 };
 
 export type Project = {
@@ -328,7 +354,7 @@ export const landingPeek = {
       '  open: "contract work",',
       "};",
     ],
-    stat: { value: "3+", label: "years building for production" },
+    stat: { value: "5+", label: "years building for production" }, // since 2021
     open: "Available for contract work",
     reach: "Remote · open to travel",
     coords: "13.4° N · 16.6° W", // roughly Greater Banjul

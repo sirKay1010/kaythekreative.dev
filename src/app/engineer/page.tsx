@@ -6,7 +6,7 @@ import ContactForm from "@/components/site/ContactForm";
 import WorkGrid from "@/components/engineer/WorkGrid";
 import SheetTransition from "@/components/engineer/SheetTransition";
 import CursorTrail from "@/components/engineer/CursorTrail";
-import ParticlePortrait from "@/components/engineer/ParticlePortrait";
+import AboutKay from "@/components/engineer/AboutKay";
 import TypedLine from "@/components/engineer/TypedLine";
 import VerbCycle from "@/components/engineer/VerbCycle";
 import Mark from "@/components/engineer/Mark";
@@ -21,8 +21,9 @@ export const metadata: Metadata = {
  * The engineer side is a set of drawing sheets on a drafting table. The blueprint grid is the
  * table and stays put behind everything. Each sheet reads its own way, and wherever there is
  * text it sits on a solid plate sized to it, so the grid stays visible around the words:
- *   01 cover       Kay's name typing out as Kay forms in particles (Fig. 01, which looks toward the
- *                  cursor), the pitch, the title block, and the numbers dimensioned under it
+ *   01 cover       Kay's name typing out as Kay forms in particles, the pitch, and beside it Kay small
+ *                  (Fig. 01, who looks toward the cursor and opens the about card, Detail A) with his
+ *                  numbers dimensioned down a line next to him; then the title block
  *   02 work        project cards, each a small drawing with a detail view
  *   03 hire        a schedule table, like the revisions table on a drawing
  *   04 experience  callouts along a dimension line, then a parts list of tools
@@ -111,8 +112,11 @@ export default function EngineerPage() {
               { className: "mt-2 text-[11px] tracking-[0.22em] text-eng-dim", parts: [{ text: engineerHero.line }] },
             ]}
           />
+          {/* always three lines, whichever verb is showing */}
           <h1 className="font-mono text-[clamp(40px,6vw,84px)] font-medium uppercase leading-[0.95] tracking-[-0.06em]">
-            I <VerbCycle words={engineerHero.verbs} className="text-eng-accent" /> things
+            I <VerbCycle words={engineerHero.verbs} className="text-eng-accent" />
+            <br />
+            things
             <br />
             that{" "}
             <Mark caps after="kay:typed" delay={250}>
@@ -135,9 +139,22 @@ export default function EngineerPage() {
           </div>
         </div>
 
-        {/* Fig. 01: Kay in particles. Beside the words on desktop, under them on phones. */}
-        <div className="lg:self-center">
-          <ParticlePortrait />
+        {/* Kay, small (click him for the about card), with his numbers dimensioned down a line
+            beside him: general numbers, never one product's */}
+        <div className="grid grid-cols-[minmax(0,0.95fr)_minmax(0,1fr)] items-center gap-5 sm:gap-10 lg:self-center">
+          <AboutKay />
+          <dl className="relative grid gap-4 border-l border-eng-accent/45 py-2 sm:gap-6">
+            {/* end ticks across the line */}
+            <span aria-hidden className="absolute -left-[5px] top-0 h-px w-[9px] bg-eng-accent" />
+            <span aria-hidden className="absolute -left-[5px] bottom-0 h-px w-[9px] bg-eng-accent" />
+            {engineerStats.map((s) => (
+              <div key={s.label} className="relative ml-4 w-fit bg-eng-bg py-1 pr-2 sm:ml-5 sm:pr-3">
+                <span aria-hidden className="absolute -left-[19px] top-[14px] size-[5px] bg-eng-mark sm:-left-[23px]" />
+                <dt className="font-mono text-[28px] font-medium tracking-[-0.04em] md:text-4xl">{s.value}</dt>
+                <dd className="mt-1 max-w-[24ch] font-mono text-[9px] uppercase leading-relaxed tracking-[0.1em] text-eng-ink/70 sm:text-[10px] sm:tracking-[0.16em]">{s.label}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
 
         {/* drawing title block */}
@@ -158,21 +175,6 @@ export default function EngineerPage() {
           ))}
         </div>
 
-        {/* the numbers on a line of their own, dimensioned along it: general, never one product's */}
-        <dl className="-mt-4 grid grid-cols-2 gap-y-6 sm:grid-cols-4 lg:col-span-2">
-          {engineerStats.map((s) => (
-            <div key={s.label} className="relative border-t border-eng-accent/45 pt-5">
-              {/* ticks at each end of this stretch of the line; neighbours share theirs */}
-              <span aria-hidden className="absolute -top-[5px] left-0 h-[9px] w-px bg-eng-accent" />
-              <span aria-hidden className="absolute -top-[5px] right-0 h-[9px] w-px bg-eng-accent" />
-              <span aria-hidden className="absolute -top-[3px] left-[-2px] size-[5px] bg-eng-mark" />
-              <div className="inline-block bg-eng-bg py-2 pl-0 pr-4">
-                <dt className="font-mono text-4xl font-medium tracking-[-0.04em] md:text-5xl">{s.value}</dt>
-                <dd className="mt-2 max-w-[22ch] font-mono text-[10px] uppercase leading-relaxed tracking-[0.16em] text-eng-ink/70">{s.label}</dd>
-              </div>
-            </div>
-          ))}
-        </dl>
       </section>
 
       {/* ---------- 02 WORK ---------- */}

@@ -39,7 +39,8 @@ Personal site for Kayode "Kay" Kolawole. One person, two sides: a software engin
 ```
 src/app/page.tsx              landing → components/landing/Landing.tsx
 src/app/engineer/page.tsx     drawing sheets on a fixed grid: cover (Kay's name typing out as Kay forms in particles, a cycling verb,
-                              title block, then the stats on their own line), work (equal cards, ending on a blank sheet), hire (schedule table),
+                              Kay small with his stats down a dimension line beside him, title block), work (equal cards, ending on a
+                              blank sheet), hire (schedule table),
                               experience (callouts on a dimension line) and tools (parts list), contact (request for build)
 src/app/kreative/page.tsx     scene, intro, gallery, booking offers, contact
 src/app/opengraph-image.tsx   social preview image
@@ -51,9 +52,11 @@ src/components/landing/       Landing.tsx (canvas rAF loop, no re-renders), kit.
 src/components/SocialMorph.tsx   canvas particle morph plus label carousel
 src/components/ScrambleText.tsx  decode text effect
 src/components/engineer/      GtqrMock, WorkGrid (project cards and detail view), SheetTransition (sheet change), CursorTrail,
-                              TypedLine (the hero's name line), VerbCycle (build, create, ship), Mark (the yellow highlighter),
-                              ParticlePortrait (Fig. 01: Kay's face in cyan pixels; turns on one axis toward the cursor, kept to about 16°
-                              so the photo's missing back never shows)
+                              TypedLine (the hero's name line), VerbCycle (build, create, code), Mark (the yellow highlighter),
+                              AboutKay (Kay small in the hero with a detail callout A; click and the particles fly out to form him
+                              at full size in the about card, Detail A; /engineer#about opens it), portrait.ts (the particle engine both use),
+                              ParticlePortrait (the small figure: Kay's face in cyan pixels; turns on one axis toward the cursor, kept to
+                              about 16° so the photo's missing back never shows)
 public/kay/                   the portrait's points (4 bytes each: x, y, depth, brightness), 20 KB phones, 40 KB desktop.
                               Rebuilt from the photo by scripts/portrait/build.sh (python3 + numpy, sharp); the photo is not in the repo
 src/components/site/          SideNav, SectionNav (sliding marker), ContactForm (Formspree), SiteFooter, KGlyph
@@ -78,6 +81,7 @@ Search the code for `PLACEHOLDER`.
 - Placeholder lines: "Golden hour, somewhere in Banjul" and "Booking shoots for 2027".
 - `public/resume.pdf` is the old 2025 CV and includes a phone number. Replace it with the new CV.
 - Confirm "5 products shipped since 2024", since OrderUp and House of Shalie are still in progress.
+- The about card's words (`engineerAbout.body` in `content.ts`) are a first draft from Kay's details on the site. Kay to rewrite.
 - A relative measure for GTQR (for example a percentage improvement), if Kay wants one on the GTQR card.
 
 ## Next up

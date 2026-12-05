@@ -29,6 +29,13 @@
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+html:has(dialog.about) {
+  scrollbar-gutter: stable;
+}
+html:has(dialog.about[open]) {
+  overflow: hidden;
+}
+
 html {
   background: var(--color-eng-bg);
   color: var(--color-eng-ink);
@@ -176,52 +183,37 @@ body {
   }
 
   /* Engineer: the checker's highlighter (Mark.tsx). The stroke is a copy of the words laid
-     exactly over them: a yellow band behind (its ends cut at a slant, like a chisel-tip marker)
-     and the words in dark ink, but only inside the band, so wherever the band stops the light
-     words underneath show through. The copy is uncovered left to right. --mark-top and
-     --mark-bot place the band in the line: mixed-case text and tightly set uppercase headings
-     sit differently in their lines. */
+     exactly over them, in dark ink on a yellow band, uncovered left to right. The band is the
+     copy's own background, so the words always sit on it; its padding (matched by a negative
+     inset, which keeps the words in place) sets how far it reaches past them. Its ends are cut
+     at a slant, like a chisel-tip marker. */
   .mark {
-    --mark-pad: 0.14em;
-    --mark-top: 17%;
-    --mark-bot: 95%;
+    --mark-x: 0.14em;
+    --mark-top: 0em;
+    --mark-bot: 0em;
     position: relative;
     display: inline-block;
     white-space: nowrap;
   }
   .mark-caps {
-    --mark-top: 8%;
-    --mark-bot: 100%;
+    --mark-top: 0.1em;
+    --mark-bot: 0.04em;
   }
   .mark-stroke {
     position: absolute;
-    inset: 0 calc(-1 * var(--mark-pad));
-    padding: 0 var(--mark-pad);
-    isolation: isolate;
-    color: transparent;
-    background: linear-gradient(
-      transparent var(--mark-top),
-      var(--color-eng-bg) var(--mark-top) var(--mark-bot),
-      transparent var(--mark-bot)
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    clip-path: inset(0 100% 0 0);
-    transition: clip-path 0.75s var(--ease-out-soft) var(--mark-delay, 0ms);
-    user-select: none;
-    pointer-events: none;
-  }
-  .mark-stroke::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: var(--mark-top) 0 calc(100% - var(--mark-bot));
+    inset: calc(-1 * var(--mark-top)) calc(-1 * var(--mark-x)) calc(-1 * var(--mark-bot));
+    padding: var(--mark-top) var(--mark-x) var(--mark-bot);
+    color: var(--color-eng-bg);
     background: linear-gradient(
       100deg,
       transparent 0.05em,
       var(--color-eng-mark) 0.17em calc(100% - 0.17em),
       transparent calc(100% - 0.05em)
     );
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 0.75s var(--ease-out-soft) var(--mark-delay, 0ms);
+    user-select: none;
+    pointer-events: none;
   }
   .mark[data-on] .mark-stroke {
     clip-path: inset(0);
@@ -229,6 +221,29 @@ body {
   @media (prefers-reduced-motion: reduce) {
     .mark-stroke {
       transition-delay: 0s;
+    }
+  }
+
+  /* Engineer: the about card (AboutKay.tsx). The veil and the card fade; the particles fly
+     on their own canvas above them, so they are never faded with the card. The card comes in
+     a beat after the particles set off. The page behind holds still while it is open. */
+  .about-veil,
+  .about-card {
+    opacity: 0;
+    transition: opacity 0.35s var(--ease-out-soft);
+  }
+  .about[data-phase="open"] .about-veil {
+    opacity: 1;
+  }
+  .about[data-phase="open"] .about-card {
+    opacity: 1;
+    transition-duration: 0.6s;
+    transition-delay: 0.3s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .about-veil,
+    .about-card {
+      transition: none;
     }
   }
 
