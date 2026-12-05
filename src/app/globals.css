@@ -150,6 +150,11 @@ body {
   from { transform: translate3d(0, 0, 0) scale(1); }
   to { transform: translate3d(var(--dx, 8vw), var(--dy, -6vh), 0) scale(1.25); }
 }
+/* The phone in the landing's "Tilt to turn it over" pill */
+@keyframes rock {
+  0%, 100% { transform: rotate(-14deg); }
+  50% { transform: rotate(14deg); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,

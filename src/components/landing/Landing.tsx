@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { marks, samplePaths, shapePaths, shapeStroke } from "@/lib/shapes";
 import type { Side } from "@/lib/content";
 import { Chrome, KayThe, clamp, easeInOut, fitCanvas, glowSprite, smooth } from "./kit";
+import { getTiltMode, listenTilt, requestTiltPermission, type TiltMode } from "./tilt";
 
 /*
  * The landing: "both worlds".
@@ -14,6 +15,10 @@ import { Chrome, KayThe, clamp, easeInOut, fitCanvas, glowSprite, smooth } from 
  * Its front is </>, its back a camera, and halfway round, edge on to the seam, the particles
  * stand up as the K: the hinge between the two sides.
  * Particles left of the seam are cyan pixels, right of it they glow like bokeh.
+ *
+ * On phones the turn follows tilt instead: tilt left for </>, right for the camera, level for
+ * the K, then tap to go in. Tilting forward and back angles the mark, and the particles have a
+ * little weight, so a quick tilt throws them toward the low side before they settle.
  */
 
 const ENG = ["#eaf7ff", "#9fdcff", "#4b7a93"];
@@ -29,6 +34,18 @@ const IDLE: [number, number][] = [
   [1, 3600],
 ];
 const IDLE_TOTAL = IDLE.reduce((t, [, ms]) => t + ms, 0);
+
+// Tilt, in degrees from how the phone was held: nothing inside the dead zone, a full turn by TILT_FULL.
+const TILT_DEAD = 5;
+const TILT_FULL = 20;
+// Particle weight: px of throw per degree of quick tilt, spring back, damping, and the furthest throw.
+const SLOSH_KICK = 1.4;
+const SLOSH_SPRING = 0.08;
+const SLOSH_DAMP = 0.84;
+const SLOSH_MAX = 42;
+
+const noSubscribe = () => () => {};
+const tiltOffOnServer = (): TiltMode => "off";
 
 function idleTarget(t: number) {
   let m = t % IDLE_TOTAL;
@@ -61,7 +78,39 @@ export default function Landing() {
     enterT0: 0,
     reduced: false,
     word: "engineer" as Side,
+    // phone tilt: latest reading, smoothed value, and whether real readings have arrived
+    tiltLive: false,
+    rawX: 0,
+    rawY: 0,
+    tiltX: 0,
+    tiltY: 0,
   });
+
+  // "ask" on iPhone (needs a tap and a prompt), "auto" on Android, "off" on desktop or reduced motion
+  const tiltMode = useSyncExternalStore(noSubscribe, getTiltMode, tiltOffOnServer);
+  const [tiltGranted, setTiltGranted] = useState(false);
+  const [tiltAsked, setTiltAsked] = useState(false);
+  const [tiltLive, setTiltLive] = useState(false);
+  const tiltEnabled = tiltMode === "auto" || tiltGranted;
+
+  useEffect(() => {
+    if (!tiltEnabled) return;
+    const st = s.current;
+    return listenTilt((x, y) => {
+      st.rawX = x;
+      st.rawY = y;
+      if (!st.tiltLive) {
+        st.tiltLive = true;
+        setTiltLive(true);
+      }
+    });
+  }, [tiltEnabled]);
+
+  const askForTilt = async () => {
+    const ok = await requestTiltPermission();
+    setTiltAsked(true);
+    if (ok) setTiltGranted(true);
+  };
 
   const enter = useCallback(
     (side: Side) => {
@@ -100,6 +149,7 @@ export default function Landing() {
     const d1 = new Float32Array(N), d2 = new Float32Array(N), seed = new Float32Array(N);
     const swirl = new Float32Array(N * 3);
     const offX = new Float32Array(N), offY = new Float32Array(N);
+    const weight = new Float32Array(N); // how far each particle gets thrown by a quick tilt
     for (let i = 0; i < N; i++) {
       ax[i] = A[i * 2] * MARK_SCALE;
       ay[i] = A[i * 2 + 1] * MARK_SCALE;
@@ -119,6 +169,7 @@ export default function Landing() {
       swirl[i * 3] = Math.random() - 0.5;
       swirl[i * 3 + 1] = Math.random() - 0.6;
       swirl[i * 3 + 2] = Math.random() - 0.5;
+      weight[i] = 0.35 + Math.random() * 0.65;
     }
 
     const sprites = KRE.map((c) => glowSprite(c, 14));
@@ -130,17 +181,37 @@ export default function Landing() {
     const buckets: number[][] = Array.from({ length: 6 }, () => []);
     const sx = new Float32Array(N), sy = new Float32Array(N), ss = new Float32Array(N);
     let tilt = 0;
+    const slosh = { x: 0, y: 0, vx: 0, vy: 0 };
     let raf = 0;
     const t0 = performance.now();
 
     const loop = (now: number) => {
       const mobile = W < 768;
-      const idle = now - st.lastMove > 3200 && !st.dragging;
+      // with tilt the phone is the controller, so the idle loop stays off
+      const idle = !st.tiltLive && now - st.lastMove > 3200 && !st.dragging;
+
+      if (st.tiltLive) {
+        const lastX = st.tiltX, lastY = st.tiltY;
+        st.tiltX += (st.rawX - st.tiltX) * 0.25;
+        st.tiltY += (st.rawY - st.tiltY) * 0.25;
+        // particles have weight: a quick tilt throws them toward the low side, then they settle
+        slosh.vx = (slosh.vx + (st.tiltX - lastX) * SLOSH_KICK - slosh.x * SLOSH_SPRING) * SLOSH_DAMP;
+        slosh.vy = (slosh.vy + (st.tiltY - lastY) * SLOSH_KICK * 0.5 - slosh.y * SLOSH_SPRING) * SLOSH_DAMP;
+        slosh.x = clamp(slosh.x + slosh.vx, -SLOSH_MAX, SLOSH_MAX);
+        slosh.y = clamp(slosh.y + slosh.vy, -SLOSH_MAX, SLOSH_MAX);
+      }
 
       let target = st.target;
       if (st.entering) target = st.entering === "engineer" ? 0 : 1;
-      else if (idle && !st.reduced) target = idleTarget(now - t0);
-      st.f += (target - st.f) * (st.reduced ? 1 : st.dragging ? 0.25 : 0.065);
+      else if (st.tiltLive) {
+        // tilt left: </> (0), level: the K (0.5), tilt right: camera (1)
+        const t = st.tiltX;
+        target = t < 0 ? 0.5 - 0.5 * smooth(TILT_DEAD, TILT_FULL, -t) : 0.5 + 0.5 * smooth(TILT_DEAD, TILT_FULL, t);
+        // tipping the phone toward or away from you angles the mark, like an object in your hand
+        st.tiltTarget = clamp(-st.tiltY / 40, -1, 1) * 0.45;
+      } else if (idle && !st.reduced) target = idleTarget(now - t0);
+      const ease = st.reduced ? 1 : st.dragging ? 0.25 : st.tiltLive ? 0.11 : 0.065;
+      st.f += (target - st.f) * ease;
       tilt += ((idle ? 0 : st.tiltTarget) - tilt) * 0.06;
       const f = clamp(st.f, 0, 1);
 
@@ -226,8 +297,8 @@ export default function Landing() {
         }
         offX[i] += (pushX - offX[i]) * 0.14;
         offY[i] += (pushY - offY[i]) * 0.14;
-        px += offX[i];
-        py += offY[i];
+        px += offX[i] + slosh.x * weight[i];
+        py += offY[i] + slosh.y * weight[i];
 
         sx[i] = px;
         sy[i] = py;
@@ -284,7 +355,8 @@ export default function Landing() {
       const dx = e.clientX - st.dragX;
       if (Math.abs(dx) > 10) st.dragged = true;
       st.lastMove = performance.now();
-      st.target = clamp(st.dragF - (dx / w) * 0.9, 0, 1);
+      // with tilt on, the phone turns the mark, not the finger
+      if (!st.tiltLive) st.target = clamp(st.dragF - (dx / w) * 0.9, 0, 1);
     }
   };
 
@@ -312,7 +384,10 @@ export default function Landing() {
       st.dragged = false;
       return;
     }
-    enter(side);
+    // tilt, then tap: a tap anywhere goes into the side the phone is tilted to.
+    // Level (the K showing), it goes into the half that was tapped.
+    if (st.tiltLive) enter(st.f < 0.44 ? "engineer" : st.f > 0.56 ? "kreative" : side);
+    else enter(side);
   };
 
   const onFocusSide = (side: Side) => () => {
@@ -378,8 +453,29 @@ export default function Landing() {
       <div aria-hidden className="pointer-events-none absolute inset-y-0 w-px bg-cream/15" style={{ left: "var(--split)" }} />
       <canvas ref={canvasRef} aria-hidden className="pointer-events-none absolute inset-0 size-full" />
 
+      {/* iPhone: motion access needs a tap and a system prompt. Saying no keeps swipe. */}
+      {tiltMode === "ask" && !tiltAsked && !entering && (
+        <button
+          type="button"
+          onClick={askForTilt}
+          onPointerDown={(e) => e.stopPropagation()}
+          className="absolute left-1/2 top-[11%] z-20 flex -translate-x-1/2 items-center gap-2.5 whitespace-nowrap rounded-full border border-cream/30 bg-black/35 py-2 pl-3 pr-4 font-mono text-[10px] uppercase tracking-[0.25em] text-cream backdrop-blur-sm"
+        >
+          <svg viewBox="0 0 24 24" className="size-4 animate-[rock_2.4s_ease-in-out_infinite]" aria-hidden>
+            <rect x="7" y="2.5" width="10" height="19" rx="2.2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+            <path d="M10.5 18.5h3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          </svg>
+          Tilt to turn it over
+        </button>
+      )}
+
       <KayThe word={word} hidden={!!entering} />
-      <Chrome hint={{ desktop: "← TURN IT OVER · CLICK A SIDE →", mobile: "← SWIPE TO TURN · TAP A SIDE →" }} />
+      <Chrome
+        hint={{
+          desktop: "← TURN IT OVER · CLICK A SIDE →",
+          mobile: tiltLive ? "← TILT TO TURN · TAP TO ENTER →" : "← SWIPE TO TURN · TAP A SIDE →",
+        }}
+      />
     </main>
   );
 }
