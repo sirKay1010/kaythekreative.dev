@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { marks, samplePaths, shapePaths, shapeStroke } from "@/lib/shapes";
 import type { Side } from "@/lib/content";
+import ScrambleText from "@/components/ScrambleText";
 import { Chrome, KayThe, clamp, easeInOut, fitCanvas, glowSprite, smooth } from "./kit";
 import { getTiltMode, listenTilt, requestTiltPermission, type TiltMode } from "./tilt";
 
@@ -35,8 +36,9 @@ const IDLE: [number, number][] = [
 ];
 const IDLE_TOTAL = IDLE.reduce((t, [, ms]) => t + ms, 0);
 
-// Tilt, in degrees from how the phone was held: nothing inside the dead zone, a full turn by TILT_FULL.
-const TILT_DEAD = 5;
+// Tilt, in degrees from straight (sides level with the ground): nothing happens inside the
+// dead zone, and the mark has fully turned to a side by TILT_FULL.
+const TILT_DEAD = 6;
 const TILT_FULL = 20;
 // Particle weight: px of throw per degree of quick tilt, spring back, damping, and the furthest throw.
 const SLOSH_KICK = 1.4;
@@ -91,6 +93,7 @@ export default function Landing() {
   const [tiltGranted, setTiltGranted] = useState(false);
   const [tiltAsked, setTiltAsked] = useState(false);
   const [tiltLive, setTiltLive] = useState(false);
+  const [pillFaded, setPillFaded] = useState(false);
   const tiltEnabled = tiltMode === "auto" || tiltGranted;
 
   useEffect(() => {
@@ -105,6 +108,13 @@ export default function Landing() {
       }
     });
   }, [tiltEnabled]);
+
+  // once tilt is allowed, the pill reads as plain instruction text for a moment, then fades
+  useEffect(() => {
+    if (!tiltGranted) return;
+    const id = window.setTimeout(() => setPillFaded(true), 4200);
+    return () => window.clearTimeout(id);
+  }, [tiltGranted]);
 
   const askForTilt = async () => {
     const ok = await requestTiltPermission();
@@ -453,19 +463,34 @@ export default function Landing() {
       <div aria-hidden className="pointer-events-none absolute inset-y-0 w-px bg-cream/15" style={{ left: "var(--split)" }} />
       <canvas ref={canvasRef} aria-hidden className="pointer-events-none absolute inset-0 size-full" />
 
-      {/* iPhone: motion access needs a tap and a system prompt. Saying no keeps swipe. */}
-      {tiltMode === "ask" && !tiltAsked && !entering && (
+      {/* iPhone: motion access needs a tap and a system prompt. Saying no keeps swipe.
+          Once allowed, the pill turns into plain instruction text, then fades. */}
+      {tiltMode === "ask" && !(tiltAsked && !tiltGranted) && (
         <button
           type="button"
-          onClick={askForTilt}
-          onPointerDown={(e) => e.stopPropagation()}
-          className="absolute left-1/2 top-[11%] z-20 flex -translate-x-1/2 items-center gap-2.5 whitespace-nowrap rounded-full border border-cream/30 bg-black/35 py-2 pl-3 pr-4 font-mono text-[10px] uppercase tracking-[0.25em] text-cream backdrop-blur-sm"
+          onClick={tiltGranted ? undefined : askForTilt}
+          onPointerDown={(e) => {
+            if (!tiltGranted) e.stopPropagation();
+          }}
+          tabIndex={tiltGranted ? -1 : 0}
+          className={`absolute left-1/2 top-[11%] z-20 flex -translate-x-1/2 items-center gap-2.5 whitespace-nowrap rounded-full border py-2 font-mono text-[10px] uppercase tracking-[0.25em] transition-all duration-700 ${
+            tiltGranted
+              ? "pointer-events-none border-transparent bg-transparent px-0 text-cream/60"
+              : "border-cream/30 bg-black/35 pl-3 pr-4 text-cream backdrop-blur-sm"
+          }`}
+          style={{ opacity: entering || pillFaded ? 0 : 1 }}
         >
-          <svg viewBox="0 0 24 24" className="size-4 animate-[rock_2.4s_ease-in-out_infinite]" aria-hidden>
-            <rect x="7" y="2.5" width="10" height="19" rx="2.2" fill="none" stroke="currentColor" strokeWidth="1.6" />
-            <path d="M10.5 18.5h3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-          </svg>
-          Tilt to turn it over
+          {!tiltGranted && (
+            <svg viewBox="0 0 24 24" className="size-4 animate-[rock_2.4s_ease-in-out_infinite]" aria-hidden>
+              <rect x="7" y="2.5" width="10" height="19" rx="2.2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+              <path d="M10.5 18.5h3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+            </svg>
+          )}
+          <ScrambleText
+            text={tiltGranted ? "Tilt to turn · tap a side" : "Tap for the immersive experience"}
+            charset="mixed"
+            duration={700}
+          />
         </button>
       )}
 
@@ -473,7 +498,7 @@ export default function Landing() {
       <Chrome
         hint={{
           desktop: "← TURN IT OVER · CLICK A SIDE →",
-          mobile: tiltLive ? "← TILT TO TURN · TAP TO ENTER →" : "← SWIPE TO TURN · TAP A SIDE →",
+          mobile: tiltLive ? "← TILT TO TURN · TAP A SIDE →" : "← SWIPE TO TURN · TAP A SIDE →",
         }}
       />
     </main>

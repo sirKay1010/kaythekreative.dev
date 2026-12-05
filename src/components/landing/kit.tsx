@@ -40,7 +40,7 @@ export function fitCanvas(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext
 export function KayThe({ word, hidden }: { word: Side; hidden?: boolean }) {
   return (
     <div
-      className="pointer-events-none absolute inset-x-0 bottom-[8vh] px-4 text-center text-cream transition-opacity duration-500"
+      className="pointer-events-none absolute inset-x-0 bottom-[15svh] px-4 text-center text-cream transition-opacity duration-500 md:bottom-[8vh]"
       style={{ opacity: hidden ? 0 : 1 }}
     >
       {/* "Kay the" is part of the name, so it sits in full cream and reads before the word. */}
@@ -76,7 +76,7 @@ export function Chrome({ hint }: { hint: { desktop: string; mobile: string } }) 
           kaythekreative
         </p>
       </header>
-      <p className="pointer-events-none absolute inset-x-0 bottom-3 text-center font-mono text-[10px] tracking-[0.25em] text-cream/45 md:bottom-4">
+      <p className="pointer-events-none absolute inset-x-0 bottom-[7svh] text-center font-mono text-[10px] tracking-[0.25em] text-cream/45 md:bottom-4">
         <span className="hidden md:inline">{hint.desktop}</span>
         <span className="md:hidden">{hint.mobile}</span>
       </p>
