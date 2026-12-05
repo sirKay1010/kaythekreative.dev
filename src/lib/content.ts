@@ -253,19 +253,36 @@ export const sceneChips = [
 
 // ---------- Landing ----------
 
-// On phones the landing is a window onto a wider world: leaning toward a side pans it, and
-// these slide in from past that edge of the screen. Short lines, the panels are narrow.
-export const landingPeek: Record<Side, { tag: string; title: string; lines: string[]; foot: string }> = {
+// On phones the landing is a window onto a wider world. Leaning toward a side pans it, and
+// these pieces sit out in that world, fading in as the view reaches them. Keep them short.
+export const landingPeek = {
   engineer: {
-    tag: "/ENG · SHEET 01",
-    title: "Software engineer",
-    lines: ["Fintech platforms", "Sites with a point of view", "AI with guardrails"],
-    foot: "Available for contract work",
+    sheet: ["/ENG", "SHEET 01"],
+    code: [
+      "// kay.ts",
+      "export const kay = {",
+      '  side: "engineer",',
+      '  stack: ["C#", "TypeScript"],',
+      '  open: "contract work",',
+      "};",
+    ],
+    stat: { value: "734", label: "merchants in six months" },
+    open: "Available for contract work",
+    reach: "Remote · open to travel",
+    coords: "13.4° N · 16.6° W", // roughly Greater Banjul
+    place: "The Gambia",
+    titleBlock: { title: "Kay the Engineer", drawn: "K. Kolawole", sheet: "01 of 02" },
+    end: taglines.engineer,
   },
   kreative: {
-    tag: "REC",
-    title: "Photo and film",
-    lines: ["Brand content", "Portraits", "Events and BTS"],
-    foot: "@sir.kayy__",
+    photo: null as string | null, // PLACEHOLDER: a photo of Kay in /public, e.g. "/kay.jpg" (3:4)
+    photoCaption: "Frame 01 · Kay",
+    tagline: taglines.kreative,
+    craft: "Photo and film",
+    offers: "Brand content · Portraits · Events",
+    handle: "@sir.kayy__",
+    exif: "f/1.8 · 1/125 · ISO 400", // viewfinder flavour, not a claim about gear
+    reach: "The Gambia · open to travel",
+    end: "I kreate things that move.",
   },
 };

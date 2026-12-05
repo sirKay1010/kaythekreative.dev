@@ -1,101 +1,209 @@
 "use client";
 
-import type { CSSProperties, Ref } from "react";
-import { landingPeek } from "@/lib/content";
+import type { CSSProperties, ReactNode, Ref } from "react";
+import Image from "next/image";
+import { landingPeek, type Side } from "@/lib/content";
 
 /*
- * Phones only: what sits just past the edge of the screen on each side. The landing pans its
- * world with the lean, so these slide in from beyond the edge, and their lines develop one
- * after another (see .peek-line in globals.css). Both are decorative: the same facts live
- * inside each side, and tapping anywhere on a side already goes in.
+ * Phones only: the pieces of each side's world, out past the edge of the screen. The landing
+ * pans its world as the phone leans, and each piece fades in as the view reaches it and back
+ * out as the lean returns (.peek-bit in globals.css). Engineer pieces are plotted in from the
+ * left like a drawing; kreative pieces pull into focus.
+ *
+ * Where each piece sits, in "peeks" (38% of the screen width, the pan at a full turn):
+ *   u     how far past the edge it lives, so it slides in from beyond the screen
+ *   at    how far the view has travelled when it is fully in (it starts fading in 0.5 before)
+ *   y     its height on screen, %: upper lane about 21, lower about 60, kept clear of the mark
+ *   gone  for the piece beside the mark: when it fades out again, before the pan carries it
+ *         behind the mark
+ * The view travels from 0 (straight) to 1 (a full turn), and out to 5 leaning further.
+ *
+ * All of it is decorative (aria-hidden): the same facts live inside each side.
  */
 
-const line = (i: number) => ({ ["--i" as string]: i }) as CSSProperties;
+type Spot = { u: number; at: number; y: number; gone?: number };
 
-/** Engineer: a drawing's title block, with a dimension line that reads the live tilt. */
-export function EngineerPeek({ readoutRef }: { readoutRef: Ref<HTMLSpanElement> }) {
-  const p = landingPeek.engineer;
-  const [code, sheet] = p.tag.split(" · ");
+function Bit({ side, spot, className = "", children }: { side: Side; spot: Spot; className?: string; children: ReactNode }) {
+  const style = {
+    left: side === "engineer" ? `calc(var(--peek) * ${-spot.u})` : `calc(100vw + var(--peek) * ${spot.u})`,
+    ["--at" as string]: spot.at,
+    ["--y" as string]: `${spot.y}%`,
+    ...(spot.gone != null && { ["--gone" as string]: spot.gone }),
+  } as CSSProperties;
   return (
-    <div
-      aria-hidden
-      className="absolute top-[40%] -translate-y-1/2 border border-eng-accent/35 bg-eng-bg/80 font-mono text-eng-accent md:hidden"
-      style={{ left: "calc(16px - var(--peek))", width: "calc(var(--peek) - 26px)", ["--rv" as string]: "var(--rv-eng)" }}
-    >
-      <div className="flex justify-between border-b border-eng-accent/35 px-2 py-1.5 text-[8px] leading-none tracking-[0.16em]">
-        <span>{code}</span>
-        <span>{sheet}</span>
-      </div>
-      <div className="px-2 pb-2.5 pt-2.5">
-        <p className="peek-line text-[9.5px] uppercase leading-snug tracking-[0.12em] text-cream">{p.title}</p>
-        <div className="peek-line relative mb-2.5 mt-3.5 h-px" style={line(1)}>
-          <div className="peek-draw absolute inset-0 bg-eng-accent/60">
-            <span className="absolute -top-[3px] left-0 h-[7px] w-px bg-eng-accent" />
-            <span className="absolute -top-[3px] right-0 h-[7px] w-px bg-eng-accent" />
-          </div>
-          <span
-            ref={readoutRef}
-            className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 bg-eng-bg px-1 text-[8px] leading-none tabular-nums tracking-[0.08em]"
-          >
-            1:1
-          </span>
-        </div>
-        <ul className="space-y-1 font-sans text-[12px] leading-snug text-eng-ink/80">
-          {p.lines.map((l, i) => (
-            <li key={l} className="peek-line" style={line(i + 2)}>
-              {l}
-            </li>
-          ))}
-        </ul>
-      </div>
-      <p
-        className="peek-line flex items-start gap-1.5 border-t border-eng-accent/35 px-2 py-1.5 text-[8px] uppercase leading-relaxed tracking-[0.1em]"
-        style={line(p.lines.length + 2)}
-      >
-        <span className="mt-[3px] size-1.5 shrink-0 animate-pulse rounded-full bg-eng-accent" />
-        {p.foot}
-      </p>
+    <div className={`peek-bit ${side === "engineer" ? "eng" : "kre"} ${className}`} style={style}>
+      {children}
     </div>
   );
 }
 
-/** Kreative: a viewfinder frame, recording, with a running timecode. */
-export function KreativePeek({ timecodeRef }: { timecodeRef: Ref<HTMLSpanElement> }) {
+// a tiny highlighter for the code piece: strings, comments and a few keywords
+const TOKEN = /("[^"]*"|\/\/.*$|\b(?:export|const)\b)/;
+function CodeLine({ line }: { line: string }) {
+  return (
+    <>
+      {line.split(TOKEN).map((part, i) =>
+        part.startsWith('"') ? (
+          <span key={i} className="text-cream">
+            {part}
+          </span>
+        ) : part.startsWith("//") ? (
+          <span key={i} className="text-eng-dim">
+            {part}
+          </span>
+        ) : part === "export" || part === "const" ? (
+          <span key={i} className="text-eng-accent">
+            {part}
+          </span>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  );
+}
+
+const Dot = ({ className }: { className: string }) => (
+  <span className={`inline-block size-1.5 shrink-0 animate-pulse rounded-full ${className}`} />
+);
+
+export function EngineerWorld({ readoutRef, clockRef }: { readoutRef: Ref<HTMLSpanElement>; clockRef: Ref<HTMLSpanElement> }) {
+  const p = landingPeek.engineer;
+  return (
+    <div aria-hidden className="md:hidden">
+      {/* beside the mark: a dimension line measuring the lean */}
+      <Bit side="engineer" spot={{ u: 0.6, at: 0.95, gone: 1.15, y: 40 }} className="flex h-[19svh] items-center gap-2.5 text-eng-accent">
+        <span className="relative h-full w-px bg-eng-accent/60">
+          <span className="absolute -left-[3px] top-0 h-px w-[7px] bg-eng-accent" />
+          <span className="absolute -left-[3px] bottom-0 h-px w-[7px] bg-eng-accent" />
+        </span>
+        <span className="font-mono text-[8px] uppercase leading-[1.9] tracking-[0.16em]">
+          {p.sheet[0]}
+          <br />
+          <span className="text-eng-dim">{p.sheet[1]}</span>
+          <br />
+          <span ref={readoutRef} className="text-cream tabular-nums">
+            1:1
+          </span>
+        </span>
+      </Bit>
+
+      <Bit side="engineer" spot={{ u: 0.28, at: 1.2, y: 21 }}>
+        <pre className="font-mono text-[8.5px] leading-[1.7] text-eng-ink/75">
+          {p.code.map((l) => (
+            <span key={l} className="block">
+              <CodeLine line={l} />
+            </span>
+          ))}
+        </pre>
+      </Bit>
+
+      <Bit side="engineer" spot={{ u: 0.88, at: 1.8, y: 60 }} className="font-mono">
+        <p className="text-[36px] font-medium leading-none tracking-[-0.06em] text-cream">{p.stat.value}</p>
+        <p className="mt-2 border-t border-eng-accent/40 pt-1.5 text-[8px] uppercase tracking-[0.16em] text-eng-accent">{p.stat.label}</p>
+      </Bit>
+
+      <Bit side="engineer" spot={{ u: 1.68, at: 2.6, y: 23 }} className="font-mono text-[8.5px] uppercase tracking-[0.14em]">
+        <p className="flex items-center gap-2 text-eng-accent">
+          <Dot className="bg-eng-accent" />
+          {p.open}
+        </p>
+        <p className="mt-2 pl-3.5 text-eng-dim">{p.reach}</p>
+      </Bit>
+
+      <Bit side="engineer" spot={{ u: 2.48, at: 3.4, y: 61 }} className="flex items-center gap-3 font-mono">
+        {/* a registration crosshair, like the corner of a drawing */}
+        <svg viewBox="0 0 24 24" className="size-6 text-eng-accent" fill="none" stroke="currentColor" strokeWidth="1">
+          <circle cx="12" cy="12" r="6" />
+          <path d="M12 2v20M2 12h20" />
+        </svg>
+        <span>
+          <span className="block text-[11px] tracking-[0.08em] text-cream">{p.coords}</span>
+          <span className="mt-1.5 block text-[8px] uppercase tracking-[0.16em] text-eng-accent">
+            {p.place} · <span ref={clockRef}>00:00</span> GMT
+          </span>
+        </span>
+      </Bit>
+
+      <Bit side="engineer" spot={{ u: 3.28, at: 4.2, y: 21 }} className="border border-eng-accent/40 font-mono text-[7.5px] uppercase tracking-[0.14em] text-eng-dim">
+        <p className="border-b border-eng-accent/40 px-2.5 py-1.5 text-[9px] text-cream">{p.titleBlock.title}</p>
+        <div className="grid grid-cols-2">
+          <p className="border-r border-eng-accent/40 px-2.5 py-1.5">
+            Drawn
+            <span className="mt-0.5 block text-eng-accent">{p.titleBlock.drawn}</span>
+          </p>
+          <p className="px-2.5 py-1.5">
+            Sheet
+            <span className="mt-0.5 block text-eng-accent">{p.titleBlock.sheet}</span>
+          </p>
+        </div>
+      </Bit>
+
+      <Bit side="engineer" spot={{ u: 3.88, at: 4.8, y: 59 }} className="font-mono text-[10.5px] tracking-[0.02em] text-eng-ink/85">
+        {p.end}
+        <span className="ml-1 inline-block h-[1.1em] w-[0.55em] animate-pulse bg-eng-accent align-[-2px]" />
+      </Bit>
+    </div>
+  );
+}
+
+export function KreativeWorld({ timecodeRef }: { timecodeRef: Ref<HTMLSpanElement> }) {
   const p = landingPeek.kreative;
   return (
-    <div
-      aria-hidden
-      className="brackets absolute top-[40%] -translate-y-1/2 px-3 py-3 text-kre-gold/60 md:hidden"
-      style={{
-        right: "calc(16px - var(--peek))",
-        width: "calc(var(--peek) - 26px)",
-        ["--rv" as string]: "var(--rv-kre)",
-        ["--from" as string]: "10px",
-      }}
-    >
-      <p className="peek-line flex items-center gap-1.5 font-mono text-[8px] leading-none tracking-[0.14em] text-kre-ink/85">
-        <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-kre-accent shadow-[0_0_6px_#ff7a4d]" />
-        {p.tag}
-        <span ref={timecodeRef} className="ml-auto tabular-nums tracking-[0.02em] text-kre-ink/55">
+    <div aria-hidden className="md:hidden">
+      {/* beside the mark: the viewfinder, recording */}
+      <Bit side="kreative" spot={{ u: 0.6, at: 0.95, gone: 1.15, y: 40 }} className="brackets px-3 py-2.5 font-mono text-[8px] tracking-[0.14em] text-kre-gold/60">
+        <span className="flex items-center gap-1.5 text-kre-ink/85">
+          <Dot className="bg-kre-accent shadow-[0_0_6px_#ff7a4d]" />
+          REC
+        </span>
+        <span ref={timecodeRef} className="mt-1.5 block tabular-nums tracking-[0.04em] text-kre-ink/55">
           00:00:00
         </span>
-      </p>
-      <p
-        className="peek-line mt-3.5 font-serif text-[18px] italic leading-[1.05] text-kre-ink [font-variation-settings:'SOFT'_100]"
-        style={line(1)}
-      >
-        {p.title}
-      </p>
-      <ul className="mt-2.5 space-y-1 font-sans text-[12px] leading-snug text-kre-ink/75">
-        {p.lines.map((l, i) => (
-          <li key={l} className="peek-line" style={line(i + 2)}>
-            {l}
-          </li>
-        ))}
-      </ul>
-      <p className="peek-line mt-3 font-sans text-[11px] text-kre-gold" style={line(p.lines.length + 2)}>
-        {p.foot}
-      </p>
+      </Bit>
+
+      <Bit side="kreative" spot={{ u: 0.28, at: 1.2, y: 21 }}>
+        <figure>
+          <div
+            className="relative aspect-[3/4] h-[min(13svh,112px)] overflow-hidden rounded-[2px] ring-1 ring-kre-gold/30"
+            style={{ background: "radial-gradient(90% 70% at 50% 34%, #f2b562 0%, #c2603a 48%, #2a120b 100%)" }}
+          >
+            {p.photo ? (
+              <Image src={p.photo} alt="" fill sizes="90px" className="object-cover" />
+            ) : (
+              // PLACEHOLDER until Kay's photo is in: a backlit head and shoulders
+              <svg viewBox="0 0 30 40" className="absolute inset-x-0 bottom-0 w-full fill-[#170c08]/75">
+                <circle cx="15" cy="18" r="6.2" />
+                <path d="M2 40c0-8.5 5.6-13.5 13-13.5S28 31.5 28 40z" />
+              </svg>
+            )}
+          </div>
+          <figcaption className="mt-1.5 font-mono text-[7.5px] uppercase tracking-[0.16em] text-kre-dim">{p.photoCaption}</figcaption>
+        </figure>
+      </Bit>
+
+      <Bit side="kreative" spot={{ u: 0.88, at: 1.8, y: 60 }} className="font-serif text-[26px] italic leading-none text-kre-ink [font-variation-settings:'SOFT'_100]">
+        {p.tagline}
+      </Bit>
+
+      <Bit side="kreative" spot={{ u: 1.68, at: 2.6, y: 23 }} className="text-center">
+        <p className="font-serif text-[22px] italic leading-none text-kre-gold [font-variation-settings:'SOFT'_100]">{p.craft}</p>
+        <p className="mt-2 font-sans text-[11px] text-kre-ink/65">{p.offers}</p>
+      </Bit>
+
+      <Bit side="kreative" spot={{ u: 2.48, at: 3.4, y: 61 }}>
+        <p className="font-mono text-[7.5px] uppercase tracking-[0.18em] text-kre-dim">On Instagram</p>
+        <p className="mt-1.5 font-serif text-[20px] italic leading-none text-kre-gold [font-variation-settings:'SOFT'_100]">{p.handle}</p>
+      </Bit>
+
+      <Bit side="kreative" spot={{ u: 3.28, at: 4.2, y: 21 }} className="brackets px-3 py-2.5 font-mono text-[8px] tracking-[0.14em] text-kre-gold/60">
+        <span className="block text-kre-ink/80">{p.exif}</span>
+        <span className="mt-1.5 block uppercase text-kre-dim">{p.reach}</span>
+      </Bit>
+
+      <Bit side="kreative" spot={{ u: 3.88, at: 4.8, y: 59 }} className="font-serif text-[20px] italic leading-none text-kre-ink/90 [font-variation-settings:'SOFT'_100]">
+        {p.end}
+      </Bit>
     </div>
   );
 }

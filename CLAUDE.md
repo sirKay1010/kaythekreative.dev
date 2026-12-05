@@ -11,7 +11,7 @@ Personal site for Kayode "Kay" Kolawole. One person, two sides: a software engin
 - The landing (`/`) is a split screen: blueprint (engineer) on the left, ember (kreative) on the right, so first-time visitors see two sides at a glance.
 - One particle mark floats in the centre and turns over as you lean (igloo-style dissolve and re-form): `</>` on the engineer side, a camera on the kreative side. Halfway through the turn, edge on to the seam, the particles stand up as the K. The K is the hinge, not the hero (Kay is unsure about its weight; keep it small and brief). Particles left of the seam render as cyan pixels, right of it as warm bokeh. The seam slides toward whichever side is showing.
 - Cursor: left third `</>`, middle the K, right third camera. Mobile: tilt the phone to turn (swipe if motion is off), then tap. Left alone it loops K, `</>`, K, camera. Clicking a side blows the mark apart and routes to `/engineer` or `/kreative`.
-- On phones the screen is a window onto a wider world: leaning pans it, the mark steps aside, and a small panel slides in from past that edge (engineer: a title block with a live tilt readout; kreative: a REC viewfinder with a running timecode). Copy in `landingPeek`.
+- On phones the screen is a window onto a wider world: leaning pans it, the mark steps aside, and leaning further keeps panning, out to five times as far. Pieces of each side sit out in that world and fade in as the view reaches them, then back out on the way back (engineer: code, a CV stat, availability, a live GMT clock, a drawing title block; kreative: REC timecode, a photo of Kay, taglines, Instagram). Copy in `landingPeek`, placement in `Peek.tsx`. The photo is a PLACEHOLDER silhouette until `landingPeek.kreative.photo` is set.
 - Headline: "KAY THE" (mono, full cream) on its own line above the decoding word, ENGINEER (Martian Mono) or *kreative* (Fraunces italic). Top left is Kay's name, top right is "kaythekreative". No CV or email links on the landing: those live inside each side.
 - Both sides carry a "turn it over" switch to the other side.
 
@@ -43,7 +43,7 @@ src/lib/content.ts            ALL copy and data. Edit here first.
 src/lib/shapes.ts             particle shapes (Lucide outlines, the K, and marks: code, camera)
 src/lib/kGeometry.ts          the solid geometric K path (KGlyph, social preview image)
 src/components/landing/       Landing.tsx (canvas rAF loop, no re-renders), kit.tsx (headline, chrome, helpers),
-                              tilt.ts (phone tilt against gravity), Peek.tsx (the phone side panels)
+                              tilt.ts (phone tilt against gravity), Peek.tsx (the pieces of each side's world)
 src/components/SocialMorph.tsx   canvas particle morph plus label carousel
 src/components/ScrambleText.tsx  decode text effect
 src/components/site/          SideNav, ContactForm (Formspree), SiteFooter, KGlyph
@@ -63,6 +63,7 @@ src/components/site/          SideNav, ContactForm (Formspree), SiteFooter, KGly
 Search the code for `PLACEHOLDER`.
 
 - Kreative hero footage: set `SCENE_VIDEO` in `KreativeScene.tsx` to a 10 to 20 second slow camera-move clip.
+- A 3:4 photo of Kay for the landing's kreative world: set `landingPeek.kreative.photo` (e.g. `/kay.jpg` in `public`).
 - Gallery photos (`gallery` in `content.ts`), YouTube or TikTok handle, House of Shalie stack, kreative offer proof lines, intro wording.
 - Placeholder lines: "Golden hour, somewhere in Banjul" and "Booking shoots for 2027".
 - `public/resume.pdf` is the old 2025 CV and includes a phone number. Replace it with the new CV.

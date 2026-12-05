@@ -8,7 +8,7 @@ import type { Side } from "@/lib/content";
 import ScrambleText from "@/components/ScrambleText";
 import { Chrome, KayThe, clamp, easeInOut, fitCanvas, glowSprite, smooth } from "./kit";
 import { getTiltMode, listenTilt, requestTiltPermission, type TiltMode } from "./tilt";
-import { EngineerPeek, KreativePeek } from "./Peek";
+import { EngineerWorld, KreativeWorld } from "./Peek";
 
 /*
  * The landing: "both worlds".
@@ -24,7 +24,8 @@ import { EngineerPeek, KreativePeek } from "./Peek";
  *
  * Phones also get a wider world than the screen. Leaning toward a side pans it, like looking
  * past the edge of a window: the grid or the light leaks slide over, the mark steps aside and
- * shrinks a little, and a small panel comes in from beyond that edge (Peek.tsx).
+ * shrinks a little, and pieces of that side fade in as the view reaches them (Peek.tsx).
+ * Leaning further keeps panning, out to five times as far.
  */
 
 const ENG = ["#eaf7ff", "#9fdcff", "#4b7a93"];
@@ -51,14 +52,22 @@ const SLOSH_SPRING = 0.08;
 const SLOSH_DAMP = 0.84;
 const SLOSH_MAX = 42;
 
-// Phones: how much world lies past each edge (share of the screen width), how far the seam
-// travels at a full lean (% of the screen), and how far the mark follows the pan and shrinks.
+// Phones: the world is wider than the screen. PEEK is how far the view pans by the time the
+// mark has fully turned (share of the screen width). Leaning further keeps panning, out to
+// REACH peeks at TILT_FAR degrees. A swipe drags the world one to one with the finger.
 const PEEK = 0.38;
+const REACH = 5;
+const TILT_FAR = 38;
+const SWIPE = 1 / PEEK; // travel, in peeks, per screen width of finger movement
+// How far the seam moves at a full turn (% of the screen), and how the mark makes room:
+// it follows the first peek a little, shrinks, then shrinks a touch more out in the world.
 const SEAM_MOBILE = 45;
 const MARK_FOLLOW = 0.38;
 const MARK_SHRINK = 0.22;
+const MARK_FAR_SHRINK = 0.1;
+const GRID = 240; // the blueprint grid repeats every 240px, so it can pan forever
 
-// The kreative panel's running timecode, MM:SS:FF at 24 frames a second.
+// The kreative side's running timecode, MM:SS:FF at 24 frames a second.
 const timecode = (ms: number) => {
   const fr = Math.floor((ms * 24) / 1000);
   const p = (n: number) => String(n).padStart(2, "0");
@@ -83,6 +92,7 @@ export default function Landing() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const readoutRef = useRef<HTMLSpanElement>(null);
   const timecodeRef = useRef<HTMLSpanElement>(null);
+  const clockRef = useRef<HTMLSpanElement>(null);
   const [word, setWord] = useState<Side>("engineer");
   const [entering, setEntering] = useState<Side | null>(null);
 
@@ -96,7 +106,12 @@ export default function Landing() {
     dragging: false,
     dragged: false,
     dragX: 0,
-    dragF: 0.5,
+    dragP: 0, // travel when the drag started
+    // phones: how far past a full turn the view has panned (0 to REACH - 1 peeks), and the
+    // signed total travel in peeks (+ engineer), which a drag starts from
+    extra: 0,
+    extraTarget: 0,
+    travel: 0,
     entering: null as Side | null,
     enterT0: 0,
     reduced: false,
@@ -228,8 +243,9 @@ export default function Landing() {
 
     const loop = (now: number) => {
       const mobile = W < 768;
-      // with tilt the phone is the controller, so the idle loop stays off
-      const idle = !st.tiltLive && now - st.lastMove > 3200 && !st.dragging;
+      // with tilt the phone is the controller, so the idle loop stays off. Out in the wider
+      // world the idle loop waits longer, so there is time to read.
+      const idle = !st.tiltLive && now - st.lastMove > (st.extra > 0.1 ? 9000 : 3200) && !st.dragging;
 
       if (st.tiltLive) {
         const lastX = st.tiltX, lastY = st.tiltY;
@@ -248,11 +264,17 @@ export default function Landing() {
         // tilt left: </> (0), level: the K (0.5), tilt right: camera (1)
         const t = st.tiltX;
         target = t < 0 ? 0.5 - 0.5 * smooth(TILT_DEAD, TILT_FULL, -t) : 0.5 + 0.5 * smooth(TILT_DEAD, TILT_FULL, t);
+        // past a full turn, leaning further keeps panning out into that side's world
+        st.extraTarget = (REACH - 1) * clamp((Math.abs(t) - TILT_FULL) / (TILT_FAR - TILT_FULL), 0, 1);
         // tipping the phone toward or away from you angles the mark, like an object in your hand
         st.tiltTarget = clamp(-st.tiltY / 40, -1, 1) * 0.45;
-      } else if (idle && !st.reduced) target = idleTarget(now - t0);
+      } else if (idle) {
+        st.extraTarget = 0;
+        if (!st.reduced) target = idleTarget(now - t0);
+      }
       const ease = st.reduced ? 1 : st.dragging ? 0.25 : st.tiltLive ? 0.17 : 0.065;
       st.f += (target - st.f) * ease;
+      st.extra += (st.extraTarget - st.extra) * (st.reduced ? 1 : st.dragging ? 0.25 : 0.1);
       tilt += ((idle ? 0 : st.tiltTarget) - tilt) * 0.06;
       const f = clamp(st.f, 0, 1);
 
@@ -265,28 +287,40 @@ export default function Landing() {
         }
       }
 
-      // the seam: leans so the face that is showing gets its whole world behind it
+      // entering: how far through the blow-apart and the sweep into the chosen side
       const ek = st.entering ? clamp((now - st.enterT0) / 1000, 0, 1) : 0;
       const lean = (0.5 - f) * 2; // +1 engineer
-      let split = 50 + lean * (mobile ? SEAM_MOBILE : 17);
+
+      // phones: the world is wider than the screen, and the lean pans it. Leaning toward the
+      // engineer side slides everything right, so what lies past the left edge comes into view,
+      // and leaning further keeps going. travel is in peeks, + toward the engineer side.
+      const travel = mobile ? lean + Math.sign(lean) * st.extra * smooth(0.6, 1, Math.abs(lean)) : 0;
+      st.travel = travel;
+      const peek = W * PEEK;
+      const pan = travel * peek;
+      const reveal = mobile ? smooth(0.15, 1, Math.abs(lean)) : 0;
+      const tvEng = Math.max(0, travel);
+      const tvKre = Math.max(0, -travel);
+      setVar("--pan", `${pan.toFixed(1)}px`);
+      setVar("--grid-x", `${(((pan % GRID) + GRID) % GRID).toFixed(1)}px`);
+      setVar("--tv-eng", tvEng.toFixed(3));
+      setVar("--tv-kre", tvKre.toFixed(3));
+      if (tvEng > 0.3) {
+        setText(readoutRef.current, st.tiltLive ? `${Math.abs(st.tiltX).toFixed(1)}°` : "1:1");
+        if (tvEng > 2.5) setText(clockRef.current, new Date().toISOString().slice(11, 16)); // The Gambia runs on GMT
+      } else if (tvKre > 0.3) setText(timecodeRef.current, timecode(now - t0));
+
+      // the seam leans so the face that is showing gets its whole world behind it, and past a
+      // full turn it rides off with the rest of the world
+      let split = 50 + lean * (mobile ? SEAM_MOBILE : 17) + (travel - lean) * PEEK * 100;
       if (st.entering) {
         const full = st.entering === "engineer" ? 100 : 0;
         split += (full - split) * smooth(0.2, 1, ek);
       }
+      split = clamp(split, 0, 100);
       setVar("--split", `${split.toFixed(2)}%`);
+      setVar("--seam", smooth(0, 1.5, Math.min(split, 100 - split)).toFixed(2));
       const seamX = (split / 100) * W;
-
-      // phones: the world is wider than the screen, and the lean pans it. Leaning toward the
-      // engineer side slides everything right, so what lies past the left edge comes into view.
-      const pan = mobile ? lean * W * PEEK : 0;
-      const reveal = mobile ? smooth(0.15, 1, Math.abs(lean)) : 0;
-      setVar("--pan", `${pan.toFixed(1)}px`);
-      setVar("--rv-eng", (lean > 0 ? reveal : 0).toFixed(3));
-      setVar("--rv-kre", (lean < 0 ? reveal : 0).toFixed(3));
-      if (reveal > 0.01) {
-        if (lean > 0) setText(readoutRef.current, st.tiltLive ? `${Math.abs(st.tiltX).toFixed(1)}°` : "1:1");
-        else setText(timecodeRef.current, timecode(now - t0));
-      }
 
       // the turn, plus a little handheld sway
       const sway = st.reduced ? 0 : Math.sin((now - t0) / 2300) * 0.12;
@@ -294,10 +328,14 @@ export default function Landing() {
       const ca = Math.cos(a), sa = Math.sin(a);
       const ct = Math.cos(tilt), stl = Math.sin(tilt);
 
-      // the mark steps aside and shrinks a little to make room for the side's panel
-      const cx = W / 2 + pan * MARK_FOLLOW;
+      // the mark steps aside and shrinks to make room. Past a full turn it holds its place, like
+      // the thing in your hand, while the world drifts on behind it.
+      const cx = W / 2 + lean * peek * MARK_FOLLOW * (mobile ? 1 : 0);
       const cy = H * 0.4;
-      const R = (mobile ? Math.min(W * 0.48, H * 0.27) : Math.min(W * 0.3, H * 0.28)) * (1 - MARK_SHRINK * reveal);
+      const far = mobile ? smooth(1, 2.5, Math.abs(travel)) : 0;
+      const R =
+        (mobile ? Math.min(W * 0.48, H * 0.27) : Math.min(W * 0.3, H * 0.28)) *
+        (1 - MARK_SHRINK * reveal - MARK_FAR_SHRINK * far);
       const blow = ek * ek * 9;
       const fade = 1 - smooth(0.35, 1, ek);
       const repelR = mobile || st.entering ? 0 : 80;
@@ -409,8 +447,13 @@ export default function Landing() {
       const dx = e.clientX - st.dragX;
       if (Math.abs(dx) > 10) st.dragged = true;
       st.lastMove = performance.now();
-      // with tilt on, the phone turns the mark, not the finger
-      if (!st.tiltLive) st.target = clamp(st.dragF - (dx / w) * 0.9, 0, 1);
+      // with tilt on, the phone turns the mark, not the finger. On phones the finger drags the
+      // world: the first peek turns the mark, and past that it keeps panning out.
+      if (!st.tiltLive) {
+        const p = st.dragP + (dx / w) * (w < 768 ? SWIPE : 1.8);
+        st.target = 0.5 - clamp(p, -1, 1) / 2;
+        st.extraTarget = clamp(Math.abs(p) - 1, 0, REACH - 1);
+      }
     }
   };
 
@@ -420,7 +463,7 @@ export default function Landing() {
     st.dragging = true;
     st.dragged = false;
     st.dragX = e.clientX;
-    st.dragF = st.f;
+    st.dragP = st.travel || (0.5 - st.f) * 2;
     st.lastMove = performance.now();
   };
 
@@ -428,7 +471,11 @@ export default function Landing() {
     const st = s.current;
     if (!st.dragging) return;
     st.dragging = false;
-    st.target = st.target < 0.3 ? 0 : st.target > 0.7 ? 1 : 0.5;
+    // out in the world the view stays where it was let go; nearer in it settles on a side or the K
+    if (st.extraTarget < 0.05) {
+      st.extraTarget = 0;
+      st.target = st.target < 0.3 ? 0 : st.target > 0.7 ? 1 : 0.5;
+    }
   };
 
   const onSideClick = (side: Side) => (e: React.MouseEvent) => {
@@ -448,13 +495,14 @@ export default function Landing() {
     const st = s.current;
     st.lastMove = performance.now() + 1e6;
     st.target = side === "engineer" ? 0 : 1;
+    st.extraTarget = 0;
   };
 
   return (
     <main
       ref={root}
       className="fixed inset-0 overflow-hidden select-none touch-pan-y"
-      style={{ ["--split" as string]: "50%", ["--pan" as string]: "0px", ["--peek" as string]: `${PEEK * 100}vw` }}
+      style={{ ["--split" as string]: "50%", ["--pan" as string]: "0px", ["--grid-x" as string]: "0px", ["--peek" as string]: `${PEEK * 100}vw` }}
       onPointerMove={onPointerMove}
       onPointerDown={onPointerDown}
       onPointerUp={onPointerUp}
@@ -472,20 +520,28 @@ export default function Landing() {
         className="absolute inset-y-0 left-0 overflow-hidden outline-none"
         style={{ width: "var(--split)" }}
       >
-        {/* the engineer world: on phones it pans with the lean (--pan), so the grid runs on past
-            both edges and the title block waits just off the left one */}
-        <div className="absolute inset-y-0 left-0 w-screen max-md:will-change-transform" style={{ transform: "translate3d(var(--pan), 0, 0)" }}>
-          <div aria-hidden className="blueprint absolute inset-y-0 -left-[50vw] w-[200vw]" style={{ backgroundPosition: "calc(50vw - 1px) -1px" }} />
+        {/* the grid repeats every 240px, so a screen-sized strip shifted by the pan (mod 240)
+            reads as an endless sheet without a huge layer */}
+        <div
+          aria-hidden
+          className="blueprint absolute inset-y-0 -left-[240px] w-[calc(100vw+480px)] max-md:will-change-transform"
+          style={{ transform: "translate3d(var(--grid-x), 0, 0)" }}
+        />
+        {/* the engineer world: on phones it pans with the lean (--pan), and its pieces wait past the left edge */}
+        <div
+          className="absolute inset-y-0 left-0 w-screen max-md:will-change-transform"
+          style={{ transform: "translate3d(var(--pan), 0, 0)", ["--tv" as string]: "var(--tv-eng)" }}
+        >
           <p className="absolute left-5 top-1/2 hidden -translate-y-1/2 font-mono text-[11px] tracking-[0.3em] text-eng-accent md:block">
             ← ENGINEER
           </p>
           <p
             className="absolute left-4 top-1/2 -translate-y-1/2 rotate-180 font-mono text-[11px] uppercase tracking-[0.35em] text-eng-dim [writing-mode:vertical-rl] md:hidden"
-            style={{ opacity: "calc(1 - var(--rv-eng, 0) * 3)" }}
+            style={{ opacity: "calc(1 - var(--tv-eng, 0) * 3)" }}
           >
             Engineer
           </p>
-          <EngineerPeek readoutRef={readoutRef} />
+          <EngineerWorld readoutRef={readoutRef} clockRef={clockRef} />
         </div>
       </Link>
       <Link
@@ -501,24 +557,39 @@ export default function Landing() {
           <div aria-hidden className="absolute inset-0 max-md:will-change-transform" style={{ transform: "translate3d(var(--pan), 0, 0)" }}>
             <span className="leak" style={{ left: "55%", top: "8%", width: "36vw", height: "36vw", background: "#ff7a4d", ["--dur" as string]: "17s" }} />
             <span className="leak" style={{ left: "72%", top: "50%", width: "28vw", height: "28vw", background: "#f2b562", ["--dur" as string]: "21s", ["--dx" as string]: "-10vw" }} />
+            {/* further out: soft, still glows (no blur filter, so they cost nothing to pan) */}
+            <div
+              className="absolute inset-y-0 left-full w-[200vw] md:hidden"
+              style={{
+                background:
+                  "radial-gradient(30vw 22vh at 14% 26%, rgb(255 122 77 / 0.2), transparent 70%), radial-gradient(28vw 20vh at 46% 68%, rgb(242 181 98 / 0.16), transparent 70%), radial-gradient(34vw 26vh at 82% 34%, rgb(255 122 77 / 0.15), transparent 70%)",
+              }}
+            />
           </div>
           <div aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(120% 90% at 75% 45%, transparent 30%, rgb(10 5 3 / 0.85) 100%)" }} />
-          <div className="absolute inset-0 max-md:will-change-transform" style={{ transform: "translate3d(var(--pan), 0, 0)" }}>
+          <div
+            className="absolute inset-0 max-md:will-change-transform"
+            style={{ transform: "translate3d(var(--pan), 0, 0)", ["--tv" as string]: "var(--tv-kre)" }}
+          >
             <p className="absolute right-5 top-1/2 hidden -translate-y-1/2 font-serif text-lg italic text-kre-gold md:block">
               kreative →
             </p>
             <p
               className="absolute right-4 top-1/2 -translate-y-1/2 font-serif text-lg italic tracking-wide text-kre-ink/80 [writing-mode:vertical-rl] md:hidden"
-              style={{ opacity: "calc(1 - var(--rv-kre, 0) * 3)" }}
+              style={{ opacity: "calc(1 - var(--tv-kre, 0) * 3)" }}
             >
               kreative
             </p>
-            <KreativePeek timecodeRef={timecodeRef} />
+            <KreativeWorld timecodeRef={timecodeRef} />
           </div>
         </div>
       </Link>
 
-      <div aria-hidden className="pointer-events-none absolute inset-y-0 w-px bg-cream/15" style={{ left: "var(--split)" }} />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-y-0 w-px bg-cream/15"
+        style={{ left: "var(--split)", opacity: "var(--seam, 1)" }}
+      />
       <canvas ref={canvasRef} aria-hidden className="pointer-events-none absolute inset-0 size-full" />
 
       {/* iPhone: motion access needs a tap and a system prompt. Saying no keeps swipe.

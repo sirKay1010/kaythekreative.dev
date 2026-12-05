@@ -137,16 +137,23 @@ body {
     background-repeat: no-repeat;
   }
 
-  /* Landing, phones: the lines of a side's peek panel develop one after another as the lean
-     brings it into view. --rv (0 to 1) comes from the panel, --i is each line's place. */
-  .peek-line {
-    --o: clamp(0, calc(var(--rv, 0) * 2.4 - var(--i, 0) * 0.26), 1);
-    opacity: var(--o);
-    translate: calc((1 - var(--o)) * var(--from, -10px)) 0;
+  /* Landing, phones: a piece of a side's world (Peek.tsx). --tv is how far the view has
+     travelled into that side, set by the landing's loop. A piece fades in over the half peek
+     before --at, and back out as the view returns; --gone fades it out going further. */
+  .peek-bit {
+    --in: clamp(0, calc((var(--tv, 0) - var(--at, 1) + 0.5) * 2), 1);
+    position: absolute;
+    top: var(--y, 50%);
+    translate: -50% -50%;
+    white-space: nowrap;
+    opacity: calc(var(--in) - clamp(0, calc((var(--tv, 0) - var(--gone, 99)) * 3.3), 1));
   }
-  .peek-draw {
-    scale: var(--o) 1;
-    transform-origin: left;
+  /* engineer pieces are plotted in from the left; kreative pieces pull into focus */
+  .peek-bit.eng {
+    clip-path: inset(0 calc((1 - var(--in)) * 100%) 0 0);
+  }
+  .peek-bit.kre {
+    filter: blur(calc((1 - var(--in)) * 5px));
   }
 }
 
