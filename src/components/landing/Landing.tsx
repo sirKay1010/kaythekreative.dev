@@ -25,7 +25,7 @@ import { EngineerWorld, KreativeWorld } from "./Peek";
  * Phones also get a wider world than the screen. Leaning toward a side pans it, like looking
  * past the edge of a window: the grid or the light leaks slide over, the mark steps aside and
  * shrinks a little, and pieces of that side fade in as the view reaches them (Peek.tsx).
- * Leaning further keeps panning, out to five times as far.
+ * Leaning further keeps panning, out to three times as far.
  */
 
 const ENG = ["#eaf7ff", "#9fdcff", "#4b7a93"];
@@ -55,8 +55,10 @@ const SLOSH_MAX = 42;
 // Phones: the world is wider than the screen. PEEK is how far the view pans by the time the
 // mark has fully turned (share of the screen width). Leaning further keeps panning, out to
 // REACH peeks at TILT_FAR degrees. A swipe drags the world one to one with the finger.
+// PAN_EASE keeps that slow and floaty, like a camera drifting, so the depth reads.
 const PEEK = 0.38;
-const REACH = 5;
+const REACH = 3;
+const PAN_EASE = 0.045;
 const TILT_FAR = 38;
 const SWIPE = 1 / PEEK; // travel, in peeks, per screen width of finger movement
 // How far the seam moves at a full turn (% of the screen), and how the mark makes room:
@@ -93,6 +95,8 @@ export default function Landing() {
   const readoutRef = useRef<HTMLSpanElement>(null);
   const timecodeRef = useRef<HTMLSpanElement>(null);
   const clockRef = useRef<HTMLSpanElement>(null);
+  const gaugeNeedleRef = useRef<SVGGElement>(null);
+  const gaugeArcRef = useRef<SVGPathElement>(null);
   const [word, setWord] = useState<Side>("engineer");
   const [entering, setEntering] = useState<Side | null>(null);
 
@@ -272,9 +276,9 @@ export default function Landing() {
         st.extraTarget = 0;
         if (!st.reduced) target = idleTarget(now - t0);
       }
-      const ease = st.reduced ? 1 : st.dragging ? 0.25 : st.tiltLive ? 0.17 : 0.065;
+      const ease = st.reduced ? 1 : st.dragging ? 0.25 : st.tiltLive ? 0.12 : 0.065;
       st.f += (target - st.f) * ease;
-      st.extra += (st.extraTarget - st.extra) * (st.reduced ? 1 : st.dragging ? 0.25 : 0.1);
+      st.extra += (st.extraTarget - st.extra) * (st.reduced ? 1 : st.dragging ? 0.25 : PAN_EASE);
       tilt += ((idle ? 0 : st.tiltTarget) - tilt) * 0.06;
       const f = clamp(st.f, 0, 1);
 
@@ -309,6 +313,22 @@ export default function Landing() {
         setText(readoutRef.current, st.tiltLive ? `${Math.abs(st.tiltX).toFixed(1)}°` : "1:1");
         if (tvEng > 2.5) setText(clockRef.current, new Date().toISOString().slice(11, 16)); // The Gambia runs on GMT
       } else if (tvKre > 0.3) setText(timecodeRef.current, timecode(now - t0));
+
+      // the little phone at the top leans as the real one does, and the arc fills toward a side
+      if (st.tiltLive) {
+        const g = clamp(st.tiltX, -45, 45).toFixed(1);
+        if (gaugeNeedleRef.current && written.gauge !== g) {
+          written.gauge = g;
+          gaugeNeedleRef.current?.setAttribute("transform", `rotate(${g} 32 22)`);
+          const arc = gaugeArcRef.current;
+          if (arc) {
+            const r = (clamp(+g, -TILT_FAR, TILT_FAR) * Math.PI) / 180;
+            const end = `${(32 + 18 * Math.sin(r)).toFixed(2)} ${(22 - 18 * Math.cos(r)).toFixed(2)}`;
+            arc.setAttribute("d", Math.abs(+g) < 0.5 ? "" : `M32 4A18 18 0 0 ${r > 0 ? 1 : 0} ${end}`);
+            arc.setAttribute("stroke", r < 0 ? "#6fd3ff" : "#ff7a4d");
+          }
+        }
+      }
 
       // the seam leans so the face that is showing gets its whole world behind it, and past a
       // full turn it rides off with the rest of the world
@@ -591,6 +611,28 @@ export default function Landing() {
         style={{ left: "var(--split)", opacity: "var(--seam, 1)" }}
       />
       <canvas ref={canvasRef} aria-hidden className="pointer-events-none absolute inset-0 size-full" />
+
+      {/* Phones with tilt: a tiny phone that leans as yours does, a live hint of what to do.
+          Ticks mark the full turn (14 degrees), the dots the far ends of each world (38). */}
+      {tiltLive && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute left-1/2 top-10 -translate-x-1/2 animate-[fade-in_0.8s_ease-out] transition-opacity duration-500 md:hidden"
+          style={{ opacity: entering ? 0 : 1 }}
+        >
+          <svg viewBox="0 0 64 26" className="h-[26px] w-16 overflow-visible" fill="none" strokeLinecap="round">
+            <path d="M18.21 10.43A18 18 0 0 1 45.79 10.43" stroke="rgb(243 237 228 / 0.2)" strokeWidth="1" />
+            <path d="M28.25 6.96L27.28 3.08M35.75 6.96l.97-3.88" stroke="rgb(243 237 228 / 0.45)" strokeWidth="1" />
+            <circle cx="20.92" cy="7.82" r="1.4" fill="#6fd3ff" />
+            <circle cx="43.08" cy="7.82" r="1.4" fill="#ff7a4d" />
+            <path ref={gaugeArcRef} d="" strokeWidth="1.5" />
+            <g ref={gaugeNeedleRef}>
+              <rect x="28.5" y="9" width="7" height="12.5" rx="1.6" stroke="#f3ede4" strokeWidth="1.1" />
+              <path d="M31 19.3h2" stroke="#f3ede4" strokeWidth="1" />
+            </g>
+          </svg>
+        </div>
+      )}
 
       {/* iPhone: motion access needs a tap and a system prompt. Saying no keeps swipe.
           Once allowed, the pill turns into plain instruction text, then fades. */}
