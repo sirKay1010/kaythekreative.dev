@@ -250,3 +250,22 @@ export const sceneChips = [
   { title: "Behind the scenes", sub: "short film", depth: 0.55, y: 0.6 },
   { title: "Portraits", sub: "2026", depth: 0.75, y: 0.3 },
 ];
+
+// ---------- Landing ----------
+
+// On phones the landing is a window onto a wider world: leaning toward a side pans it, and
+// these slide in from past that edge of the screen. Short lines, the panels are narrow.
+export const landingPeek: Record<Side, { tag: string; title: string; lines: string[]; foot: string }> = {
+  engineer: {
+    tag: "/ENG · SHEET 01",
+    title: "Software engineer",
+    lines: ["Fintech platforms", "Sites with a point of view", "AI with guardrails"],
+    foot: "Available for contract work",
+  },
+  kreative: {
+    tag: "REC",
+    title: "Photo and film",
+    lines: ["Brand content", "Portraits", "Events and BTS"],
+    foot: "@sir.kayy__",
+  },
+};

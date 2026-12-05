@@ -136,6 +136,18 @@ body {
       linear-gradient(currentColor, currentColor) bottom right / 1.5px var(--b);
     background-repeat: no-repeat;
   }
+
+  /* Landing, phones: the lines of a side's peek panel develop one after another as the lean
+     brings it into view. --rv (0 to 1) comes from the panel, --i is each line's place. */
+  .peek-line {
+    --o: clamp(0, calc(var(--rv, 0) * 2.4 - var(--i, 0) * 0.26), 1);
+    opacity: var(--o);
+    translate: calc((1 - var(--o)) * var(--from, -10px)) 0;
+  }
+  .peek-draw {
+    scale: var(--o) 1;
+    transform-origin: left;
+  }
 }
 
 @keyframes grain {

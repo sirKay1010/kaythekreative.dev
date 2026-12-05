@@ -8,6 +8,7 @@ import type { Side } from "@/lib/content";
 import ScrambleText from "@/components/ScrambleText";
 import { Chrome, KayThe, clamp, easeInOut, fitCanvas, glowSprite, smooth } from "./kit";
 import { getTiltMode, listenTilt, requestTiltPermission, type TiltMode } from "./tilt";
+import { EngineerPeek, KreativePeek } from "./Peek";
 
 /*
  * The landing: "both worlds".
@@ -20,6 +21,10 @@ import { getTiltMode, listenTilt, requestTiltPermission, type TiltMode } from ".
  * On phones the turn follows tilt instead: tilt left for </>, right for the camera, level for
  * the K, then tap to go in. Tilting forward and back angles the mark, and the particles have a
  * little weight, so a quick tilt throws them toward the low side before they settle.
+ *
+ * Phones also get a wider world than the screen. Leaning toward a side pans it, like looking
+ * past the edge of a window: the grid or the light leaks slide over, the mark steps aside and
+ * shrinks a little, and a small panel comes in from beyond that edge (Peek.tsx).
  */
 
 const ENG = ["#eaf7ff", "#9fdcff", "#4b7a93"];
@@ -46,6 +51,20 @@ const SLOSH_SPRING = 0.08;
 const SLOSH_DAMP = 0.84;
 const SLOSH_MAX = 42;
 
+// Phones: how much world lies past each edge (share of the screen width), how far the seam
+// travels at a full lean (% of the screen), and how far the mark follows the pan and shrinks.
+const PEEK = 0.38;
+const SEAM_MOBILE = 45;
+const MARK_FOLLOW = 0.38;
+const MARK_SHRINK = 0.22;
+
+// The kreative panel's running timecode, MM:SS:FF at 24 frames a second.
+const timecode = (ms: number) => {
+  const fr = Math.floor((ms * 24) / 1000);
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${p(Math.floor(fr / 1440) % 60)}:${p(Math.floor(fr / 24) % 60)}:${p(fr % 24)}`;
+};
+
 const noSubscribe = () => () => {};
 const tiltOffOnServer = (): TiltMode => "off";
 
@@ -62,6 +81,8 @@ export default function Landing() {
   const router = useRouter();
   const root = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const readoutRef = useRef<HTMLSpanElement>(null);
+  const timecodeRef = useRef<HTMLSpanElement>(null);
   const [word, setWord] = useState<Side>("engineer");
   const [entering, setEntering] = useState<Side | null>(null);
 
@@ -194,6 +215,16 @@ export default function Landing() {
     const slosh = { x: 0, y: 0, vx: 0, vy: 0 };
     let raf = 0;
     const t0 = performance.now();
+    // CSS vars and readouts are only written when they change, to spare style work on phones
+    const written: Record<string, string> = {};
+    const setVar = (k: string, v: string) => {
+      if (written[k] === v) return;
+      written[k] = v;
+      el.style.setProperty(k, v);
+    };
+    const setText = (node: HTMLElement | null, v: string) => {
+      if (node && node.textContent !== v) node.textContent = v;
+    };
 
     const loop = (now: number) => {
       const mobile = W < 768;
@@ -237,13 +268,25 @@ export default function Landing() {
       // the seam: leans so the face that is showing gets its whole world behind it
       const ek = st.entering ? clamp((now - st.enterT0) / 1000, 0, 1) : 0;
       const lean = (0.5 - f) * 2; // +1 engineer
-      let split = 50 + lean * (mobile ? 32 : 17);
+      let split = 50 + lean * (mobile ? SEAM_MOBILE : 17);
       if (st.entering) {
         const full = st.entering === "engineer" ? 100 : 0;
         split += (full - split) * smooth(0.2, 1, ek);
       }
-      el.style.setProperty("--split", `${split.toFixed(2)}%`);
+      setVar("--split", `${split.toFixed(2)}%`);
       const seamX = (split / 100) * W;
+
+      // phones: the world is wider than the screen, and the lean pans it. Leaning toward the
+      // engineer side slides everything right, so what lies past the left edge comes into view.
+      const pan = mobile ? lean * W * PEEK : 0;
+      const reveal = mobile ? smooth(0.15, 1, Math.abs(lean)) : 0;
+      setVar("--pan", `${pan.toFixed(1)}px`);
+      setVar("--rv-eng", (lean > 0 ? reveal : 0).toFixed(3));
+      setVar("--rv-kre", (lean < 0 ? reveal : 0).toFixed(3));
+      if (reveal > 0.01) {
+        if (lean > 0) setText(readoutRef.current, st.tiltLive ? `${Math.abs(st.tiltX).toFixed(1)}°` : "1:1");
+        else setText(timecodeRef.current, timecode(now - t0));
+      }
 
       // the turn, plus a little handheld sway
       const sway = st.reduced ? 0 : Math.sin((now - t0) / 2300) * 0.12;
@@ -251,9 +294,10 @@ export default function Landing() {
       const ca = Math.cos(a), sa = Math.sin(a);
       const ct = Math.cos(tilt), stl = Math.sin(tilt);
 
-      const cx = W / 2;
+      // the mark steps aside and shrinks a little to make room for the side's panel
+      const cx = W / 2 + pan * MARK_FOLLOW;
       const cy = H * 0.4;
-      const R = mobile ? Math.min(W * 0.48, H * 0.27) : Math.min(W * 0.3, H * 0.28);
+      const R = (mobile ? Math.min(W * 0.48, H * 0.27) : Math.min(W * 0.3, H * 0.28)) * (1 - MARK_SHRINK * reveal);
       const blow = ek * ek * 9;
       const fade = 1 - smooth(0.35, 1, ek);
       const repelR = mobile || st.entering ? 0 : 80;
@@ -410,7 +454,7 @@ export default function Landing() {
     <main
       ref={root}
       className="fixed inset-0 overflow-hidden select-none touch-pan-y"
-      style={{ ["--split" as string]: "50%" }}
+      style={{ ["--split" as string]: "50%", ["--pan" as string]: "0px", ["--peek" as string]: `${PEEK * 100}vw` }}
       onPointerMove={onPointerMove}
       onPointerDown={onPointerDown}
       onPointerUp={onPointerUp}
@@ -428,13 +472,20 @@ export default function Landing() {
         className="absolute inset-y-0 left-0 overflow-hidden outline-none"
         style={{ width: "var(--split)" }}
       >
-        <div className="blueprint absolute inset-y-0 left-0 w-screen">
+        {/* the engineer world: on phones it pans with the lean (--pan), so the grid runs on past
+            both edges and the title block waits just off the left one */}
+        <div className="absolute inset-y-0 left-0 w-screen max-md:will-change-transform" style={{ transform: "translate3d(var(--pan), 0, 0)" }}>
+          <div aria-hidden className="blueprint absolute inset-y-0 -left-[50vw] w-[200vw]" style={{ backgroundPosition: "calc(50vw - 1px) -1px" }} />
           <p className="absolute left-5 top-1/2 hidden -translate-y-1/2 font-mono text-[11px] tracking-[0.3em] text-eng-accent md:block">
             ← ENGINEER
           </p>
-          <p className="absolute left-4 top-1/2 -translate-y-1/2 rotate-180 font-mono text-[11px] uppercase tracking-[0.35em] text-eng-dim [writing-mode:vertical-rl] md:hidden">
+          <p
+            className="absolute left-4 top-1/2 -translate-y-1/2 rotate-180 font-mono text-[11px] uppercase tracking-[0.35em] text-eng-dim [writing-mode:vertical-rl] md:hidden"
+            style={{ opacity: "calc(1 - var(--rv-eng, 0) * 3)" }}
+          >
             Engineer
           </p>
+          <EngineerPeek readoutRef={readoutRef} />
         </div>
       </Link>
       <Link
@@ -446,17 +497,24 @@ export default function Landing() {
         style={{ left: "var(--split)" }}
       >
         <div className="grain absolute inset-y-0 right-0 w-screen overflow-hidden bg-kre-bg">
-          <div aria-hidden className="absolute inset-0">
+          {/* the kreative world pans like the engineer one; the vignette and grain stay put, like the lens */}
+          <div aria-hidden className="absolute inset-0 max-md:will-change-transform" style={{ transform: "translate3d(var(--pan), 0, 0)" }}>
             <span className="leak" style={{ left: "55%", top: "8%", width: "36vw", height: "36vw", background: "#ff7a4d", ["--dur" as string]: "17s" }} />
             <span className="leak" style={{ left: "72%", top: "50%", width: "28vw", height: "28vw", background: "#f2b562", ["--dur" as string]: "21s", ["--dx" as string]: "-10vw" }} />
-            <div className="absolute inset-0" style={{ background: "radial-gradient(120% 90% at 75% 45%, transparent 30%, rgb(10 5 3 / 0.85) 100%)" }} />
           </div>
-          <p className="absolute right-5 top-1/2 hidden -translate-y-1/2 font-serif text-lg italic text-kre-gold md:block">
-            kreative →
-          </p>
-          <p className="absolute right-4 top-1/2 -translate-y-1/2 font-serif text-lg italic tracking-wide text-kre-ink/80 [writing-mode:vertical-rl] md:hidden">
-            kreative
-          </p>
+          <div aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(120% 90% at 75% 45%, transparent 30%, rgb(10 5 3 / 0.85) 100%)" }} />
+          <div className="absolute inset-0 max-md:will-change-transform" style={{ transform: "translate3d(var(--pan), 0, 0)" }}>
+            <p className="absolute right-5 top-1/2 hidden -translate-y-1/2 font-serif text-lg italic text-kre-gold md:block">
+              kreative →
+            </p>
+            <p
+              className="absolute right-4 top-1/2 -translate-y-1/2 font-serif text-lg italic tracking-wide text-kre-ink/80 [writing-mode:vertical-rl] md:hidden"
+              style={{ opacity: "calc(1 - var(--rv-kre, 0) * 3)" }}
+            >
+              kreative
+            </p>
+            <KreativePeek timecodeRef={timecodeRef} />
+          </div>
         </div>
       </Link>
 
