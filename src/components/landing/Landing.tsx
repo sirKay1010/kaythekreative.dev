@@ -39,7 +39,7 @@ const IDLE_TOTAL = IDLE.reduce((t, [, ms]) => t + ms, 0);
 // Tilt, in degrees from straight (sides level with the ground): nothing happens inside the
 // dead zone, and the mark has fully turned to a side by TILT_FULL.
 const TILT_DEAD = 6;
-const TILT_FULL = 20;
+const TILT_FULL = 14;
 // Particle weight: px of throw per degree of quick tilt, spring back, damping, and the furthest throw.
 const SLOSH_KICK = 1.4;
 const SLOSH_SPRING = 0.08;
@@ -202,8 +202,8 @@ export default function Landing() {
 
       if (st.tiltLive) {
         const lastX = st.tiltX, lastY = st.tiltY;
-        st.tiltX += (st.rawX - st.tiltX) * 0.25;
-        st.tiltY += (st.rawY - st.tiltY) * 0.25;
+        st.tiltX += (st.rawX - st.tiltX) * 0.35;
+        st.tiltY += (st.rawY - st.tiltY) * 0.35;
         // particles have weight: a quick tilt throws them toward the low side, then they settle
         slosh.vx = (slosh.vx + (st.tiltX - lastX) * SLOSH_KICK - slosh.x * SLOSH_SPRING) * SLOSH_DAMP;
         slosh.vy = (slosh.vy + (st.tiltY - lastY) * SLOSH_KICK * 0.5 - slosh.y * SLOSH_SPRING) * SLOSH_DAMP;
@@ -220,7 +220,7 @@ export default function Landing() {
         // tipping the phone toward or away from you angles the mark, like an object in your hand
         st.tiltTarget = clamp(-st.tiltY / 40, -1, 1) * 0.45;
       } else if (idle && !st.reduced) target = idleTarget(now - t0);
-      const ease = st.reduced ? 1 : st.dragging ? 0.25 : st.tiltLive ? 0.11 : 0.065;
+      const ease = st.reduced ? 1 : st.dragging ? 0.25 : st.tiltLive ? 0.17 : 0.065;
       st.f += (target - st.f) * ease;
       tilt += ((idle ? 0 : st.tiltTarget) - tilt) * 0.06;
       const f = clamp(st.f, 0, 1);
@@ -432,7 +432,7 @@ export default function Landing() {
           <p className="absolute left-5 top-1/2 hidden -translate-y-1/2 font-mono text-[11px] tracking-[0.3em] text-eng-accent md:block">
             ← ENGINEER
           </p>
-          <p className="absolute left-4 top-[14%] rotate-180 font-mono text-[11px] uppercase tracking-[0.35em] text-eng-dim [writing-mode:vertical-rl] md:hidden">
+          <p className="absolute left-4 top-1/2 -translate-y-1/2 rotate-180 font-mono text-[11px] uppercase tracking-[0.35em] text-eng-dim [writing-mode:vertical-rl] md:hidden">
             Engineer
           </p>
         </div>
@@ -454,7 +454,7 @@ export default function Landing() {
           <p className="absolute right-5 top-1/2 hidden -translate-y-1/2 font-serif text-lg italic text-kre-gold md:block">
             kreative →
           </p>
-          <p className="absolute right-4 top-[14%] font-serif text-lg italic tracking-wide text-kre-ink/80 [writing-mode:vertical-rl] md:hidden">
+          <p className="absolute right-4 top-1/2 -translate-y-1/2 font-serif text-lg italic tracking-wide text-kre-ink/80 [writing-mode:vertical-rl] md:hidden">
             kreative
           </p>
         </div>
