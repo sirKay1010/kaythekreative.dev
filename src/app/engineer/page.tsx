@@ -19,7 +19,7 @@ export const metadata: Metadata = {
  * The engineer side is a set of drawing sheets on a drafting table. The blueprint grid is the
  * table and stays put behind everything. Each sheet reads its own way, and wherever there is
  * text it sits on a solid plate sized to it, so the grid stays visible around the words:
- *   01 cover       the pitch, and Kay as a particle figure (Fig. 01) that turns over to </>
+ *   01 cover       the pitch, and Kay as a particle figure (Fig. 01) that looks toward the cursor
  *   02 work        project cards, each a small drawing with a detail view
  *   03 hire        a schedule table, like the revisions table on a drawing
  *   04 experience  callouts along a dimension line, then a parts list of tools

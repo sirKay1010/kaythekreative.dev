@@ -66,3 +66,18 @@ np.save(f'{S}/Z.npy',z.astype(np.float32))
 print('z range',z[fg].min().round(),z[fg].max().round())
 v=np.clip((z+80)/360*255,0,255)
 save_png(np.stack([v]*3,-1),f'{S}/depth.png',448)
+
+# The photo sees the sides of the face and neck edge on, so they get few particles per unit
+# of real surface, and look empty once the head turns. Scale the density there by the
+# surface's true area per pixel, sqrt(1 + slope^2), on skin only (not the silhouette's rim).
+D=np.load(f'{S}/D.npy'); skin=np.load(f'{S}/skin.npy'); dbg=np.load(f'{S}/dbg.npy')
+zs=blur(z,4,2)
+gy=np.zeros_like(zs); gx=np.zeros_like(zs)
+gy[1:-1]=(zs[2:]-zs[:-2])/2; gx[:,1:-1]=(zs[:,2:]-zs[:,:-2])/2
+area=np.clip(np.sqrt(1+gx*gx+gy*gy),1,2.6)
+f=1+(area-1)*np.clip(skin,0,1)*np.clip((dbg-5)/6,0,1)
+D=np.minimum(D*f,0.95)
+np.save(f'{S}/D.npy',D)
+pv=np.stack([D*255*1.5]*3,-1).clip(0,255)
+save_png(pv,f'{S}/density_area.png',448)
+print('area boost: mean on skin %.2f, max %.2f'%(f[skin>0.5].mean(),f.max()))

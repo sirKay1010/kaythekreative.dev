@@ -36,12 +36,14 @@ m1=box(L,2); m2=box(L*L,2); tex=np.clip(np.sqrt(np.maximum(m2-m1*m1,0))/14,0,1)
 skinm=(head&(sat>0.25)&(r>g*1.1)&(L>30)).astype(np.float32)
 base=blur(L*skinm,24,3)/np.maximum(blur(skinm,24,3),1e-3)
 eqL=np.where(blur(skinm,24,3)>0.05,L/np.maximum(base,20)*95,L)
-Lt=0.6*L+0.4*eqL
+Lt=0.45*L+0.55*eqL
 Lt=Lt+1.3*(Lt-blur(Lt,5,3))
 t=np.clip((Lt-12)/(200-12),0,1)
 dark=np.clip((40-L)/30,0,1)  # hair and deep shadow
 D=np.zeros((H,W),np.float32); B=np.zeros((H,W),np.float32)
-dh=0.003+0.85*t**1.5+0.08*edge*(1-dark)+0.02*tex*dark
+# a floor on skin, so the shadow side of the face and the neck keep their form
+skinsoft=blur(skinm,3,2)
+dh=0.003+0.85*t**1.5+0.08*edge*(1-dark)+0.02*tex*dark+0.045*skinsoft
 D=np.where(head,dh,D); B=np.where(head,0.15+0.85*t**0.8,B)
 D=np.where(shirt,0.005,D); B=np.where(shirt,0.1,B)
 lt=np.clip((L-50)/150,0,1)
@@ -54,7 +56,7 @@ rr=np.sqrt(((xx-460)/500)**2+(np.maximum(yy-700,0)/390)**2)
 vig=np.clip((1-rr)/0.35,0,1)**1.5
 D*=vig*fg
 np.save(f'{S}/D.npy',D); np.save(f'{S}/B.npy',B)
-np.save(f'{S}/head.npy',head)
+np.save(f'{S}/head.npy',head); np.save(f'{S}/skin.npy',skinsoft); np.save(f'{S}/dbg.npy',dbg)
 pv=np.stack([D*255*1.5]*3,-1).clip(0,255)
 pv[chain]=[255,180,0]
 save_png(pv,f'{S}/density.png',448)

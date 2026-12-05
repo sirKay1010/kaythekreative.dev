@@ -4,7 +4,7 @@ from common import *
 out=sys.argv[2]
 Z=np.load(f'{S}/Z.npy'); Bm=np.load(f'{S}/B.npy')
 CX,CY,CZ,U=460,600,40,520  # pivot and unit, in source pixels
-for tag in ['d9k','d4k']:
+for tag in sys.argv[3:]:
     P=np.load(f'{S}/pts_{tag}.npy')*2
     rng=np.random.default_rng(3); P=P[rng.permutation(len(P))]
     ix=np.clip(P[:,0].astype(int),0,W-1); iy=np.clip(P[:,1].astype(int),0,H-1)

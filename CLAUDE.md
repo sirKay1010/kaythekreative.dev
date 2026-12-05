@@ -49,8 +49,9 @@ src/components/landing/       Landing.tsx (canvas rAF loop, no re-renders), kit.
 src/components/SocialMorph.tsx   canvas particle morph plus label carousel
 src/components/ScrambleText.tsx  decode text effect
 src/components/engineer/      GtqrMock, WorkGrid (project cards and detail view), SheetTransition (sheet change), CursorTrail,
-                              ParticlePortrait (Fig. 01: Kay's face in cyan pixels, follows the cursor, turns over to </>)
-public/kay/                   the portrait's points (4 bytes each: x, y, depth, brightness), 18 KB phones, 36 KB desktop.
+                              ParticlePortrait (Fig. 01: Kay's face in cyan pixels; turns on one axis toward the cursor, kept to about 16°
+                              so the photo's missing back never shows)
+public/kay/                   the portrait's points (4 bytes each: x, y, depth, brightness), 20 KB phones, 40 KB desktop.
                               Rebuilt from the photo by scripts/portrait/build.sh (python3 + numpy, sharp); the photo is not in the repo
 src/components/site/          SideNav, SectionNav (sliding marker), ContactForm (Formspree), SiteFooter, KGlyph
 ```
