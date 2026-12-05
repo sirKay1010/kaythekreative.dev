@@ -10,9 +10,10 @@ import { engineerPortrait as copy } from "@/lib/content";
  * The points come from a photo, worked over once, offline (scripts/portrait/build.sh): cut
  * out of the backdrop, stippled by tone (dense where the light catches, a rim of light round
  * the silhouette, the shirt's lines and the chain picked out), then given depth by modelling
- * the face, afro, neck and shoulders as rounded forms. The face narrows to the real jawline
- * so the jaw meets the neck smoothly, and the neck, in the jaw's shadow, gets a floor of
- * points and its true share by surface area, so it holds together as the head turns. They ship
+ * the face, afro, neck and shoulders as rounded forms. The face keeps its depth down to the
+ * jaw angle (or its outline dents as it turns), the neck sits back under the real jawline,
+ * and the neck, in the jaw's shadow, gets a floor of points and its true share by surface
+ * area, so it holds together as the head turns. They ship
  * as a small binary in public/kay: x, y, depth and brightness packed into 4 bytes a point,
  * after a header of 8 floats (count, then the x, y and depth ranges). 20 KB on phones,
  * 40 KB on desktop.

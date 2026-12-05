@@ -23,14 +23,12 @@ print('hairline at x=300,460,620:',hl[300].round(),hl[460].round(),hl[620].round
 
 def gauss(cx,cy,sx,sy): return np.exp(-(((xx-cx)/sx)**2+((yy-cy)/sy)**2)/2)
 
-# face: rounded across, fairly upright top to bottom. Below the cheekbones it narrows to
-# the real jawline, so the jaw meets the neck at the neck's depth instead of overhanging it
+# face: rounded across, fairly upright top to bottom. Its outline keeps much the same depth
+# from the cheek down to the jaw angle; a face that thins out toward the jaw would dent
+# inward there as the head turns
 FX,FY,RX,RY,ZF=460,520,212,265,190
-rx_row=np.where(yy<520,RX,jaw_halfwidth(yy))
-vert=np.abs((yy-FY)/RY)**4*np.where(yy<FY,1,0.35)
-q=np.abs((xx-FX)/np.maximum(rx_row,1))**2.2+vert
-lower=np.clip((yy-560)/140,0,1)          # the lower face rounds off more gently
-zface=ZF*np.clip(1-q,0,1)**(0.4+0.3*lower)
+q=np.abs((xx-FX)/RX)**2.2+np.abs((yy-FY)/RY)**4
+zface=ZF*np.clip(1-q,0,1)**(1/2.5)
 # features
 t=np.clip((yy-470)/120,0,1)                       # bridge to tip
 nose=(15+45*t**1.5)*np.exp(-((xx-462)/(16+14*t))**2/2)*((yy>440)&(yy<615))*np.clip((615-yy)/20,0,1)
@@ -61,8 +59,14 @@ z=np.where(hairish,wf*zface+(1-wf)*zhair,0)
 zskin_low=np.where(yy<860,zneck,np.maximum(zneck,ztorso-15))
 low=head&(yy>=600)
 z=np.where(low,np.maximum(wf*zface,blur(zskin_low,6,2)),z)
+# below the jawline, from the jaw angle round to the chin, is neck: it sits back at the
+# neck's depth, under the jaw, instead of carrying the face's depth down to the collar
+outside=np.abs(xx-462)-jaw_halfwidth(yy)
+under=np.clip(outside/25,0,1)*np.clip((yy-690)/20,0,1)
+under=np.where(yy>=795,np.clip((yy-795)/20+np.clip(outside/25,0,1),0,1),under)
+z=np.where(head&(yy>=690),z*(1-under)+blur(zskin_low,6,2)*under,z)
 # soften where the jaw meets the neck, so turning stretches nothing into a gap
-jawband=blur((head&(yy>=620)&(yy<=820)).astype(np.float32),10,2)
+jawband=blur((head&(yy>=680)&(yy<=830)).astype(np.float32),10,2)
 z=np.where(head,z*(1-jawband)+blur(np.where(head,z,0),8,2)/np.maximum(blur(head.astype(np.float32),8,2),1e-3)*jawband,z)
 shirt=fg&~head
 collar=gauss(462,800,120,60)*14

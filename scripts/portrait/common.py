@@ -35,6 +35,7 @@ def save_png(rgb,path,width=None):
 
 # The jawline on Kay's photo: the face's half width about x=462, row by row. Above y=700
 # the jaw is the silhouette; below it the jaw sits inside the neck and narrows to the chin.
+# depth.py uses it from the jaw angle (y=690) down; density.py for the neck's fill.
 JAW_Y=[520,600,660,700,740,770,795]
 JAW_HW=[212,182,170,150,115,70,0]
 def jaw_halfwidth(y): return np.interp(y,JAW_Y,JAW_HW)
