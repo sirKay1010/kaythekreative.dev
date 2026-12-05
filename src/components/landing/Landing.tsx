@@ -22,10 +22,12 @@ import { EngineerWorld, KreativeWorld } from "./Peek";
  * the K, then tap to go in. Tilting forward and back angles the mark, and the particles have a
  * little weight, so a quick tilt throws them toward the low side before they settle.
  *
- * Phones also get a wider world than the screen. Leaning toward a side pans it, like looking
- * past the edge of a window: the grid or the light leaks slide over, the mark steps aside and
- * shrinks a little, and pieces of that side fade in as the view reaches them (Peek.tsx).
- * Leaning further keeps panning, out to three times as far.
+ * Both get a wider world than the screen. Leaning toward a side pans it, like looking past
+ * the edge of a window: the grid or the light leaks slide over, the mark steps aside and
+ * shrinks a little, and pieces of that side fade in at different depths as the view reaches
+ * them (Peek.tsx). Leaning further keeps panning, out to three times as far. On desktop the
+ * cursor leans: toward a side turns the mark, and on toward the edge goes further out.
+ * A small gauge at the top shows the lean, as a phone on phones and a mouse on desktop.
  */
 
 const ENG = ["#eaf7ff", "#9fdcff", "#4b7a93"];
@@ -52,11 +54,13 @@ const SLOSH_SPRING = 0.08;
 const SLOSH_DAMP = 0.84;
 const SLOSH_MAX = 42;
 
-// Phones: the world is wider than the screen. PEEK is how far the view pans by the time the
-// mark has fully turned (share of the screen width). Leaning further keeps panning, out to
-// REACH peeks at TILT_FAR degrees. A swipe drags the world one to one with the finger.
+// The world is wider than the screen. PEEK is how far the view pans by the time the mark
+// has fully turned (share of the screen width). Leaning further keeps panning, out to REACH
+// peeks at TILT_FAR degrees, or with the cursor near the edge on desktop. On phones a swipe
+// drags the world one to one with the finger.
 // PAN_EASE keeps that slow and floaty, like a camera drifting, so the depth reads.
 const PEEK = 0.38;
+const PEEK_DESK = 0.22; // desktop screens are wide, so a smaller share goes a long way
 const REACH = 3;
 const PAN_EASE = 0.045;
 const TILT_FAR = 38;
@@ -68,6 +72,13 @@ const MARK_FOLLOW = 0.38;
 const MARK_SHRINK = 0.22;
 const MARK_FAR_SHRINK = 0.1;
 const GRID = 240; // the blueprint grid repeats every 240px, so it can pan forever
+
+// Desktop has no tilt, so the cursor stands in: the gauge shows the lean as the tilt it would be.
+const leanAsTilt = (travel: number) => {
+  const a = Math.abs(travel);
+  const deg = a <= 1 ? a * TILT_FULL : TILT_FULL + ((a - 1) / (REACH - 1)) * (TILT_FAR - TILT_FULL);
+  return -Math.sign(travel) * deg; // the engineer side is a lean to the left
+};
 
 // The kreative side's running timecode, MM:SS:FF at 24 frames a second.
 const timecode = (ms: number) => {
@@ -298,11 +309,14 @@ export default function Landing() {
       // phones: the world is wider than the screen, and the lean pans it. Leaning toward the
       // engineer side slides everything right, so what lies past the left edge comes into view,
       // and leaning further keeps going. travel is in peeks, + toward the engineer side.
-      const travel = mobile ? lean + Math.sign(lean) * st.extra * smooth(0.6, 1, Math.abs(lean)) : 0;
+      // On desktop the cursor does the leaning (see onPointerMove).
+      const travel = lean + Math.sign(lean) * st.extra * smooth(0.6, 1, Math.abs(lean));
       st.travel = travel;
-      const peek = W * PEEK;
+      const peekFrac = mobile ? PEEK : PEEK_DESK;
+      const peek = W * peekFrac;
       const pan = travel * peek;
-      const reveal = mobile ? smooth(0.15, 1, Math.abs(lean)) : 0;
+      const reveal = smooth(0.15, 1, Math.abs(lean));
+      setVar("--peek", `${peek.toFixed(1)}px`);
       const tvEng = Math.max(0, travel);
       const tvKre = Math.max(0, -travel);
       setVar("--pan", `${pan.toFixed(1)}px`);
@@ -315,8 +329,8 @@ export default function Landing() {
       } else if (tvKre > 0.3) setText(timecodeRef.current, timecode(now - t0));
 
       // the little phone at the top leans as the real one does, and the arc fills toward a side
-      if (st.tiltLive) {
-        const g = clamp(st.tiltX, -45, 45).toFixed(1);
+      {
+        const g = (st.tiltLive ? clamp(st.tiltX, -45, 45) : leanAsTilt(travel)).toFixed(1);
         if (gaugeNeedleRef.current && written.gauge !== g) {
           written.gauge = g;
           gaugeNeedleRef.current?.setAttribute("transform", `rotate(${g} 32 22)`);
@@ -332,7 +346,7 @@ export default function Landing() {
 
       // the seam leans so the face that is showing gets its whole world behind it, and past a
       // full turn it rides off with the rest of the world
-      let split = 50 + lean * (mobile ? SEAM_MOBILE : 17) + (travel - lean) * PEEK * 100;
+      let split = 50 + lean * (mobile ? SEAM_MOBILE : 17) + (travel - lean) * peekFrac * 100;
       if (st.entering) {
         const full = st.entering === "engineer" ? 100 : 0;
         split += (full - split) * smooth(0.2, 1, ek);
@@ -350,9 +364,9 @@ export default function Landing() {
 
       // the mark steps aside and shrinks to make room. Past a full turn it holds its place, like
       // the thing in your hand, while the world drifts on behind it.
-      const cx = W / 2 + lean * peek * MARK_FOLLOW * (mobile ? 1 : 0);
+      const cx = W / 2 + lean * peek * MARK_FOLLOW;
       const cy = H * 0.4;
-      const far = mobile ? smooth(1, 2.5, Math.abs(travel)) : 0;
+      const far = smooth(1, 2.5, Math.abs(travel));
       const R =
         (mobile ? Math.min(W * 0.48, H * 0.27) : Math.min(W * 0.3, H * 0.28)) *
         (1 - MARK_SHRINK * reveal - MARK_FAR_SHRINK * far);
@@ -462,6 +476,8 @@ export default function Landing() {
       // left third: </> (0), middle: the K (0.5), right third: camera (1). Continuous all the way.
       const x = e.clientX / w;
       st.target = x < 0.5 ? 0.5 * smooth(0.26, 0.46, x) : 0.5 + 0.5 * smooth(0.54, 0.74, x);
+      // closer to the edge than that is leaning further: it keeps panning out into that world
+      st.extraTarget = (REACH - 1) * clamp(x < 0.5 ? (0.26 - x) / 0.22 : (x - 0.74) / 0.22, 0, 1);
       st.tiltTarget = (e.clientY / window.innerHeight - 0.5) * -0.5;
     } else if (st.dragging) {
       const dx = e.clientX - st.dragX;
@@ -544,15 +560,18 @@ export default function Landing() {
             reads as an endless sheet without a huge layer */}
         <div
           aria-hidden
-          className="blueprint absolute inset-y-0 -left-[240px] w-[calc(100vw+480px)] max-md:will-change-transform"
+          className="blueprint absolute inset-y-0 -left-[240px] w-[calc(100vw+480px)] will-change-transform"
           style={{ transform: "translate3d(var(--grid-x), 0, 0)" }}
         />
-        {/* the engineer world: on phones it pans with the lean (--pan), and its pieces wait past the left edge */}
+        {/* the engineer world: it pans with the lean (--pan), and its pieces wait past the left edge */}
         <div
-          className="absolute inset-y-0 left-0 w-screen max-md:will-change-transform"
+          className="absolute inset-y-0 left-0 w-screen will-change-transform"
           style={{ transform: "translate3d(var(--pan), 0, 0)", ["--tv" as string]: "var(--tv-eng)" }}
         >
-          <p className="absolute left-5 top-1/2 hidden -translate-y-1/2 font-mono text-[11px] tracking-[0.3em] text-eng-accent md:block">
+          <p
+            className="absolute left-5 top-1/2 hidden -translate-y-1/2 font-mono text-[11px] tracking-[0.3em] text-eng-accent md:block"
+            style={{ opacity: "calc(1 - var(--tv-eng, 0) * 3)" }}
+          >
             ← ENGINEER
           </p>
           <p
@@ -574,12 +593,12 @@ export default function Landing() {
       >
         <div className="grain absolute inset-y-0 right-0 w-screen overflow-hidden bg-kre-bg">
           {/* the kreative world pans like the engineer one; the vignette and grain stay put, like the lens */}
-          <div aria-hidden className="absolute inset-0 max-md:will-change-transform" style={{ transform: "translate3d(var(--pan), 0, 0)" }}>
+          <div aria-hidden className="absolute inset-0 will-change-transform" style={{ transform: "translate3d(var(--pan), 0, 0)" }}>
             <span className="leak" style={{ left: "55%", top: "8%", width: "36vw", height: "36vw", background: "#ff7a4d", ["--dur" as string]: "17s" }} />
             <span className="leak" style={{ left: "72%", top: "50%", width: "28vw", height: "28vw", background: "#f2b562", ["--dur" as string]: "21s", ["--dx" as string]: "-10vw" }} />
             {/* further out: soft, still glows (no blur filter, so they cost nothing to pan) */}
             <div
-              className="absolute inset-y-0 left-full w-[200vw] md:hidden"
+              className="absolute inset-y-0 left-full w-[200vw]"
               style={{
                 background:
                   "radial-gradient(30vw 22vh at 14% 26%, rgb(255 122 77 / 0.2), transparent 70%), radial-gradient(28vw 20vh at 46% 68%, rgb(242 181 98 / 0.16), transparent 70%), radial-gradient(34vw 26vh at 82% 34%, rgb(255 122 77 / 0.15), transparent 70%)",
@@ -588,10 +607,13 @@ export default function Landing() {
           </div>
           <div aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(120% 90% at 75% 45%, transparent 30%, rgb(10 5 3 / 0.85) 100%)" }} />
           <div
-            className="absolute inset-0 max-md:will-change-transform"
+            className="absolute inset-0 will-change-transform"
             style={{ transform: "translate3d(var(--pan), 0, 0)", ["--tv" as string]: "var(--tv-kre)" }}
           >
-            <p className="absolute right-5 top-1/2 hidden -translate-y-1/2 font-serif text-lg italic text-kre-gold md:block">
+            <p
+              className="absolute right-5 top-1/2 hidden -translate-y-1/2 font-serif text-lg italic text-kre-gold md:block"
+              style={{ opacity: "calc(1 - var(--tv-kre, 0) * 3)" }}
+            >
               kreative →
             </p>
             <p
@@ -612,27 +634,34 @@ export default function Landing() {
       />
       <canvas ref={canvasRef} aria-hidden className="pointer-events-none absolute inset-0 size-full" />
 
-      {/* Phones with tilt: a tiny phone that leans as yours does, a live hint of what to do.
-          Ticks mark the full turn (14 degrees), the dots the far ends of each world (38). */}
-      {tiltLive && (
-        <div
-          aria-hidden
-          className="pointer-events-none absolute left-1/2 top-10 -translate-x-1/2 animate-[fade-in_0.8s_ease-out] transition-opacity duration-500 md:hidden"
-          style={{ opacity: entering ? 0 : 1 }}
-        >
-          <svg viewBox="0 0 64 26" className="h-[26px] w-16 overflow-visible" fill="none" strokeLinecap="round">
-            <path d="M18.21 10.43A18 18 0 0 1 45.79 10.43" stroke="rgb(243 237 228 / 0.2)" strokeWidth="1" />
-            <path d="M28.25 6.96L27.28 3.08M35.75 6.96l.97-3.88" stroke="rgb(243 237 228 / 0.45)" strokeWidth="1" />
-            <circle cx="20.92" cy="7.82" r="1.4" fill="#6fd3ff" />
-            <circle cx="43.08" cy="7.82" r="1.4" fill="#ff7a4d" />
-            <path ref={gaugeArcRef} d="" strokeWidth="1.5" />
-            <g ref={gaugeNeedleRef}>
-              <rect x="28.5" y="9" width="7" height="12.5" rx="1.6" stroke="#f3ede4" strokeWidth="1.1" />
-              <path d="M31 19.3h2" stroke="#f3ede4" strokeWidth="1" />
+      {/* A tiny gauge of the lean, a live hint of what to do: on phones with tilt it is a phone
+          leaning as yours does, on desktop a mouse leaning with the cursor. Ticks mark the full
+          turn (14 degrees), the dots the far ends of each world (38). */}
+      <div
+        aria-hidden
+        className={`pointer-events-none absolute left-1/2 top-10 -translate-x-1/2 animate-[fade-in_0.8s_ease-out] transition-opacity duration-500 md:top-6 ${
+          tiltLive ? "" : "max-md:hidden"
+        }`}
+        style={{ opacity: entering ? 0 : 1 }}
+      >
+        <svg viewBox="0 0 64 26" className="h-[26px] w-16 overflow-visible md:h-[32px] md:w-[79px]" fill="none" strokeLinecap="round">
+          <path d="M18.21 10.43A18 18 0 0 1 45.79 10.43" stroke="rgb(243 237 228 / 0.2)" strokeWidth="1" />
+          <path d="M28.25 6.96L27.28 3.08M35.75 6.96l.97-3.88" stroke="rgb(243 237 228 / 0.45)" strokeWidth="1" />
+          <circle cx="20.92" cy="7.82" r="1.4" fill="#6fd3ff" />
+          <circle cx="43.08" cy="7.82" r="1.4" fill="#ff7a4d" />
+          <path ref={gaugeArcRef} d="" strokeWidth="1.5" />
+          <g ref={gaugeNeedleRef} stroke="#f3ede4">
+            <g className={tiltLive ? "" : "md:hidden"}>
+              <rect x="28.5" y="9" width="7" height="12.5" rx="1.6" strokeWidth="1.1" />
+              <path d="M31 19.3h2" strokeWidth="1" />
             </g>
-          </svg>
-        </div>
-      )}
+            <g className={tiltLive ? "hidden" : "hidden md:inline"}>
+              <rect x="28.25" y="10" width="7.5" height="11.5" rx="3.75" strokeWidth="1.1" />
+              <path d="M32 12.4v2.2" strokeWidth="1.1" />
+            </g>
+          </g>
+        </svg>
+      </div>
 
       {/* iPhone: motion access needs a tap and a system prompt. Saying no keeps swipe.
           Once allowed, the pill turns into plain instruction text, then fades. */}

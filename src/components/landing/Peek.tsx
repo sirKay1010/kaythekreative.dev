@@ -5,27 +5,29 @@ import Image from "next/image";
 import { landingPeek, type Side } from "@/lib/content";
 
 /*
- * Phones only: the pieces of each side's world, out past the edge of the screen. The landing
- * pans its world as the phone leans, and each piece fades in as the view reaches it and back
- * out as the lean returns (.peek-bit in globals.css). Engineer pieces are plotted in from the
- * left like a drawing; kreative pieces pull into focus.
+ * The pieces of each side's world, out past the edge of the screen. The landing pans its
+ * world as the phone (or, on desktop, the cursor) leans, and each piece fades in as the view
+ * reaches it and back out as the lean returns (.peek-bit in globals.css). Engineer pieces are
+ * plotted in from the left like a drawing; kreative pieces pull into focus.
  *
- * Where each piece sits, in "peeks" (38% of the screen width, the pan at a full turn):
+ * Where each piece sits, in "peeks" (the pan at a full turn: 38% of the screen width on
+ * phones, 22% on desktop, where pieces are also drawn larger):
  *   at    how far the view has travelled when it is fully in (it starts fading in 0.5 before)
  *   c     where its centre is at that moment, in peeks from the near edge of the screen
  *   z     depth: 1 on the world, above 1 closer (bigger, moves faster), below 1 further off
  *   y     its height on screen, %: an upper lane and a lower lane, kept clear of the mark,
- *         the header and the headline
+ *         the header and the headline. yd is the same on desktop.
  *   gone  for the piece beside the mark: when it fades out again, before the pan carries it
- *         behind the mark
+ *         behind the mark. goneD is the same on desktop, where there is more room.
  * The view travels from 0 (straight) to 1 (a full turn), and out to 3 leaning further. In a
  * lane, a later piece is never closer than an earlier one, so nothing overtakes and overlaps.
- * The layout was checked for overlaps on 360, 375, 390 and 430 wide phones.
+ * The layout was checked for overlaps on 360, 375, 390 and 430 wide phones, and on desktop
+ * screens from 1024x768 to 1920x1080.
  *
  * All of it is decorative (aria-hidden): the same facts live inside each side.
  */
 
-type Spot = { at: number; c: number; z: number; y: number; gone?: number };
+type Spot = { at: number; c: number; z: number; y: number; yd: number; gone?: number; goneD?: number };
 
 function Bit({ side, spot, className = "", children }: { side: Side; spot: Spot; className?: string; children: ReactNode }) {
   // how far past the edge it lives: at travel `at` it has moved z * at peeks, landing at c
@@ -35,7 +37,9 @@ function Bit({ side, spot, className = "", children }: { side: Side; spot: Spot;
     ["--at" as string]: spot.at,
     ["--z" as string]: spot.z,
     ["--y" as string]: `${spot.y}%`,
+    ["--yd" as string]: `${spot.yd}%`,
     ...(spot.gone != null && { ["--gone" as string]: spot.gone }),
+    ...(spot.goneD != null && { ["--gone-d" as string]: spot.goneD }),
   } as CSSProperties;
   return (
     <div className={`peek-bit ${side === "engineer" ? "eng" : "kre"} ${className}`} style={style}>
@@ -77,9 +81,9 @@ const Dot = ({ className }: { className: string }) => (
 export function EngineerWorld({ readoutRef, clockRef }: { readoutRef: Ref<HTMLSpanElement>; clockRef: Ref<HTMLSpanElement> }) {
   const p = landingPeek.engineer;
   return (
-    <div aria-hidden className="md:hidden">
+    <div aria-hidden>
       {/* beside the mark: a dimension line measuring the lean */}
-      <Bit side="engineer" spot={{ at: 1, c: 0.4, z: 1, y: 40, gone: 1.1 }} className="flex h-[19svh] items-center gap-2.5 text-eng-accent">
+      <Bit side="engineer" spot={{ at: 1, c: 0.4, z: 1, y: 40, yd: 40, gone: 1.1, goneD: 1.6 }} className="flex h-[19svh] items-center md:h-[13svh] gap-2.5 text-eng-accent">
         <span className="relative h-full w-px bg-eng-accent/60">
           <span className="absolute -left-[3px] top-0 h-px w-[7px] bg-eng-accent" />
           <span className="absolute -left-[3px] bottom-0 h-px w-[7px] bg-eng-accent" />
@@ -95,7 +99,7 @@ export function EngineerWorld({ readoutRef, clockRef }: { readoutRef: Ref<HTMLSp
         </span>
       </Bit>
 
-      <Bit side="engineer" spot={{ at: 1.3, c: 0.95, z: 1, y: 19 }}>
+      <Bit side="engineer" spot={{ at: 1.3, c: 0.95, z: 1, y: 19, yd: 16 }}>
         <pre className="font-mono text-[8.5px] leading-[1.7] text-eng-ink/75">
           {p.code.map((l) => (
             <span key={l} className="block">
@@ -105,12 +109,12 @@ export function EngineerWorld({ readoutRef, clockRef }: { readoutRef: Ref<HTMLSp
         </pre>
       </Bit>
 
-      <Bit side="engineer" spot={{ at: 0.8, c: 0.75, z: 1.15, y: 61 }} className="font-mono">
+      <Bit side="engineer" spot={{ at: 0.8, c: 0.75, z: 1.15, y: 61, yd: 64 }} className="font-mono">
         <p className="text-[36px] font-medium leading-none tracking-[-0.06em] text-cream">{p.stat.value}</p>
         <p className="mt-2 border-t border-eng-accent/40 pt-1.5 text-[8px] uppercase tracking-[0.16em] text-eng-accent">{p.stat.label}</p>
       </Bit>
 
-      <Bit side="engineer" spot={{ at: 2.2, c: 1, z: 0.8, y: 28 }} className="font-mono text-[8.5px] uppercase tracking-[0.14em]">
+      <Bit side="engineer" spot={{ at: 2.2, c: 1, z: 0.8, y: 28, yd: 26 }} className="font-mono text-[8.5px] uppercase tracking-[0.14em]">
         <p className="flex items-center gap-2 text-eng-accent">
           <Dot className="bg-eng-accent" />
           {p.open}
@@ -118,7 +122,7 @@ export function EngineerWorld({ readoutRef, clockRef }: { readoutRef: Ref<HTMLSp
         <p className="mt-2 pl-3.5 text-eng-dim">{p.reach}</p>
       </Bit>
 
-      <Bit side="engineer" spot={{ at: 1.9, c: 0.85, z: 0.8, y: 68 }} className="flex items-center gap-3 font-mono">
+      <Bit side="engineer" spot={{ at: 1.9, c: 0.85, z: 0.8, y: 68, yd: 71 }} className="flex items-center gap-3 font-mono">
         {/* a registration crosshair, like the corner of a drawing */}
         <svg viewBox="0 0 24 24" className="size-6 text-eng-accent" fill="none" stroke="currentColor" strokeWidth="1">
           <circle cx="12" cy="12" r="6" />
@@ -132,7 +136,7 @@ export function EngineerWorld({ readoutRef, clockRef }: { readoutRef: Ref<HTMLSp
         </span>
       </Bit>
 
-      <Bit side="engineer" spot={{ at: 2.6, c: 0.95, z: 1.1, y: 58 }} className="border border-eng-accent/40 font-mono text-[7.5px] uppercase tracking-[0.14em] text-eng-dim">
+      <Bit side="engineer" spot={{ at: 2.6, c: 0.95, z: 1.1, y: 58, yd: 61 }} className="border border-eng-accent/40 font-mono text-[7.5px] uppercase tracking-[0.14em] text-eng-dim">
         <p className="border-b border-eng-accent/40 px-2.5 py-1.5 text-[9px] text-cream">{p.titleBlock.title}</p>
         <div className="grid grid-cols-2">
           <p className="border-r border-eng-accent/40 px-2.5 py-1.5">
@@ -146,7 +150,7 @@ export function EngineerWorld({ readoutRef, clockRef }: { readoutRef: Ref<HTMLSp
         </div>
       </Bit>
 
-      <Bit side="engineer" spot={{ at: 3, c: 1.25, z: 0.75, y: 16 }} className="font-mono text-[10.5px] tracking-[0.02em] text-eng-ink/85">
+      <Bit side="engineer" spot={{ at: 3, c: 1.25, z: 0.75, y: 16, yd: 13 }} className="font-mono text-[10.5px] tracking-[0.02em] text-eng-ink/85">
         {p.end}
         <span className="ml-1 inline-block h-[1.1em] w-[0.55em] animate-pulse bg-eng-accent align-[-2px]" />
       </Bit>
@@ -157,9 +161,9 @@ export function EngineerWorld({ readoutRef, clockRef }: { readoutRef: Ref<HTMLSp
 export function KreativeWorld({ timecodeRef }: { timecodeRef: Ref<HTMLSpanElement> }) {
   const p = landingPeek.kreative;
   return (
-    <div aria-hidden className="md:hidden">
+    <div aria-hidden>
       {/* beside the mark: the viewfinder, recording */}
-      <Bit side="kreative" spot={{ at: 1, c: 0.4, z: 1, y: 40, gone: 1.1 }} className="brackets px-3 py-2.5 font-mono text-[8px] tracking-[0.14em] text-kre-gold/60">
+      <Bit side="kreative" spot={{ at: 1, c: 0.4, z: 1, y: 40, yd: 40, gone: 1.1, goneD: 1.6 }} className="brackets px-3 py-2.5 font-mono text-[8px] tracking-[0.14em] text-kre-gold/60">
         <span className="flex items-center gap-1.5 text-kre-ink/85">
           <Dot className="bg-kre-accent shadow-[0_0_6px_#ff7a4d]" />
           REC
@@ -169,10 +173,10 @@ export function KreativeWorld({ timecodeRef }: { timecodeRef: Ref<HTMLSpanElemen
         </span>
       </Bit>
 
-      <Bit side="kreative" spot={{ at: 1.3, c: 0.95, z: 1, y: 18 }}>
+      <Bit side="kreative" spot={{ at: 1.3, c: 0.95, z: 1, y: 18, yd: 18 }}>
         <figure>
           <div
-            className="relative aspect-[3/4] h-[min(12svh,104px)] overflow-hidden rounded-[2px] ring-1 ring-kre-gold/30"
+            className="relative aspect-[3/4] h-[min(12svh,104px)] md:h-[min(9svh,84px)] overflow-hidden rounded-[2px] ring-1 ring-kre-gold/30"
             style={{ background: "radial-gradient(90% 70% at 50% 34%, #f2b562 0%, #c2603a 48%, #2a120b 100%)" }}
           >
             {p.photo ? (
@@ -189,26 +193,26 @@ export function KreativeWorld({ timecodeRef }: { timecodeRef: Ref<HTMLSpanElemen
         </figure>
       </Bit>
 
-      <Bit side="kreative" spot={{ at: 0.8, c: 0.75, z: 1.15, y: 61 }} className="font-serif text-[26px] italic leading-none text-kre-ink [font-variation-settings:'SOFT'_100]">
+      <Bit side="kreative" spot={{ at: 0.8, c: 0.75, z: 1.15, y: 61, yd: 64 }} className="font-serif text-[26px] italic leading-none text-kre-ink [font-variation-settings:'SOFT'_100]">
         {p.tagline}
       </Bit>
 
-      <Bit side="kreative" spot={{ at: 2.2, c: 1, z: 0.8, y: 27.5 }} className="text-center">
+      <Bit side="kreative" spot={{ at: 2.2, c: 1, z: 0.8, y: 27.5, yd: 25 }} className="text-center">
         <p className="font-serif text-[22px] italic leading-none text-kre-gold [font-variation-settings:'SOFT'_100]">{p.craft}</p>
         <p className="mt-2 font-sans text-[11px] text-kre-ink/65">{p.offers}</p>
       </Bit>
 
-      <Bit side="kreative" spot={{ at: 1.9, c: 0.85, z: 0.8, y: 68 }}>
+      <Bit side="kreative" spot={{ at: 1.9, c: 0.85, z: 0.8, y: 68, yd: 71 }}>
         <p className="font-mono text-[7.5px] uppercase tracking-[0.18em] text-kre-dim">On Instagram</p>
         <p className="mt-1.5 font-serif text-[20px] italic leading-none text-kre-gold [font-variation-settings:'SOFT'_100]">{p.handle}</p>
       </Bit>
 
-      <Bit side="kreative" spot={{ at: 2.6, c: 0.95, z: 1.1, y: 58 }} className="brackets px-3 py-2.5 font-mono text-[8px] tracking-[0.14em] text-kre-gold/60">
+      <Bit side="kreative" spot={{ at: 2.6, c: 0.95, z: 1.1, y: 58, yd: 61 }} className="brackets px-3 py-2.5 font-mono text-[8px] tracking-[0.14em] text-kre-gold/60">
         <span className="block text-kre-ink/80">{p.exif}</span>
         <span className="mt-1.5 block uppercase text-kre-dim">{p.reach}</span>
       </Bit>
 
-      <Bit side="kreative" spot={{ at: 3, c: 1.25, z: 0.75, y: 16 }} className="font-serif text-[20px] italic leading-none text-kre-ink/90 [font-variation-settings:'SOFT'_100]">
+      <Bit side="kreative" spot={{ at: 3, c: 1.25, z: 0.75, y: 16, yd: 13 }} className="font-serif text-[20px] italic leading-none text-kre-ink/90 [font-variation-settings:'SOFT'_100]">
         {p.end}
       </Bit>
     </div>
