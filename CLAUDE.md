@@ -37,7 +37,8 @@ Personal site for Kayode "Kay" Kolawole. One person, two sides: a software engin
 
 ```
 src/app/page.tsx              landing → components/landing/Landing.tsx
-src/app/engineer/page.tsx     drawing sheets on a fixed grid: cover, work, hire, experience and tools, contact
+src/app/engineer/page.tsx     drawing sheets on a fixed grid: cover, work (cards), hire (schedule table),
+                              experience (callouts on a dimension line) and tools (parts list), contact (request for build)
 src/app/kreative/page.tsx     scene, intro, gallery, booking offers, contact
 src/app/opengraph-image.tsx   social preview image
 src/lib/content.ts            ALL copy and data. Edit here first.
@@ -47,13 +48,13 @@ src/components/landing/       Landing.tsx (canvas rAF loop, no re-renders), kit.
                               tilt.ts (phone tilt against gravity), Peek.tsx (the pieces of each side's world)
 src/components/SocialMorph.tsx   canvas particle morph plus label carousel
 src/components/ScrambleText.tsx  decode text effect
-src/components/engineer/      GtqrMock, SheetTransition (sheet change between sections), CursorTrail
+src/components/engineer/      GtqrMock, WorkGrid (project cards and detail view), SheetTransition (sheet change), CursorTrail
 src/components/site/          SideNav, SectionNav (sliding marker), ContactForm (Formspree), SiteFooter, KGlyph
 ```
 
 ## Design system
 
-- **Engineer:** graphite `#0b0d0f`, blueprint grid (`.blueprint`), cyan accent `#6fd3ff`, Martian Mono for display and labels. Motifs: drawing title block, dimension lines, sheet numbers, snapping crosshair. Readability: long text sits on solid sheets laid over the grid, never straight on it (the cover uses a soft clearing behind its text).
+- **Engineer:** graphite `#0b0d0f`, blueprint grid (`.blueprint`), cyan accent `#6fd3ff`, Martian Mono for display and labels. Motifs: drawing title block, dimension lines, sheet numbers, snapping crosshair. Readability: text never sits straight on the grid. It sits on solid plates sized to it (cards, a schedule table, callouts, chips, the form), so the grid stays visible around the words; big headings get a soft clearing. Each sheet reads its own way: avoid one repeated block treatment.
 - **Kreative:** ember `#170c08`, film grain (`.grain`), coral `#ff7a4d` and gold `#f2b562`, Fraunces italic with the SOFT axis. Motifs: light leaks, viewfinder, REC timecode, glowing chips (`.chip-rim`).
 - **Shared:** cream `#f3ede4` for the K. Instrument Sans for body text.
 - Fonts are self-hosted in `src/app/fonts` via `next/font/local`.

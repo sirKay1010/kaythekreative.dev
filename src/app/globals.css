@@ -137,36 +137,40 @@ body {
     background-repeat: no-repeat;
   }
 
-  /* Engineer: changing sheet (SheetTransition.tsx). A fresh sheet is drawn down over the
-     page behind a scan line, named, then lifted away to reveal where you landed. */
+  /* Engineer: changing sheet (SheetTransition.tsx). A see-through blueprint overlay is drawn
+     down behind a scan line and names the sheet, the page glides there underneath, then the
+     overlay lifts away. Timings match the component. */
   .sheet-swap {
     visibility: hidden;
   }
-  .sheet-swap[data-phase="cover"],
-  .sheet-swap[data-phase="reveal"] {
+  .sheet-swap[data-phase="in"],
+  .sheet-swap[data-phase="out"] {
     visibility: visible;
   }
-  .sheet-swap[data-phase="cover"] .sheet-swap-cover {
-    animation: swap-in 420ms var(--ease-hinge) both;
+  .sheet-swap[data-phase="in"] .sheet-swap-cover {
+    animation: swap-in 600ms var(--ease-hinge) both;
   }
-  .sheet-swap[data-phase="reveal"] .sheet-swap-cover {
-    animation: swap-out 520ms var(--ease-hinge) both;
+  .sheet-swap[data-phase="out"] .sheet-swap-cover {
+    animation: swap-out 800ms var(--ease-hinge) both;
   }
-  .sheet-swap[data-phase="cover"] .sheet-swap-edge {
-    animation: swap-edge 420ms var(--ease-hinge) both;
+  .sheet-swap[data-phase="in"] .sheet-swap-edge {
+    animation: swap-edge 600ms var(--ease-hinge) both;
   }
-  .sheet-swap[data-phase="reveal"] .sheet-swap-edge {
-    animation: swap-edge 520ms var(--ease-hinge) both;
+  .sheet-swap[data-phase="out"] .sheet-swap-edge {
+    animation: swap-edge 800ms var(--ease-hinge) both;
   }
-  .sheet-swap[data-phase="cover"] .sheet-swap-label {
-    animation: swap-label 300ms 140ms ease-out both;
+  .sheet-swap[data-phase="in"] .sheet-swap-label {
+    animation: swap-label 450ms 250ms ease-out both;
   }
-  .sheet-swap[data-phase="reveal"] .sheet-swap-label {
-    animation: swap-label 200ms ease-in reverse both;
+  .sheet-swap[data-phase="out"] .sheet-swap-label {
+    animation: swap-label 350ms ease-in reverse both;
   }
-  /* the sheet you land on lights its frame for a moment */
-  [data-arrived] .sheet-frame {
-    animation: sheet-arrive 1.3s ease-out;
+  /* the section you land on: its edge line lights up and its sheet tag glows for a moment */
+  [data-arrived] .sheet-edge {
+    animation: edge-arrive 1.6s ease-out;
+  }
+  [data-arrived] .sheet-tag {
+    animation: tag-arrive 1.6s ease-out;
   }
 
   /* Landing, phones: a piece of a side's world (Peek.tsx). --tv is how far the view has
@@ -237,11 +241,14 @@ body {
   from { opacity: 0; translate: 0 8px; }
   to { opacity: 1; translate: 0 0; }
 }
-@keyframes sheet-arrive {
+@keyframes edge-arrive {
   from {
-    border-color: rgb(111 211 255 / 0.75);
-    box-shadow: 0 0 0 1px rgb(111 211 255 / 0.2), 0 0 48px rgb(111 211 255 / 0.12);
+    background-color: rgb(111 211 255 / 0.9);
+    box-shadow: 0 0 16px rgb(111 211 255 / 0.5);
   }
+}
+@keyframes tag-arrive {
+  from { text-shadow: 0 0 14px rgb(111 211 255 / 0.9); }
 }
 @keyframes fade-in {
   from { opacity: 0; }

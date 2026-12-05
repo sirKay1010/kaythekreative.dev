@@ -96,6 +96,8 @@ export type Project = {
   summary: string;
   stack: string[];
   stat?: { value: string; label: string };
+  /** "What I built": short lines for the project's detail panel */
+  details?: string[];
   href?: string;
   image?: string;
   confidential?: boolean;
@@ -113,6 +115,11 @@ export const projects: Project[] = [
     stack: [".NET 10", "ASP.NET Core", "EF Core", "SQL Server", "xUnit"],
     // GTQR results only as relative measures Kay has given (e.g. "40%" / "faster onboarding"),
     // never raw counts. PLACEHOLDER until he shares one.
+    details: [
+      "Led it end to end: architecture, security, automated testing, deployment and UAT",
+      "A staff portal for onboarding merchants",
+      "A merchant portal for tracking and reconciling payments",
+    ],
     confidential: true,
   },
   {
@@ -124,6 +131,11 @@ export const projects: Project[] = [
     summary:
       "Pre-launch site for a food-ordering startup coming to The Gambia, with an illustrated, animated hero, a customer waitlist and a seller sign-up flow.",
     stack: ["Astro", "TypeScript"],
+    details: [
+      "Designed and built the pre-launch site",
+      "An illustrated, animated hero",
+      "A customer waitlist and a seller sign-up flow",
+    ],
     href: "https://orderuphq.com",
     image: "/work/orderup.webp",
   },
@@ -136,6 +148,10 @@ export const projects: Project[] = [
     summary:
       "Portfolio website for a creative director. Currently behind a hand-drawn 'under construction' house with a hidden back door.",
     stack: ["PLACEHOLDER stack"],
+    details: [
+      "Designed and built the portfolio for a creative director",
+      "For now, a hand-drawn 'under construction' house with a hidden back door",
+    ],
     href: "https://houseofshalie.com",
     image: "/work/houseofshalie.webp",
   },
@@ -149,6 +165,13 @@ export const projects: Project[] = [
       "A gamified giveaway platform: mini-games, an in-app coin economy, rankings, referral rewards and real-time updates.",
     stack: ["C#", "Blazor", "Firebase", "Tailwind CSS"],
     stat: { value: "v2.7", label: "and still shipping" },
+    // from Kay's own write-up on the old site; he led the front end in a small team
+    details: [
+      "Led the front end in Blazor and C#, on Firebase Realtime Database for live updates",
+      "A responsive, mobile-first interface in Tailwind CSS, installable as a web app",
+      "Guided onboarding with Shepherd.js",
+      "Google Analytics across environments",
+    ],
     href: "https://jusgiveaway.com",
     image: "/jusGiveaway-project-image.webp",
   },
@@ -161,6 +184,13 @@ export const projects: Project[] = [
     summary:
       "Charity platform with fundraising, volunteer registration and project showcases, deployed with Docker on a VPS.",
     stack: ["Next.js", "Firebase", "Tailwind CSS", "Docker"],
+    // from Kay's own write-up on the old site
+    details: [
+      "Built with Next.js and Tailwind CSS, with Firestore for live data",
+      "Fundraising, volunteer registration and project showcases",
+      "Contact forms validated on the client and the server",
+      "Containerised with Docker and deployed on a VPS",
+    ],
     href: "https://davidbukolafoundation.org",
     image: "/davidBukolaFoundation-project-image.webp",
   },
