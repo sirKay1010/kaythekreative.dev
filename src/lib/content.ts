@@ -87,6 +87,16 @@ export const engineerStats = [
   { value: "2", label: "countries, and remote anywhere" }, // Nigeria and The Gambia
 ];
 
+// Kay in particles, in the engineer hero (ParticlePortrait.tsx). Drawn like a figure on the
+// sheet: the front elevation is his face, and turned over, the rear elevation is </>.
+export const engineerPortrait = {
+  fig: "Fig. 01",
+  front: "Front elevation",
+  back: "Rear elevation",
+  turn: "Turn it over",
+  alt: "Kay's portrait drawn in cyan pixels: the afro, a steady look, the patterned shirt. Turned over, its back is the code mark </>.",
+};
+
 export type Project = {
   slug: string;
   title: string;

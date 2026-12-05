@@ -6,6 +6,7 @@ import ContactForm from "@/components/site/ContactForm";
 import WorkGrid from "@/components/engineer/WorkGrid";
 import SheetTransition from "@/components/engineer/SheetTransition";
 import CursorTrail from "@/components/engineer/CursorTrail";
+import ParticlePortrait from "@/components/engineer/ParticlePortrait";
 import { education, engineerOffers, engineerStats, experience, person, projects, stack, taglines } from "@/lib/content";
 
 export const metadata: Metadata = {
@@ -18,6 +19,7 @@ export const metadata: Metadata = {
  * The engineer side is a set of drawing sheets on a drafting table. The blueprint grid is the
  * table and stays put behind everything. Each sheet reads its own way, and wherever there is
  * text it sits on a solid plate sized to it, so the grid stays visible around the words:
+ *   01 cover       the pitch, and Kay as a particle figure (Fig. 01) that turns over to </>
  *   02 work        project cards, each a small drawing with a detail view
  *   03 hire        a schedule table, like the revisions table on a drawing
  *   04 experience  callouts along a dimension line, then a parts list of tools
@@ -86,14 +88,14 @@ export default function EngineerPage() {
         id="top"
         data-sheet="01"
         data-label="Kay the Engineer"
-        className="relative mx-auto grid min-h-[94svh] max-w-7xl content-center gap-14 px-5 pb-16 pt-28 md:px-8 lg:grid-cols-[1.4fr_1fr]"
+        className="relative mx-auto grid min-h-[94svh] max-w-7xl content-center gap-x-14 gap-y-12 px-5 pb-16 pt-28 md:px-8 lg:grid-cols-[1.35fr_1fr]"
       >
         <div className="relative isolate">
           <Clearing />
           <p className="mb-8 font-mono text-[11px] uppercase tracking-[0.25em] text-eng-dim">
             KAY/ENG · Software engineer · {person.location} · Remote OK
           </p>
-          <h1 className="font-mono text-[clamp(40px,7vw,104px)] font-medium uppercase leading-[0.95] tracking-[-0.06em]">
+          <h1 className="font-mono text-[clamp(40px,6vw,84px)] font-medium uppercase leading-[0.95] tracking-[-0.06em]">
             I build things
             <br />
             that <span className="text-eng-accent">work.</span>
@@ -117,15 +119,20 @@ export default function EngineerPage() {
           </div>
         </div>
 
+        {/* Fig. 01: Kay in particles. Beside the words on desktop, under them on phones. */}
+        <div className="lg:row-span-2 lg:self-center">
+          <ParticlePortrait />
+        </div>
+
         {/* dimension-line stats: general numbers, never one product's */}
         <div className="relative isolate self-end">
           <Clearing />
-          <dl>
+          <dl className="grid grid-cols-2 gap-y-3 sm:grid-cols-4">
             {engineerStats.map((s) => (
-              <div key={s.label} className="relative border-l border-eng-line py-4 pl-6">
+              <div key={s.label} className="relative border-l border-eng-line py-2 pl-5 pr-3">
                 <span className="absolute -left-[3px] top-1/2 size-[5px] -translate-y-1/2 bg-eng-accent" />
-                <dt className="font-mono text-4xl font-medium tracking-[-0.04em] md:text-5xl">{s.value}</dt>
-                <dd className="mt-1 font-mono text-[11px] uppercase tracking-[0.18em] text-eng-ink/70">{s.label}</dd>
+                <dt className="font-mono text-3xl font-medium tracking-[-0.04em] md:text-4xl">{s.value}</dt>
+                <dd className="mt-1 font-mono text-[10px] uppercase leading-relaxed tracking-[0.16em] text-eng-ink/70">{s.label}</dd>
               </div>
             ))}
           </dl>

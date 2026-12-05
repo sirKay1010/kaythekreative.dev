@@ -37,7 +37,7 @@ Personal site for Kayode "Kay" Kolawole. One person, two sides: a software engin
 
 ```
 src/app/page.tsx              landing → components/landing/Landing.tsx
-src/app/engineer/page.tsx     drawing sheets on a fixed grid: cover, work (cards), hire (schedule table),
+src/app/engineer/page.tsx     drawing sheets on a fixed grid: cover (with Kay as a particle figure), work (cards), hire (schedule table),
                               experience (callouts on a dimension line) and tools (parts list), contact (request for build)
 src/app/kreative/page.tsx     scene, intro, gallery, booking offers, contact
 src/app/opengraph-image.tsx   social preview image
@@ -48,7 +48,10 @@ src/components/landing/       Landing.tsx (canvas rAF loop, no re-renders), kit.
                               tilt.ts (phone tilt against gravity), Peek.tsx (the pieces of each side's world)
 src/components/SocialMorph.tsx   canvas particle morph plus label carousel
 src/components/ScrambleText.tsx  decode text effect
-src/components/engineer/      GtqrMock, WorkGrid (project cards and detail view), SheetTransition (sheet change), CursorTrail
+src/components/engineer/      GtqrMock, WorkGrid (project cards and detail view), SheetTransition (sheet change), CursorTrail,
+                              ParticlePortrait (Fig. 01: Kay's face in cyan pixels, follows the cursor, turns over to </>)
+public/kay/                   the portrait's points (4 bytes each: x, y, depth, brightness), 18 KB phones, 36 KB desktop.
+                              Rebuilt from the photo by scripts/portrait/build.sh (python3 + numpy, sharp); the photo is not in the repo
 src/components/site/          SideNav, SectionNav (sliding marker), ContactForm (Formspree), SiteFooter, KGlyph
 ```
 
