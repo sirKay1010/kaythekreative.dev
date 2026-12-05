@@ -6,7 +6,7 @@
 #   density.py  how many particles each part gets: tone with a lift on the shadow side and
 #               sharper local contrast, a rim round the silhouette, the shirt's lines, the chain
 #   depth.py    gives each point depth: rounded forms for the face, afro, neck and shoulders,
-#               and gives the sides of the face and neck their true share of particles
+#               and gives the sides of the neck their true share of particles
 #   stipple.py  places the particles by weighted Lloyd relaxation (a stipple drawing)
 #   pack.py     packs x, y, depth and brightness into 4 bytes a point
 #

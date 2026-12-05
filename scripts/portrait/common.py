@@ -32,3 +32,9 @@ def save_png(rgb,path,width=None):
     rs=f".resize({width})" if width else ""
     subprocess.run(['node','-e',f"require('sharp')(require('fs').readFileSync('{raw}'),{{raw:{{width:{w},height:{h},channels:3}}}}){rs}.png().toFile('{path}').then(()=>0)"],cwd=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..'),check=True)
     os.remove(raw)
+
+# The jawline on Kay's photo: the face's half width about x=462, row by row. Above y=700
+# the jaw is the silhouette; below it the jaw sits inside the neck and narrows to the chin.
+JAW_Y=[520,600,660,700,740,770,795]
+JAW_HW=[212,182,170,150,115,70,0]
+def jaw_halfwidth(y): return np.interp(y,JAW_Y,JAW_HW)

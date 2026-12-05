@@ -8,11 +8,11 @@ import { engineerPortrait as copy } from "@/lib/content";
  * Kay, in the engineer's cyan pixels: a figure on the sheet, in front elevation.
  *
  * The points come from a photo, worked over once, offline (scripts/portrait/build.sh): cut
- * out of the backdrop, stippled by tone (dense where the light catches, a floor on the skin
- * so the shadow side keeps its form, a rim of light round the silhouette, the shirt's lines
- * and the chain picked out), then given depth by modelling the face, afro, neck and
- * shoulders as rounded forms. Surfaces the photo sees edge on (the sides of the face, the
- * neck) get their true share of points, so they hold together as the head turns. They ship
+ * out of the backdrop, stippled by tone (dense where the light catches, a rim of light round
+ * the silhouette, the shirt's lines and the chain picked out), then given depth by modelling
+ * the face, afro, neck and shoulders as rounded forms. The face narrows to the real jawline
+ * so the jaw meets the neck smoothly, and the neck, in the jaw's shadow, gets a floor of
+ * points and its true share by surface area, so it holds together as the head turns. They ship
  * as a small binary in public/kay: x, y, depth and brightness packed into 4 bytes a point,
  * after a header of 8 floats (count, then the x, y and depth ranges). 20 KB on phones,
  * 40 KB on desktop.

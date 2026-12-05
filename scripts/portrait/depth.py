@@ -23,10 +23,14 @@ print('hairline at x=300,460,620:',hl[300].round(),hl[460].round(),hl[620].round
 
 def gauss(cx,cy,sx,sy): return np.exp(-(((xx-cx)/sx)**2+((yy-cy)/sy)**2)/2)
 
-# face: rounded across, fairly upright top to bottom
+# face: rounded across, fairly upright top to bottom. Below the cheekbones it narrows to
+# the real jawline, so the jaw meets the neck at the neck's depth instead of overhanging it
 FX,FY,RX,RY,ZF=460,520,212,265,190
-q=np.abs((xx-FX)/RX)**2.2+np.abs((yy-FY)/RY)**4
-zface=ZF*np.clip(1-q,0,1)**(1/2.5)
+rx_row=np.where(yy<520,RX,jaw_halfwidth(yy))
+vert=np.abs((yy-FY)/RY)**4*np.where(yy<FY,1,0.35)
+q=np.abs((xx-FX)/np.maximum(rx_row,1))**2.2+vert
+lower=np.clip((yy-560)/140,0,1)          # the lower face rounds off more gently
+zface=ZF*np.clip(1-q,0,1)**(0.4+0.3*lower)
 # features
 t=np.clip((yy-470)/120,0,1)                       # bridge to tip
 nose=(15+45*t**1.5)*np.exp(-((xx-462)/(16+14*t))**2/2)*((yy>440)&(yy<615))*np.clip((615-yy)/20,0,1)
@@ -57,6 +61,9 @@ z=np.where(hairish,wf*zface+(1-wf)*zhair,0)
 zskin_low=np.where(yy<860,zneck,np.maximum(zneck,ztorso-15))
 low=head&(yy>=600)
 z=np.where(low,np.maximum(wf*zface,blur(zskin_low,6,2)),z)
+# soften where the jaw meets the neck, so turning stretches nothing into a gap
+jawband=blur((head&(yy>=620)&(yy<=820)).astype(np.float32),10,2)
+z=np.where(head,z*(1-jawband)+blur(np.where(head,z,0),8,2)/np.maximum(blur(head.astype(np.float32),8,2),1e-3)*jawband,z)
 shirt=fg&~head
 collar=gauss(462,800,120,60)*14
 z=np.where(shirt,ztorso+collar,z)
@@ -67,17 +74,18 @@ print('z range',z[fg].min().round(),z[fg].max().round())
 v=np.clip((z+80)/360*255,0,255)
 save_png(np.stack([v]*3,-1),f'{S}/depth.png',448)
 
-# The photo sees the sides of the face and neck edge on, so they get few particles per unit
-# of real surface, and look empty once the head turns. Scale the density there by the
-# surface's true area per pixel, sqrt(1 + slope^2), on skin only (not the silhouette's rim).
-D=np.load(f'{S}/D.npy'); skin=np.load(f'{S}/skin.npy'); dbg=np.load(f'{S}/dbg.npy')
+# The photo sees the sides of the neck edge on, so they get few particles per unit of real
+# surface, and look empty once the head turns. Scale the density there by the surface's
+# true area per pixel, sqrt(1 + slope^2): on the neck only (on the cheeks it reads as
+# swelling), and not on the silhouette's rim.
+D=np.load(f'{S}/D.npy'); skin=np.load(f'{S}/neck.npy'); dbg=np.load(f'{S}/dbg.npy')
 zs=blur(z,4,2)
 gy=np.zeros_like(zs); gx=np.zeros_like(zs)
 gy[1:-1]=(zs[2:]-zs[:-2])/2; gx[:,1:-1]=(zs[:,2:]-zs[:,:-2])/2
-area=np.clip(np.sqrt(1+gx*gx+gy*gy),1,2.6)
+area=np.clip(np.sqrt(1+gx*gx+gy*gy),1,2.2)
 f=1+(area-1)*np.clip(skin,0,1)*np.clip((dbg-5)/6,0,1)
 D=np.minimum(D*f,0.95)
 np.save(f'{S}/D.npy',D)
 pv=np.stack([D*255*1.5]*3,-1).clip(0,255)
 save_png(pv,f'{S}/density_area.png',448)
-print('area boost: mean on skin %.2f, max %.2f'%(f[skin>0.5].mean(),f.max()))
+print('area boost: mean on neck %.2f, max %.2f'%(f[skin>0.5].mean(),f.max()))
