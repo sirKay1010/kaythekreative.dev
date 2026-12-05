@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import GtqrMock from "@/components/engineer/GtqrMock";
-import type { Project } from "@/lib/content";
+import { workReserved, type Project } from "@/lib/content";
 
 /*
  * Selected work, at a glance: a grid of project cards (image, title, year, a short line,
- * the stack), each a small drawing with its own number. The lead project spans two columns.
+ * the stack), each a small drawing with its own number, all the same size. The set ends on a
+ * blank sheet held for the next build, which opens the request-for-build form.
  * Opening a card shows its detail drawing: the bigger picture and what was built.
  * Cards are solid plates, so text reads cleanly with the grid showing between them.
  */
@@ -50,64 +51,83 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
   return (
     <>
       <ol className="grid gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-3">
-        {projects.map((p, i) => {
-          const lead = i === 0;
-          return (
-            <li
-              key={p.slug}
-              className={`group relative border border-eng-line bg-eng-bg transition duration-300 hover:-translate-y-1 hover:border-eng-accent/40 ${
-                lead ? "md:col-span-2 lg:grid lg:grid-cols-[1.15fr_1fr]" : "flex flex-col"
-              }`}
-            >
-              <Corners />
-              <div className="relative p-3 pb-0 lg:pb-3">
-                <Picture p={p} sizes={lead ? "(min-width: 1024px) 40vw, (min-width: 768px) 66vw, 100vw" : "(min-width: 1024px) 30vw, (min-width: 768px) 50vw, 100vw"} />
-                <span className="absolute left-5 top-5 bg-eng-bg/90 px-2 py-1 font-mono text-[10px] tracking-[0.16em] text-eng-accent">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <span className="absolute right-5 top-5 bg-eng-bg/90 px-2 py-1 font-mono text-[10px] tracking-[0.16em] text-eng-ink">
-                  {p.year}
-                </span>
+        {projects.map((p, i) => (
+          <li
+            key={p.slug}
+            className="group relative flex flex-col border border-eng-line bg-eng-bg transition duration-300 hover:-translate-y-1 hover:border-eng-accent/40"
+          >
+            <Corners />
+            <div className="relative p-3 pb-0">
+              <Picture p={p} sizes="(min-width: 1024px) 30vw, (min-width: 768px) 50vw, 100vw" />
+              <span className="absolute left-5 top-5 bg-eng-bg/90 px-2 py-1 font-mono text-[10px] tracking-[0.16em] text-eng-accent">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <span className="absolute right-5 top-5 bg-eng-bg/90 px-2 py-1 font-mono text-[10px] tracking-[0.16em] text-eng-ink">
+                {p.year}
+              </span>
+            </div>
+            <div className="flex flex-1 flex-col p-5 pt-4 md:p-6 md:pt-5">
+              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-eng-dim">{p.kind}</p>
+              <h3 className="mt-2 text-2xl tracking-tight md:text-[28px]">{p.title}</h3>
+              <p className="mt-3 line-clamp-3 text-[15px] leading-relaxed text-eng-ink/85">{p.summary}</p>
+              <ul className="mt-4 flex flex-wrap gap-1.5">
+                {p.stack.slice(0, 4).map((t) => (
+                  <li key={t} className="border border-eng-line px-2 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-eng-ink/75">
+                    {t}
+                  </li>
+                ))}
+                {p.stack.length > 4 && <li className="px-1 py-1 font-mono text-[10px] text-eng-dim">+{p.stack.length - 4}</li>}
+              </ul>
+              <div className="mt-auto flex items-center gap-5 pt-6 font-mono text-[11px] uppercase tracking-[0.16em]">
+                {/* the whole card opens the detail; the visit link sits above it */}
+                <button
+                  type="button"
+                  onClick={() => show(i)}
+                  className="text-eng-accent after:absolute after:inset-0 after:content-[''] hover:text-eng-ink"
+                >
+                  Details +
+                </button>
+                {p.href && (
+                  <a href={p.href} target="_blank" rel="noopener noreferrer" className="relative z-10 text-eng-ink/80 hover:text-eng-accent">
+                    Visit ↗
+                  </a>
+                )}
+                {p.stat && (
+                  <span className="ml-auto normal-case tracking-normal text-eng-dim">
+                    <span className="font-mono text-eng-accent">{p.stat.value}</span> {p.stat.label}
+                  </span>
+                )}
               </div>
-              <div className="flex flex-1 flex-col p-5 pt-4 md:p-6 md:pt-5">
-                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-eng-dim">
-                  {p.kind}
-                  {lead && <span className="text-eng-accent"> · {p.role}</span>}
-                </p>
-                <h3 className="mt-2 text-2xl tracking-tight md:text-[28px]">{p.title}</h3>
-                <p className="mt-3 line-clamp-3 text-[15px] leading-relaxed text-eng-ink/85">{p.summary}</p>
-                <ul className="mt-4 flex flex-wrap gap-1.5">
-                  {p.stack.slice(0, 4).map((t) => (
-                    <li key={t} className="border border-eng-line px-2 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-eng-ink/75">
-                      {t}
-                    </li>
-                  ))}
-                  {p.stack.length > 4 && <li className="px-1 py-1 font-mono text-[10px] text-eng-dim">+{p.stack.length - 4}</li>}
-                </ul>
-                <div className="mt-auto flex items-center gap-5 pt-6 font-mono text-[11px] uppercase tracking-[0.16em]">
-                  {/* the whole card opens the detail; the visit link sits above it */}
-                  <button
-                    type="button"
-                    onClick={() => show(i)}
-                    className="text-eng-accent after:absolute after:inset-0 after:content-[''] hover:text-eng-ink"
-                  >
-                    Details +
-                  </button>
-                  {p.href && (
-                    <a href={p.href} target="_blank" rel="noopener noreferrer" className="relative z-10 text-eng-ink/80 hover:text-eng-accent">
-                      Visit ↗
-                    </a>
-                  )}
-                  {p.stat && (
-                    <span className="ml-auto normal-case tracking-normal text-eng-dim">
-                      <span className="font-mono text-eng-accent">{p.stat.value}</span> {p.stat.label}
-                    </span>
-                  )}
-                </div>
-              </div>
-            </li>
-          );
-        })}
+            </div>
+          </li>
+        ))}
+
+        {/* the blank sheet at the end of the set, held for the next build */}
+        <li className="group relative flex flex-col border border-dashed border-eng-accent/35 bg-eng-bg/80 transition duration-300 hover:-translate-y-1 hover:border-eng-mark/70">
+          <Corners />
+          <div className="relative p-3 pb-0">
+            <div className="relative grid aspect-[16/10] place-items-center overflow-hidden border border-dashed border-eng-line">
+              {/* an empty frame on the sheet: crossed through, waiting for its drawing */}
+              <svg aria-hidden className="absolute inset-0 size-full text-eng-line" preserveAspectRatio="none" viewBox="0 0 160 100">
+                <path d="M0 0 160 100M160 0 0 100" stroke="currentColor" strokeWidth="0.6" vectorEffect="non-scaling-stroke" />
+              </svg>
+              <span className="relative bg-eng-bg px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.25em] text-eng-mark">{workReserved.stamp}</span>
+            </div>
+            <span className="absolute left-5 top-5 bg-eng-bg/90 px-2 py-1 font-mono text-[10px] tracking-[0.16em] text-eng-mark">
+              {String(projects.length + 1).padStart(2, "0")}
+            </span>
+          </div>
+          <div className="flex flex-1 flex-col p-5 pt-4 md:p-6 md:pt-5">
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-eng-dim">{workReserved.kind}</p>
+            <h3 className="mt-2 text-2xl tracking-tight md:text-[28px]">{workReserved.title}</h3>
+            <p className="mt-3 text-[15px] leading-relaxed text-eng-ink/85">{workReserved.body}</p>
+            <div className="mt-auto pt-6 font-mono text-[11px] uppercase tracking-[0.16em]">
+              <a href="#contact" className="text-eng-mark after:absolute after:inset-0 after:content-[''] hover:text-eng-ink">
+                {workReserved.cta}
+              </a>
+            </div>
+          </div>
+        </li>
       </ol>
 
       {/* the detail drawing for one project */}

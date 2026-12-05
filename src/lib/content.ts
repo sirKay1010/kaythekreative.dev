@@ -48,36 +48,41 @@ export const socials: Record<Side, Social[]> = {
 
 export type Offer = { code: string; title: string; body: string; proof: string };
 
+// Contract work only. GTQR at GTBank is Kay's full-time job, not a contract offer.
 export const engineerOffers: Offer[] = [
   {
     code: "01",
-    title: "Payment and fintech platforms",
-    body:
-      "Secure portals, dashboards and approval workflows for teams that move money. Role-based access, maker-checker flows, audit logs, core-banking integrations.",
-    proof: "Led GTQR at GTBank Gambia",
-  },
-  {
-    code: "02",
     title: "Websites with a point of view",
     body:
       "Product sites, launch pages and portfolios for startups, brands and creatives. Designed, built and shipped fast, without the template look.",
     proof: "OrderUp, House of Shalie",
   },
   {
-    code: "03",
+    code: "02",
     title: "AI assistants with guardrails",
     body:
       "WhatsApp and web assistants that answer from your knowledge base and stay inside the lines: policy layers, escalation, rate limits.",
     proof: "Policy layer at Platr",
   },
   {
-    code: "04",
+    code: "03",
     title: "An extra pair of hands",
     body:
       "Contract engineering inside your team on .NET, Blazor, React or Next.js. Features, tests, deployment scripts, the unglamorous bits included.",
     proof: "Inside teams at GTBank, Platr and KoladTech",
   },
 ];
+
+// The engineer hero. The name line types itself out while the portrait forms; the verb in
+// the headline cycles through these, and the first one is what the page says without motion.
+export const engineerHero = {
+  name: "Kayode Kolawole",
+  tag: "/ENG",
+  line: `Software engineer · ${person.location} · Remote OK`,
+  verbs: ["build", "create", "ship"],
+  intro:
+    "Software engineer who blends creativity with code to build modern, meaningful applications. Right now exploring and bringing AI into the mix.",
+};
 
 // The engineer hero's numbers: general, never about one product.
 export const engineerStats = [
@@ -204,6 +209,15 @@ export const projects: Project[] = [
     image: "/davidBukolaFoundation-project-image.webp",
   },
 ];
+
+// The blank sheet at the end of Selected work: held for the next build.
+export const workReserved = {
+  stamp: "Reserved",
+  kind: "Your project",
+  title: "This sheet is blank",
+  body: "Held for the next build. A product, a site with a point of view, or an assistant that stays inside the lines.",
+  cta: "Start a build →",
+};
 
 export type Role = { when: string; title: string; org: string; note: string };
 

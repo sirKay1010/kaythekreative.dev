@@ -7,25 +7,29 @@ import WorkGrid from "@/components/engineer/WorkGrid";
 import SheetTransition from "@/components/engineer/SheetTransition";
 import CursorTrail from "@/components/engineer/CursorTrail";
 import ParticlePortrait from "@/components/engineer/ParticlePortrait";
-import { education, engineerOffers, engineerStats, experience, person, projects, stack, taglines } from "@/lib/content";
+import TypedLine from "@/components/engineer/TypedLine";
+import VerbCycle from "@/components/engineer/VerbCycle";
+import Mark from "@/components/engineer/Mark";
+import { education, engineerHero, engineerOffers, engineerStats, experience, person, projects, stack, taglines } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Kay the Engineer",
-  description:
-    "Contract software engineer for fintech platforms, websites with a point of view and AI assistants with guardrails. Currently leading GTQR at GTBank Gambia.",
+  description: `${engineerHero.name}: ${engineerHero.intro} Available for contract work.`,
 };
 
 /*
  * The engineer side is a set of drawing sheets on a drafting table. The blueprint grid is the
  * table and stays put behind everything. Each sheet reads its own way, and wherever there is
  * text it sits on a solid plate sized to it, so the grid stays visible around the words:
- *   01 cover       the pitch, and Kay as a particle figure (Fig. 01) that looks toward the cursor
+ *   01 cover       Kay's name typing out as Kay forms in particles (Fig. 01, which looks toward the
+ *                  cursor), the pitch, the title block, and the numbers dimensioned under it
  *   02 work        project cards, each a small drawing with a detail view
  *   03 hire        a schedule table, like the revisions table on a drawing
  *   04 experience  callouts along a dimension line, then a parts list of tools
  *   05 contact     a request-for-build form
- * Moving between sheets is a sheet change (SheetTransition), and the cursor leaves a faint
- * pixel trail (CursorTrail).
+ * Cyan is the drawing; yellow is the checker's highlighter going over it (Mark): one phrase
+ * per sheet, and the calls to act. Moving between sheets is a sheet change (SheetTransition),
+ * and the cursor leaves a faint pixel trail (CursorTrail).
  */
 
 const SHEETS = "05";
@@ -92,20 +96,32 @@ export default function EngineerPage() {
       >
         <div className="relative isolate">
           <Clearing />
-          <p className="mb-8 font-mono text-[11px] uppercase tracking-[0.25em] text-eng-dim">
-            KAY/ENG · Software engineer · {person.location} · Remote OK
-          </p>
+          {/* who this is, typed out while the figure forms */}
+          <TypedLine
+            className="mb-8 font-mono uppercase"
+            label={`${engineerHero.name}, ${engineerHero.line.replaceAll(" · ", ", ")}`}
+            rows={[
+              {
+                className: "text-[13px] tracking-[0.2em] md:text-[15px]",
+                parts: [
+                  { text: engineerHero.name, className: "text-eng-ink" },
+                  { text: engineerHero.tag, className: "text-eng-accent" },
+                ],
+              },
+              { className: "mt-2 text-[11px] tracking-[0.22em] text-eng-dim", parts: [{ text: engineerHero.line }] },
+            ]}
+          />
           <h1 className="font-mono text-[clamp(40px,6vw,84px)] font-medium uppercase leading-[0.95] tracking-[-0.06em]">
-            I build things
+            I <VerbCycle words={engineerHero.verbs} className="text-eng-accent" /> things
             <br />
-            that <span className="text-eng-accent">work.</span>
+            that{" "}
+            <Mark caps after="kay:typed" delay={250}>
+              work.
+            </Mark>
           </h1>
-          <p className="mt-8 max-w-xl text-lg leading-relaxed text-eng-ink/90">
-            Contract engineer for fintech platforms, websites with a point of view, and AI assistants that stay inside
-            the lines. Right now I&apos;m leading GTQR, the merchant payments platform at GTBank Gambia.
-          </p>
+          <p className="mt-8 max-w-xl text-lg leading-relaxed text-eng-ink/90">{engineerHero.intro}</p>
           <div className="mt-10 flex flex-wrap gap-3">
-            <a href="#contact" className="bg-eng-accent px-6 py-3.5 font-mono text-xs font-medium uppercase tracking-[0.2em] text-eng-bg transition hover:bg-eng-ink">
+            <a href="#contact" className="bg-eng-mark px-6 py-3.5 font-mono text-xs font-medium uppercase tracking-[0.2em] text-eng-bg transition hover:bg-eng-ink">
               Start a build →
             </a>
             <a
@@ -120,22 +136,8 @@ export default function EngineerPage() {
         </div>
 
         {/* Fig. 01: Kay in particles. Beside the words on desktop, under them on phones. */}
-        <div className="lg:row-span-2 lg:self-center">
+        <div className="lg:self-center">
           <ParticlePortrait />
-        </div>
-
-        {/* dimension-line stats: general numbers, never one product's */}
-        <div className="relative isolate self-end">
-          <Clearing />
-          <dl className="grid grid-cols-2 gap-y-3 sm:grid-cols-4">
-            {engineerStats.map((s) => (
-              <div key={s.label} className="relative border-l border-eng-line py-2 pl-5 pr-3">
-                <span className="absolute -left-[3px] top-1/2 size-[5px] -translate-y-1/2 bg-eng-accent" />
-                <dt className="font-mono text-3xl font-medium tracking-[-0.04em] md:text-4xl">{s.value}</dt>
-                <dd className="mt-1 font-mono text-[10px] uppercase leading-relaxed tracking-[0.16em] text-eng-ink/70">{s.label}</dd>
-              </div>
-            ))}
-          </dl>
         </div>
 
         {/* drawing title block */}
@@ -148,15 +150,36 @@ export default function EngineerPage() {
           ].map(([k, v]) => (
             <div key={k} className="border-eng-line p-3 [&:not(:last-child)]:border-r">
               <p>{k}</p>
-              <p className="mt-1 text-eng-ink">{v}</p>
+              <p className="mt-1 flex items-center gap-2 text-eng-ink">
+                {k === "Status" && <span aria-hidden className="size-[6px] bg-eng-mark shadow-[0_0_8px_rgb(255_228_92/0.7)]" />}
+                {v}
+              </p>
             </div>
           ))}
         </div>
+
+        {/* the numbers on a line of their own, dimensioned along it: general, never one product's */}
+        <dl className="-mt-4 grid grid-cols-2 gap-y-6 sm:grid-cols-4 lg:col-span-2">
+          {engineerStats.map((s) => (
+            <div key={s.label} className="relative border-t border-eng-accent/45 pt-5">
+              {/* ticks at each end of this stretch of the line; neighbours share theirs */}
+              <span aria-hidden className="absolute -top-[5px] left-0 h-[9px] w-px bg-eng-accent" />
+              <span aria-hidden className="absolute -top-[5px] right-0 h-[9px] w-px bg-eng-accent" />
+              <span aria-hidden className="absolute -top-[3px] left-[-2px] size-[5px] bg-eng-mark" />
+              <div className="inline-block bg-eng-bg py-2 pl-0 pr-4">
+                <dt className="font-mono text-4xl font-medium tracking-[-0.04em] md:text-5xl">{s.value}</dt>
+                <dd className="mt-2 max-w-[22ch] font-mono text-[10px] uppercase leading-relaxed tracking-[0.16em] text-eng-ink/70">{s.label}</dd>
+              </div>
+            </div>
+          ))}
+        </dl>
       </section>
 
       {/* ---------- 02 WORK ---------- */}
       <Sheet id="work" n="02" label="Selected work">
-        <Title className="mb-12">Payments, products and websites. Shipped, and still standing.</Title>
+        <Title className="mb-12">
+          Payments, products and websites. Shipped, and <Mark>still standing.</Mark>
+        </Title>
         <WorkGrid projects={projects} />
       </Sheet>
 
@@ -164,7 +187,9 @@ export default function EngineerPage() {
       <Sheet id="hire" n="03" label="Contract work">
         <div className="grid gap-10 lg:grid-cols-[1fr_2fr] lg:gap-14">
           <div className="lg:sticky lg:top-28 lg:self-start">
-            <Title>Hire me for the build, or for the bits nobody else wants to own.</Title>
+            <Title>
+              <Mark>Hire me</Mark> for the build, or for the bits nobody else wants to own.
+            </Title>
             <p className="relative isolate mt-6 max-w-sm leading-relaxed text-eng-ink/90">
               <Clearing />
               {person.availability}.
@@ -177,8 +202,8 @@ export default function EngineerPage() {
               <p className="px-5 py-3">Proof</p>
             </div>
             {engineerOffers.map((o) => (
-              <article key={o.code} className="grid border-b border-eng-line transition last:border-b-0 hover:bg-eng-raise md:grid-cols-[84px_1fr_190px]">
-                <p className="px-5 pt-6 font-mono text-4xl font-medium tracking-[-0.06em] text-transparent [-webkit-text-stroke:1px_rgb(111_211_255/0.7)] md:border-r md:border-eng-line md:py-7">
+              <article key={o.code} className="group grid border-b border-eng-line transition last:border-b-0 hover:bg-eng-raise md:grid-cols-[84px_1fr_190px]">
+                <p className="px-5 pt-6 font-mono text-4xl font-medium tracking-[-0.06em] text-transparent transition-colors [-webkit-text-stroke:1px_rgb(111_211_255/0.7)] group-hover:text-eng-mark group-hover:[-webkit-text-stroke:1px_var(--color-eng-mark)] md:border-r md:border-eng-line md:py-7">
                   {o.code}
                 </p>
                 <div className="px-5 py-4 md:border-r md:border-eng-line md:py-7">
@@ -194,7 +219,9 @@ export default function EngineerPage() {
 
       {/* ---------- 04 EXPERIENCE: callouts on a dimension line, then the parts list ---------- */}
       <Sheet id="experience" n="04" label="Experience and tools">
-        <Title className="mb-14">Where I&apos;ve built, and what with.</Title>
+        <Title className="mb-14">
+          Where I&apos;ve built, and <Mark>what with.</Mark>
+        </Title>
         <ol className="relative">
           {/* the dimension line the roles hang off, with end ticks */}
           <span aria-hidden className="absolute bottom-2 left-[7px] top-2 w-px bg-eng-accent/40 lg:left-1/2">
@@ -270,7 +297,7 @@ export default function EngineerPage() {
           <div className="relative isolate">
             <Clearing />
             <h2 className="font-mono text-[clamp(36px,5vw,72px)] font-medium uppercase leading-[0.95] tracking-[-0.06em]">
-              Start a <span className="text-eng-accent">build.</span>
+              Start a <Mark caps>build.</Mark>
             </h2>
             <p className="mt-6 max-w-md leading-relaxed text-eng-ink/90">
               Tell me what you need and when you need it. Contract, remote or on-site. {taglines.engineer}

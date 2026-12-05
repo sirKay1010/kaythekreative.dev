@@ -12,6 +12,8 @@
   --color-eng-dim: #8a939c;
   --color-eng-line: rgb(233 237 241 / 0.08);
   --color-eng-accent: #6fd3ff;
+  /* the checker's highlighter: the bright, human marks on the drawing (Mark.tsx, calls to act) */
+  --color-eng-mark: #ffe45c;
 
   /* kaythekreative: ember and candlelight */
   --color-kre-bg: #170c08;
@@ -173,6 +175,63 @@ body {
     animation: tag-arrive 1.6s ease-out;
   }
 
+  /* Engineer: the checker's highlighter (Mark.tsx). The stroke is a copy of the words laid
+     exactly over them: a yellow band behind (its ends cut at a slant, like a chisel-tip marker)
+     and the words in dark ink, but only inside the band, so wherever the band stops the light
+     words underneath show through. The copy is uncovered left to right. --mark-top and
+     --mark-bot place the band in the line: mixed-case text and tightly set uppercase headings
+     sit differently in their lines. */
+  .mark {
+    --mark-pad: 0.14em;
+    --mark-top: 17%;
+    --mark-bot: 95%;
+    position: relative;
+    display: inline-block;
+    white-space: nowrap;
+  }
+  .mark-caps {
+    --mark-top: 8%;
+    --mark-bot: 100%;
+  }
+  .mark-stroke {
+    position: absolute;
+    inset: 0 calc(-1 * var(--mark-pad));
+    padding: 0 var(--mark-pad);
+    isolation: isolate;
+    color: transparent;
+    background: linear-gradient(
+      transparent var(--mark-top),
+      var(--color-eng-bg) var(--mark-top) var(--mark-bot),
+      transparent var(--mark-bot)
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 0.75s var(--ease-out-soft) var(--mark-delay, 0ms);
+    user-select: none;
+    pointer-events: none;
+  }
+  .mark-stroke::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: var(--mark-top) 0 calc(100% - var(--mark-bot));
+    background: linear-gradient(
+      100deg,
+      transparent 0.05em,
+      var(--color-eng-mark) 0.17em calc(100% - 0.17em),
+      transparent calc(100% - 0.05em)
+    );
+  }
+  .mark[data-on] .mark-stroke {
+    clip-path: inset(0);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mark-stroke {
+      transition-delay: 0s;
+    }
+  }
+
   /* Landing, phones: a piece of a side's world (Peek.tsx). --tv is how far the view has
      travelled into that side, set by the landing's loop. A piece fades in over the half peek
      before --at, and back out as the view returns; --gone fades it out going further.
@@ -249,6 +308,10 @@ body {
 }
 @keyframes tag-arrive {
   from { text-shadow: 0 0 14px rgb(111 211 255 / 0.9); }
+}
+/* the cursor at the end of the engineer hero's name line (TypedLine.tsx) */
+@keyframes caret {
+  50% { opacity: 0; }
 }
 @keyframes fade-in {
   from { opacity: 0; }

@@ -236,7 +236,11 @@ export default function ParticlePortrait() {
     const frame = (now: number) => {
       raf = 0;
       if (!pts) return;
-      if (st.introT0 < 0) st.introT0 = now;
+      if (st.introT0 < 0) {
+        st.introT0 = now;
+        // the hero's name line (TypedLine) types out while the figure forms
+        window.dispatchEvent(new Event("kay:forming"));
+      }
       draw(now);
       if (!reduced) wake();
     };

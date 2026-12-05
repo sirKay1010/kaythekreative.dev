@@ -19,6 +19,7 @@ Personal site for Kayode "Kay" Kolawole. One person, two sides: a software engin
 
 - Both halves get equal weight. The engineer side leans toward **freelance and contract work**. Visitors on either side should be able to reach out for that side's work.
 - Kay is remote and open to travel. He currently works at GTBank (GTCO) Gambia.
+- GTQR at GTBank is Kay's full-time job, not contract work: keep it out of the contract offers (it stays in Selected work and Experience).
 - **GTQR is confidential.** Never show real screens. Use the blurred, invented mock (`GtqrMock.tsx`). No raw figures for GTQR anywhere (no merchant counts, test counts or totals): results only as relative measures, such as a percentage improvement, and only ones Kay has given. Check with Kay before adding any more detail.
 - The engineer hero's numbers are general (products, years, teams, countries), never about one product.
 - JusGiveaway is credited as a small team. Kay led the front end and did some backend work.
@@ -37,7 +38,8 @@ Personal site for Kayode "Kay" Kolawole. One person, two sides: a software engin
 
 ```
 src/app/page.tsx              landing → components/landing/Landing.tsx
-src/app/engineer/page.tsx     drawing sheets on a fixed grid: cover (with Kay as a particle figure), work (cards), hire (schedule table),
+src/app/engineer/page.tsx     drawing sheets on a fixed grid: cover (Kay's name typing out as Kay forms in particles, a cycling verb,
+                              title block, then the stats on their own line), work (equal cards, ending on a blank sheet), hire (schedule table),
                               experience (callouts on a dimension line) and tools (parts list), contact (request for build)
 src/app/kreative/page.tsx     scene, intro, gallery, booking offers, contact
 src/app/opengraph-image.tsx   social preview image
@@ -49,6 +51,7 @@ src/components/landing/       Landing.tsx (canvas rAF loop, no re-renders), kit.
 src/components/SocialMorph.tsx   canvas particle morph plus label carousel
 src/components/ScrambleText.tsx  decode text effect
 src/components/engineer/      GtqrMock, WorkGrid (project cards and detail view), SheetTransition (sheet change), CursorTrail,
+                              TypedLine (the hero's name line), VerbCycle (build, create, ship), Mark (the yellow highlighter),
                               ParticlePortrait (Fig. 01: Kay's face in cyan pixels; turns on one axis toward the cursor, kept to about 16°
                               so the photo's missing back never shows)
 public/kay/                   the portrait's points (4 bytes each: x, y, depth, brightness), 20 KB phones, 40 KB desktop.
@@ -58,7 +61,7 @@ src/components/site/          SideNav, SectionNav (sliding marker), ContactForm 
 
 ## Design system
 
-- **Engineer:** graphite `#0b0d0f`, blueprint grid (`.blueprint`), cyan accent `#6fd3ff`, Martian Mono for display and labels. Motifs: drawing title block, dimension lines, sheet numbers, snapping crosshair. Readability: text never sits straight on the grid. It sits on solid plates sized to it (cards, a schedule table, callouts, chips, the form), so the grid stays visible around the words; big headings get a soft clearing. Each sheet reads its own way: avoid one repeated block treatment.
+- **Engineer:** graphite `#0b0d0f`, blueprint grid (`.blueprint`), cyan accent `#6fd3ff`, Martian Mono for display and labels. Highlighter yellow `#ffe45c` (`eng-mark`) brightens it: the checker's highlighter going over the drawing. Use it for one highlighted phrase per sheet (`Mark`), the calls to act and a few small marks. Cyan stays the drawing itself. Motifs: drawing title block, dimension lines, sheet numbers, snapping crosshair. Readability: text never sits straight on the grid. It sits on solid plates sized to it (cards, a schedule table, callouts, chips, the form), so the grid stays visible around the words; big headings get a soft clearing. Each sheet reads its own way: avoid one repeated block treatment.
 - **Kreative:** ember `#170c08`, film grain (`.grain`), coral `#ff7a4d` and gold `#f2b562`, Fraunces italic with the SOFT axis. Motifs: light leaks, viewfinder, REC timecode, glowing chips (`.chip-rim`).
 - **Shared:** cream `#f3ede4` for the K. Instrument Sans for body text.
 - Fonts are self-hosted in `src/app/fonts` via `next/font/local`.
