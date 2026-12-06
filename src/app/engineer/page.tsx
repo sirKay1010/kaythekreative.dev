@@ -325,7 +325,7 @@ export default function EngineerPage() {
       </Sheet>
 
       {/* ---------- 05 CONTACT: a request for build ---------- */}
-      <Sheet id="contact" n="05" label="Contact">
+      <Sheet id="contact" n="05" label="Contact" className="pb-12 md:pb-16">
         <div className="grid gap-12 lg:grid-cols-[1fr_1.3fr]">
           <div className="relative isolate">
             <Clearing />
@@ -346,16 +346,6 @@ export default function EngineerPage() {
             </p>
             <div className="p-5 md:p-8">
               <ContactForm side="engineer" />
-            </div>
-            <div className="grid grid-cols-2 border-t border-eng-line font-mono text-[10px] uppercase tracking-[0.18em] text-eng-dim">
-              <p className="border-r border-eng-line px-5 py-3">
-                Designed by
-                <span className="mt-1 block text-eng-ink">You</span>
-              </p>
-              <p className="px-5 py-3">
-                Checked by
-                <span className="mt-1 block text-eng-ink">K. Kolawole</span>
-              </p>
             </div>
           </div>
         </div>

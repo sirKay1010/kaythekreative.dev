@@ -261,7 +261,7 @@ export const experience: Role[] = [
     note: "Deterministic policy layer and guardrails for a WhatsApp AI system.",
   },
   {
-    when: "Jan to Sep 2025",
+    when: "Jan 2025 to Jan 2026",
     title: "Frontend Engineer",
     org: "KoladTech",
     note: "Blazor and Firebase web apps with auth, access control and real-time features.",

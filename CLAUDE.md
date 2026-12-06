@@ -49,7 +49,8 @@ src/lib/shapes.ts             particle shapes (Lucide outlines, the K, and marks
 src/lib/kGeometry.ts          the solid geometric K path (KGlyph, social preview image)
 src/components/landing/       Landing.tsx (canvas rAF loop, no re-renders), kit.tsx (headline, chrome, helpers),
                               tilt.ts (phone tilt against gravity), Peek.tsx (the pieces of each side's world)
-src/components/SocialMorph.tsx   canvas particle morph plus label carousel
+src/components/SocialMorph.tsx   "Find me elsewhere": the socials as particle sculptures on a turntable (socialTable.ts), the one
+                                 in focus big in the middle, its neighbours small either side; next brings one forward
 src/components/ScrambleText.tsx  decode text effect
 src/components/engineer/      GtqrMock, WorkGrid (project cards and detail view), SheetTransition (sheet change), CursorTrail,
                               TypedLine (the hero's name line), VerbCycle (build, create, code), Mark (the yellow highlighter),
