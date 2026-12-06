@@ -229,7 +229,7 @@ export default function EngineerPage() {
             return (
               <li key={r.org} className="relative py-4 pl-10 lg:grid lg:grid-cols-2 lg:pl-0">
                 {/* the node on the line, and the leader out to the callout, both in the checker's yellow */}
-                <span aria-hidden className="absolute left-[3px] top-[34px] size-[9px] bg-eng-mark shadow-[0_0_8px_rgb(232_205_94/0.4)] lg:left-1/2 lg:-translate-x-1/2" />
+                <span aria-hidden className="absolute left-[3px] top-[34px] size-[9px] bg-eng-mark shadow-[0_0_8px_rgb(212_169_53/0.4)] lg:left-1/2 lg:-translate-x-1/2" />
                 <span
                   aria-hidden
                   className={`absolute top-[38px] h-px bg-eng-mark/55 ${right ? "left-[12px] w-7 lg:left-[calc(50%+5px)] lg:w-[51px]" : "left-[12px] w-7 lg:left-auto lg:right-[calc(50%+5px)] lg:w-[51px]"}`}

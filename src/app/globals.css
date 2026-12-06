@@ -12,9 +12,9 @@
   --color-eng-dim: #8a939c;
   --color-eng-line: rgb(233 237 241 / 0.08);
   --color-eng-accent: #6fd3ff;
-  /* the checker's highlighter: the human marks on the drawing (Mark.tsx, calls to act), a
-     soft yellow rather than a neon one */
-  --color-eng-mark: #e8cd5e;
+  /* the checker's highlighter: the human marks on the drawing (Mark.tsx, calls to act), in
+     mustard rather than a neon yellow */
+  --color-eng-mark: #d4a935;
 
   /* kaythekreative: ember and candlelight */
   --color-kre-bg: #170c08;
@@ -281,20 +281,20 @@ body {
   /* Engineer: the Available light in the title block, beeping: a faint square pulse goes out
      from it every few seconds, like a status light on a panel. */
   .beep {
-    box-shadow: 0 0 6px rgb(232 205 94 / 0.6);
+    box-shadow: 0 0 6px rgb(212 169 53 / 0.6);
     animation: beep 2.6s ease-out infinite;
   }
   @keyframes beep {
     0% {
       box-shadow:
-        0 0 0 0 rgb(232 205 94 / 0.4),
-        0 0 6px rgb(232 205 94 / 0.7);
+        0 0 0 0 rgb(212 169 53 / 0.4),
+        0 0 6px rgb(212 169 53 / 0.7);
     }
     55%,
     100% {
       box-shadow:
-        0 0 0 5px rgb(232 205 94 / 0),
-        0 0 6px rgb(232 205 94 / 0.5);
+        0 0 0 5px rgb(212 169 53 / 0),
+        0 0 6px rgb(212 169 53 / 0.5);
     }
   }
   @media (prefers-reduced-motion: reduce) {

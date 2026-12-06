@@ -53,7 +53,7 @@ src/components/SocialMorph.tsx   "Find me elsewhere": the socials as particle sc
                                  in focus big in the middle, its neighbours small either side; next brings one forward
 src/components/ScrambleText.tsx  decode text effect
 src/components/engineer/      GtqrMock, WorkGrid (project cards and detail view), SheetTransition (sheet change), CursorTrail,
-                              TypedLine (the hero's name line), VerbCycle (build, create, code), Mark (the yellow highlighter),
+                              TypedLine (the hero's name line), VerbCycle (build, create, code), Mark (the mustard highlighter),
                               AboutKay (Kay small in the hero with a detail callout A; click and the particles fly out to form him
                               at full size in the about card, Detail A; /engineer#about opens it), portrait.ts (the particle engine both use),
                               ParticlePortrait (the small figure: Kay's face in cyan pixels; turns on one axis toward the cursor, kept to
@@ -65,7 +65,7 @@ src/components/site/          SideNav, SectionNav (sliding marker), ContactForm 
 
 ## Design system
 
-- **Engineer:** graphite `#0b0d0f`, blueprint grid (`.blueprint`), cyan accent `#6fd3ff`, Martian Mono for display and labels. Highlighter yellow `#e8cd5e` (`eng-mark`, softened from a neon `#ffe45c` because it read too bright) brightens it: the checker's highlighter going over the drawing. Use it for one highlighted phrase per sheet (`Mark`), the calls to act, the sheet numbers and a few small marks. Cyan stays the drawing itself. Motifs: drawing title block, dimension lines, sheet numbers, snapping crosshair. Readability: text never sits straight on the grid. It sits on solid plates sized to it (cards, a schedule table, callouts, chips, the form), so the grid stays visible around the words; big headings get a soft clearing. Each sheet reads its own way: avoid one repeated block treatment.
+- **Engineer:** graphite `#0b0d0f`, blueprint grid (`.blueprint`), cyan accent `#6fd3ff`, Martian Mono for display and labels. Highlighter mustard `#d4a935` (`eng-mark`; it began as a neon `#ffe45c`, which read too bright, and Kay chose mustard over a softer yellow and saffron) brightens it: the checker's highlighter going over the drawing. Use it for one highlighted phrase per sheet (`Mark`), the calls to act, the sheet numbers and a few small marks. Cyan stays the drawing itself. Motifs: drawing title block, dimension lines, sheet numbers, snapping crosshair. Readability: text never sits straight on the grid. It sits on solid plates sized to it (cards, a schedule table, callouts, chips, the form), so the grid stays visible around the words; big headings get a soft clearing. Each sheet reads its own way: avoid one repeated block treatment.
 - **Kreative:** ember `#170c08`, film grain (`.grain`), coral `#ff7a4d` and gold `#f2b562`, Fraunces italic with the SOFT axis. Motifs: light leaks, viewfinder, REC timecode, glowing chips (`.chip-rim`).
 - **Shared:** cream `#f3ede4` for the K. Instrument Sans for body text.
 - Fonts are self-hosted in `src/app/fonts` via `next/font/local`.
