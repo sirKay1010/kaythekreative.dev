@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import ParticlePortrait, { type PortraitHandle } from "./ParticlePortrait";
+import { withTicks } from "./Tick";
 import { fitLayout, LARGE_SET, loadSet, runPortrait, SMALL_SET, type Portrait } from "./portrait";
 import { engineerAbout as about, engineerPortrait as copy, person } from "@/lib/content";
 
@@ -232,7 +233,7 @@ export default function AboutKay() {
                   {about.facts.map(([k, v]) => (
                     <div key={k} className="grid grid-cols-[128px_1fr] gap-3 border-b border-eng-line py-2.5">
                       <dt className="uppercase tracking-[0.18em] text-eng-dim">{k}</dt>
-                      <dd className="text-eng-ink/90">{v}</dd>
+                      <dd className="text-eng-ink/90">{withTicks(v)}</dd>
                     </div>
                   ))}
                 </dl>
@@ -248,7 +249,7 @@ export default function AboutKay() {
                     href={person.cv}
                     target="_blank"
                     rel="noopener"
-                    className="border border-eng-line px-5 py-3 font-mono text-xs uppercase tracking-[0.2em] transition hover:border-eng-ink"
+                    className="border border-eng-mark px-5 py-3 font-mono text-xs uppercase tracking-[0.2em] transition hover:bg-eng-mark/10"
                   >
                     Download CV
                   </a>

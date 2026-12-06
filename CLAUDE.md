@@ -41,7 +41,7 @@ src/app/page.tsx              landing → components/landing/Landing.tsx
 src/app/engineer/page.tsx     drawing sheets on a fixed grid: cover (Kay's name typing out as Kay forms in particles, a cycling verb,
                               Kay small with his stats down a dimension line beside him, title block), work (equal cards, ending on a
                               blank sheet), experience (callouts on a dimension line) with
-                              tools (parts list) and education folded shut until clicked, hire (schedule table), contact (request for build)
+                              tools and education folded shut until clicked, hire (schedule table), contact (request for build)
 src/app/kreative/page.tsx     scene, intro, gallery, booking offers, contact
 src/app/opengraph-image.tsx   social preview image
 src/lib/content.ts            ALL copy and data. Edit here first.

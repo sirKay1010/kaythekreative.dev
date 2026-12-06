@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { withTicks } from "./Tick";
 
 /*
  * The engineer hero's name line: Kay's name, then what he does, typed out behind a cyan
@@ -91,7 +92,7 @@ export default function TypedLine({ rows, label, className = "" }: { rows: Row[]
           <span key={r} className={`block ${row.className ?? ""}`}>
             {row.parts.map((p, k) => (
               <span key={k} className={p.className}>
-                {p.text}
+                {withTicks(p.text)}
               </span>
             ))}
             <Caret hidden />
@@ -107,7 +108,7 @@ export default function TypedLine({ rows, label, className = "" }: { rows: Row[]
               left -= n;
               return n > 0 ? (
                 <span key={k} className={p.className}>
-                  {p.text.slice(0, n)}
+                  {withTicks(p.text.slice(0, n))}
                 </span>
               ) : null;
             })}

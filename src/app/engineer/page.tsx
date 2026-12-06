@@ -25,7 +25,7 @@ export const metadata: Metadata = {
  *                  (Fig. 01, who looks toward the cursor and opens the about card, Detail A) with his
  *                  numbers dimensioned down a line next to him; then the title block
  *   02 work        project cards, each a small drawing with a detail view
- *   03 experience  callouts along a dimension line, then the parts list of tools and education,
+ *   03 experience  callouts along a dimension line, then the tools and education,
  *                  folded shut until opened (Fold)
  *   04 hire        a schedule table, like the revisions table on a drawing
  *   05 contact     a request-for-build form
@@ -159,7 +159,7 @@ export default function EngineerPage() {
               href={person.cv}
               target="_blank"
               rel="noopener"
-              className="border border-eng-line bg-eng-bg px-6 py-3.5 font-mono text-xs uppercase tracking-[0.2em] transition hover:border-eng-ink"
+              className="border border-eng-mark bg-eng-bg px-6 py-3.5 font-mono text-xs uppercase tracking-[0.2em] transition hover:bg-eng-mark/10"
             >
               Download CV
             </a>
@@ -196,7 +196,7 @@ export default function EngineerPage() {
             <div key={k} className="border-eng-line p-3 [&:not(:last-child)]:border-r">
               <p>{k}</p>
               <p className="mt-1 flex items-center gap-2 text-eng-ink">
-                {k === "Status" && <span aria-hidden className="size-[6px] bg-eng-mark shadow-[0_0_8px_rgb(255_228_92/0.7)]" />}
+                {k === "Status" && <span aria-hidden className="beep size-[6px] bg-eng-mark" />}
                 {v}
               </p>
             </div>
@@ -213,10 +213,10 @@ export default function EngineerPage() {
         <WorkGrid projects={projects} />
       </Sheet>
 
-      {/* ---------- 03 EXPERIENCE: callouts on a dimension line, then the parts list ---------- */}
+      {/* ---------- 03 EXPERIENCE: callouts on a dimension line, then tools and education ---------- */}
       <Sheet id="experience" n="03" label="Experience and tools">
         <Title className="mb-14">
-          Where I&apos;ve built, and <Mark>what with.</Mark>
+          Where I&apos;ve built, and what I&apos;ve <Mark>built with.</Mark>
         </Title>
         <ol className="relative">
           {/* the dimension line the roles hang off, with end ticks */}
@@ -228,17 +228,22 @@ export default function EngineerPage() {
             const right = i % 2 === 1;
             return (
               <li key={r.org} className="relative py-4 pl-10 lg:grid lg:grid-cols-2 lg:pl-0">
-                {/* the node on the line, and the leader out to the callout */}
-                <span aria-hidden className="absolute left-[3px] top-[30px] size-[9px] border border-eng-accent bg-eng-bg lg:left-1/2 lg:-translate-x-1/2" />
+                {/* the node on the line, and the leader out to the callout, both in the checker's yellow */}
+                <span aria-hidden className="absolute left-[3px] top-[34px] size-[9px] bg-eng-mark shadow-[0_0_8px_rgb(255_228_92/0.45)] lg:left-1/2 lg:-translate-x-1/2" />
                 <span
                   aria-hidden
-                  className={`absolute top-[34px] h-px bg-eng-accent/40 ${right ? "left-[12px] w-7 lg:left-[calc(50%+5px)] lg:w-[51px]" : "left-[12px] w-7 lg:left-auto lg:right-[calc(50%+5px)] lg:w-[51px]"}`}
+                  className={`absolute top-[38px] h-px bg-eng-mark/55 ${right ? "left-[12px] w-7 lg:left-[calc(50%+5px)] lg:w-[51px]" : "left-[12px] w-7 lg:left-auto lg:right-[calc(50%+5px)] lg:w-[51px]"}`}
                 />
                 <div className={right ? "lg:col-start-2 lg:pl-14" : "lg:pr-14"}>
-                  <div className="border border-eng-line bg-eng-bg transition hover:border-eng-accent/40">
-                    <p className="flex items-center justify-between gap-3 border-b border-eng-line px-5 py-2.5 font-mono text-[10px] uppercase tracking-[0.18em]">
-                      <span className="text-eng-accent">{r.when}</span>
-                      <span className="text-eng-dim">{String(experience.length - i).padStart(2, "0")}</span>
+                  <div className="border border-eng-mark/40 bg-eng-bg transition-colors hover:border-eng-mark">
+                    {/* the dates in the middle, the role's number at the end away from the line */}
+                    <p className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 border-b border-eng-mark/20 px-5 py-3 font-mono uppercase">
+                      <span
+                        className={`col-start-3 row-start-1 justify-self-end text-[10px] tracking-[0.18em] text-eng-dim ${right ? "" : "lg:col-start-1 lg:justify-self-start"}`}
+                      >
+                        {String(experience.length - i).padStart(2, "0")}
+                      </span>
+                      <span className="col-start-2 row-start-1 text-center text-[12px] tracking-[0.16em] text-eng-accent">{r.when}</span>
                     </p>
                     <div className="px-5 py-4">
                       <h3 className="text-xl tracking-tight">{r.title}</h3>
@@ -252,9 +257,9 @@ export default function EngineerPage() {
           })}
         </ol>
 
-        {/* the parts list and education, folded away until asked for */}
+        {/* the tools and education, folded away until asked for */}
         <div className="mt-20 grid gap-4 lg:grid-cols-[2fr_1fr] lg:items-start">
-          <Fold title="Parts list · Tools" count={`${Object.values(stack).flat().length} parts`}>
+          <Fold title="Tools" count={String(Object.values(stack).flat().length)}>
             {/* each group of tools called out along a dashed leader */}
             <dl className="grid gap-5 p-5 md:p-6">
               {Object.entries(stack).map(([k, v], i) => (
@@ -275,7 +280,7 @@ export default function EngineerPage() {
               ))}
             </dl>
           </Fold>
-          <Fold title="Education" count={`${education.length} entries`}>
+          <Fold title="Education" count={String(education.length)}>
             {education.map((e) => (
               <p key={e} className="border-b border-eng-line px-5 py-3 text-sm leading-snug text-eng-ink/90 last:border-b-0">
                 {e}

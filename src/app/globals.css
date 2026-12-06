@@ -247,7 +247,47 @@ body {
     }
   }
 
-  /* Engineer: a folded plate (Fold, the parts list and education). It unfolds to its full
+  /* Engineer: the checker's tick (Tick.tsx), drawn once as it appears. */
+  .tick path {
+    stroke-dasharray: 1;
+    animation: tick-draw 0.4s var(--ease-out-soft) 0.05s both;
+  }
+  @keyframes tick-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* Engineer: the Available light in the title block, beeping: a square pulse goes out from
+     it every so often, like a status light on a panel. */
+  .beep {
+    box-shadow: 0 0 8px rgb(255 228 92 / 0.7);
+    animation: beep 1.6s ease-out infinite;
+  }
+  @keyframes beep {
+    0% {
+      box-shadow:
+        0 0 0 0 rgb(255 228 92 / 0.8),
+        0 0 10px rgb(255 228 92 / 0.9);
+    }
+    70%,
+    100% {
+      box-shadow:
+        0 0 0 9px rgb(255 228 92 / 0),
+        0 0 4px rgb(255 228 92 / 0.35);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tick path,
+    .beep {
+      animation: none;
+    }
+  }
+
+  /* Engineer: a folded plate (Fold, the tools and education). It unfolds to its full
      height where the browser can animate a <details>; elsewhere it simply opens. */
   .fold {
     interpolate-size: allow-keywords;
