@@ -37,7 +37,11 @@ export function fitCanvas(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext
   return { W, H };
 }
 
-export function KayThe({ word, hidden }: { word: Side; hidden?: boolean }) {
+/** What the headline's word is showing: a side's name, or "..." while the K, the hinge, shows. */
+export type Word = Side | "k";
+
+export function KayThe({ word, hidden }: { word: Word; hidden?: boolean }) {
+  const serif = word === "kreative"; // the "..." sits in the mono line, like ENGINEER
   return (
     <div
       className="pointer-events-none absolute inset-x-0 bottom-[15svh] px-4 text-center text-cream transition-opacity duration-500 md:bottom-[8vh]"
@@ -45,19 +49,22 @@ export function KayThe({ word, hidden }: { word: Side; hidden?: boolean }) {
     >
       {/* "Kay the" is part of the name, so it sits in full cream and reads before the word. */}
       <h1>
-        <span className="block font-mono text-[clamp(15px,1.55vw,22px)] font-medium uppercase leading-none tracking-[0.32em]">
+        {/* the headline changes with the turn, so screen readers and search get both names */}
+        <span className="sr-only">Kay the Engineer, Kay the kreative</span>
+        <span aria-hidden className="block font-mono text-[clamp(15px,1.55vw,22px)] font-medium uppercase leading-none tracking-[0.32em]">
           Kay the
         </span>
         <span
+          aria-hidden
           className={
-            word === "engineer"
+            !serif
               ? "mt-3 block font-mono text-[clamp(36px,6vw,92px)] font-medium uppercase leading-none tracking-[-0.06em]"
               : "mt-2 block font-serif text-[clamp(44px,7vw,108px)] italic leading-[0.9] tracking-[-0.02em] [font-variation-settings:'SOFT'_100]"
           }
         >
           <ScrambleText
-            text={word === "engineer" ? "Engineer" : "kreative"}
-            charset={word === "engineer" ? "code" : "letters"}
+            text={word === "engineer" ? "Engineer" : word === "kreative" ? "kreative" : "..."}
+            charset={serif ? "letters" : "code"}
             duration={620}
           />
         </span>

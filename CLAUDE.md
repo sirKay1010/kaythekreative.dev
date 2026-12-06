@@ -10,10 +10,11 @@ Personal site for Kayode "Kay" Kolawole. One person, two sides: a software engin
 
 - The landing (`/`) is a split screen: blueprint (engineer) on the left, ember (kreative) on the right, so first-time visitors see two sides at a glance.
 - One particle mark floats in the centre and turns over as you lean (igloo-style dissolve and re-form): `</>` on the engineer side, a camera on the kreative side. Halfway through the turn, edge on to the seam, the particles stand up as the K. The K is the hinge, not the hero (Kay is unsure about its weight; keep it small and brief). Particles left of the seam render as cyan pixels, right of it as warm bokeh. The seam slides toward whichever side is showing.
-- Cursor: left third `</>`, middle the K, right third camera. Mobile: tilt the phone to turn (swipe if motion is off), then tap. Left alone it loops K, `</>`, K, camera. Clicking a side blows the mark apart and routes to `/engineer` or `/kreative`.
+- Cursor: left third `</>`, middle the K, right third camera. Mobile: tilt the phone to turn (swipe if motion is off), then tap. Left alone it loops K, `</>`, K, camera. Clicking a side lets the mark go, outer edge first, each particle curling off and shrinking as it glides away, and routes to `/engineer` or `/kreative` as the last of it clears.
 - The screen is a window onto a wider world, on phones and desktop alike (on desktop the cursor leans: toward a side turns the mark, on toward the edge goes further out): leaning pans it, the mark steps aside, and leaning further keeps panning, slowly, out to three times as far. Pieces of each side sit out in that world at different depths (closer ones bigger and faster, distant ones smaller, slower and dimmer) and fade in as the view reaches them, then back out on the way back (engineer: code, a CV stat, availability, a live GMT clock, a drawing title block; kreative: REC timecode, a photo of Kay, taglines, Instagram). Copy in `landingPeek`, placement in `Peek.tsx`. A tiny gauge at the top centre shows the lean, as a phone leaning with the real one on phones and a mouse on desktop. The photo is a PLACEHOLDER silhouette until `landingPeek.kreative.photo` is set.
-- Headline: "KAY THE" (mono, full cream) on its own line above the decoding word, ENGINEER (Martian Mono) or *kreative* (Fraunces italic). Top left is Kay's name, top right is "kaythekreative". No CV or email links on the landing: those live inside each side.
-- Both sides carry a "turn it over" switch to the other side.
+- Headline: "KAY THE" (mono, full cream) on its own line above the decoding word, ENGINEER (Martian Mono) or *kreative* (Fraunces italic). At the K it scrambles to "..." (mono), and the name decodes again on whichever side the mark turns to. Top left is Kay's name, top right is "kaythekreative". No CV or email links on the landing: those live inside each side.
+- Both sides carry a "turn it over" switch to the other side. Every turn-over link (the nav pill, the footer's "Now meet Kay the...", the about card) is a `TurnLink`, and plays the particle flip (`TurnOver`, in the root layout) from where it was clicked: the particles stream into this side's mark, turn over through the K while the ground turns behind a sliding seam (cyan pixels left of it, warm light right of it), and glide off to show the other page. Reduced motion just goes to the page.
+- The nav's K (top left of each side) is the K in particles (`ParticleK`), swaying and breathing; pointing at it loosens the particles for a moment.
 
 ## Kay's decisions (don't relitigate without asking)
 
@@ -46,7 +47,7 @@ src/app/kreative/page.tsx     scene, intro, gallery, booking offers, contact
 src/app/opengraph-image.tsx   social preview image
 src/lib/content.ts            ALL copy and data. Edit here first.
 src/lib/shapes.ts             particle shapes (Lucide outlines, the K, and marks: code, camera)
-src/lib/kGeometry.ts          the solid geometric K path (KGlyph, social preview image)
+src/lib/kGeometry.ts          the solid geometric K path (social preview image)
 src/components/landing/       Landing.tsx (canvas rAF loop, no re-renders), kit.tsx (headline, chrome, helpers),
                               tilt.ts (phone tilt against gravity), Peek.tsx (the pieces of each side's world)
 src/components/SocialMorph.tsx   "Find me elsewhere": the socials as particle sculptures on a turntable (socialTable.ts), the one
@@ -60,7 +61,8 @@ src/components/engineer/      GtqrMock, WorkGrid (project cards and detail view)
                               about 16° so the photo's missing back never shows)
 public/kay/                   the portrait's points (4 bytes each: x, y, depth, brightness), 20 KB phones, 40 KB desktop.
                               Rebuilt from the photo by scripts/portrait/build.sh (python3 + numpy, sharp); the photo is not in the repo
-src/components/site/          SideNav, SectionNav (sliding marker), ContactForm (Formspree), SiteFooter, KGlyph
+src/components/site/          SideNav, ParticleK (the nav's K), SectionNav (sliding marker), ContactForm (Formspree), SiteFooter,
+                              TurnLink and TurnOver (the particle flip to the other side)
 ```
 
 ## Design system

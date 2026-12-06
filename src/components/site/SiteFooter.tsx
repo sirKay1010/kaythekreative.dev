@@ -1,5 +1,5 @@
-import Link from "next/link";
 import SocialMorph from "@/components/SocialMorph";
+import TurnLink from "./TurnLink";
 import { person, type Side } from "@/lib/content";
 
 export default function SiteFooter({ side }: { side: Side }) {
@@ -19,9 +19,9 @@ export default function SiteFooter({ side }: { side: Side }) {
         <p>
           © {year} {person.name}
         </p>
-        <Link href={`/${eng ? "kreative" : "engineer"}`} className={eng ? "hover:text-kre-gold" : "hover:text-eng-accent"}>
+        <TurnLink to={eng ? "kreative" : "engineer"} className={eng ? "hover:text-kre-gold" : "hover:text-eng-accent"}>
           {eng ? "Now meet Kay the kreative →" : "Now meet Kay the Engineer →"}
-        </Link>
+        </TurnLink>
       </div>
     </footer>
   );

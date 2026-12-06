@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import AnimatedFavicon from "@/components/site/AnimatedFavicon";
+import TurnOver from "@/components/site/TurnOver";
 
 const mono = localFont({
   src: "./fonts/martian-mono-latin-standard-normal.woff2",
@@ -63,6 +64,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" className={`${mono.variable} ${sans.variable} ${serif.variable}`}>
       <body>
         {children}
+        <TurnOver />
         <AnimatedFavicon />
       </body>
     </html>

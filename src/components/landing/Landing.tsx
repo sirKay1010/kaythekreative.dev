@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { marks, samplePaths, shapePaths, shapeStroke } from "@/lib/shapes";
 import type { Side } from "@/lib/content";
 import ScrambleText from "@/components/ScrambleText";
-import { Chrome, KayThe, clamp, easeInOut, fitCanvas, glowSprite, smooth } from "./kit";
+import { Chrome, KayThe, clamp, easeInOut, fitCanvas, glowSprite, smooth, type Word } from "./kit";
 import { getTiltMode, listenTilt, requestTiltPermission, type TiltMode } from "./tilt";
 import { EngineerWorld, KreativeWorld } from "./Peek";
 
@@ -34,6 +34,12 @@ const ENG = ["#eaf7ff", "#9fdcff", "#4b7a93"];
 const KRE = ["#fff1df", "#f2b562", "#c2603a"];
 const K_SCALE = 0.82; // the K is the hinge, not the hero
 const MARK_SCALE = 0.8;
+// Going in: the mark comes apart over ENTER_MS. Each particle leaves in turn (the outer edge
+// first), flies FLY_MS: quick off the mark, then a long glide. The page is asked for at PUSH_MS,
+// so it arrives as the last of the dust clears rather than after it.
+const ENTER_MS = 1150;
+const FLY_MS = 850;
+const PUSH_MS = 950;
 
 // Idle loop: [turn position, hold ms]. 0 = </>, 0.5 = K, 1 = camera.
 const IDLE: [number, number][] = [
@@ -108,7 +114,7 @@ export default function Landing() {
   const clockRef = useRef<HTMLSpanElement>(null);
   const gaugeNeedleRef = useRef<SVGGElement>(null);
   const gaugeArcRef = useRef<SVGPathElement>(null);
-  const [word, setWord] = useState<Side>("engineer");
+  const [word, setWord] = useState<Word>("k");
   const [entering, setEntering] = useState<Side | null>(null);
 
   const s = useRef({
@@ -130,7 +136,7 @@ export default function Landing() {
     entering: null as Side | null,
     enterT0: 0,
     reduced: false,
-    word: "engineer" as Side,
+    word: "k" as Word,
     // phone tilt: latest reading, smoothed value, and whether real readings have arrived
     tiltLive: false,
     rawX: 0,
@@ -181,7 +187,7 @@ export default function Landing() {
       st.enterT0 = performance.now();
       setEntering(side);
       setWord(side);
-      window.setTimeout(() => router.push(`/${side}`), st.reduced ? 0 : 1150);
+      window.setTimeout(() => router.push(`/${side}`), st.reduced ? 0 : PUSH_MS);
     },
     [router],
   );
@@ -211,6 +217,9 @@ export default function Landing() {
     const swirl = new Float32Array(N * 3);
     const offX = new Float32Array(N), offY = new Float32Array(N);
     const weight = new Float32Array(N); // how far each particle gets thrown by a quick tilt
+    // going in: when each particle lets go, how far it flies, and how much its path curves
+    const leave = new Float32Array(N), spread = new Float32Array(N), curl = new Float32Array(N);
+    const sk = new Float32Array(N).fill(1); // its size as it flies off and shrinks away
     for (let i = 0; i < N; i++) {
       ax[i] = A[i * 2] * MARK_SCALE;
       ay[i] = A[i * 2 + 1] * MARK_SCALE;
@@ -231,6 +240,9 @@ export default function Landing() {
       swirl[i * 3 + 1] = Math.random() - 0.6;
       swirl[i * 3 + 2] = Math.random() - 0.5;
       weight[i] = 0.35 + Math.random() * 0.65;
+      leave[i] = (1 - Math.min(1, Math.hypot(K[i * 2], K[i * 2 + 1]))) * 220 + Math.random() * 120;
+      spread[i] = 2.5 + Math.random() * 4.5;
+      curl[i] = (Math.random() - 0.5) * 1.8;
     }
 
     const sprites = KRE.map((c) => glowSprite(c, 14));
@@ -294,16 +306,20 @@ export default function Landing() {
       const f = clamp(st.f, 0, 1);
 
       if (!st.entering) {
-        // the word swaps as soon as the mark starts turning away from the K toward a side
-        const next: Side | null = f < 0.44 ? "engineer" : f > 0.56 ? "kreative" : null;
-        if (next && next !== st.word) {
+        // the word follows the turn: a side's name as soon as the mark turns toward that side,
+        // and on the way back to the K it scrambles to "...", until the mark turns again. The
+        // gaps between the bands keep it from flickering when the lean rests near an edge
+        const next: Word = f < 0.4 ? "engineer" : f > 0.6 ? "kreative" : Math.abs(f - 0.5) < 0.06 ? "k" : st.word;
+        if (next !== st.word) {
           st.word = next;
           setWord(next);
         }
       }
 
-      // entering: how far through the blow-apart and the sweep into the chosen side
-      const ek = st.entering ? clamp((now - st.enterT0) / 1000, 0, 1) : 0;
+      // entering: how far through the coming apart and the sweep into the chosen side
+      const ekMs = st.entering ? now - st.enterT0 : 0;
+      const ek = clamp(ekMs / ENTER_MS, 0, 1);
+      const sweep = st.entering === "engineer" ? 1 : -1; // the way the seam is sweeping
       const lean = (0.5 - f) * 2; // +1 engineer
 
       // phones: the world is wider than the screen, and the lean pans it. Leaning toward the
@@ -370,8 +386,7 @@ export default function Landing() {
       const R =
         (mobile ? Math.min(W * 0.48, H * 0.27) : Math.min(W * 0.3, H * 0.28)) *
         (1 - MARK_SHRINK * reveal - MARK_FAR_SHRINK * far);
-      const blow = ek * ek * 9;
-      const fade = 1 - smooth(0.35, 1, ek);
+      const fade = 1 - smooth(0.45, 1, ek);
       const repelR = mobile || st.entering ? 0 : 80;
       const f2 = f * 2;
 
@@ -387,7 +402,7 @@ export default function Landing() {
         }
         const e1 = easeInOut(m1);
         const e2 = easeInOut(m2);
-        const burst = (Math.sin(Math.PI * m1) + Math.sin(Math.PI * m2)) * 0.45 + blow;
+        const burst = (Math.sin(Math.PI * m1) + Math.sin(Math.PI * m2)) * 0.45;
         const x1 = ax[i] + (kx[i] - ax[i]) * e1;
         const y1 = ay[i] + (ky[i] - ay[i]) * e1;
         const z1 = az[i] + (kz[i] - az[i]) * e1;
@@ -426,6 +441,19 @@ export default function Landing() {
         px += offX[i] + slosh.x * weight[i];
         py += offY[i] + slosh.y * weight[i];
 
+        // going in: each particle lets go in turn and glides off on a curving path, drifting
+        // the way the seam sweeps and shrinking as it goes
+        if (st.entering && !st.reduced) {
+          const tl = clamp((ekMs - leave[i]) / FLY_MS, 0, 1);
+          const o = 1 - (1 - tl) * (1 - tl) * (1 - tl);
+          const th = o * curl[i];
+          const c = Math.cos(th), sn = Math.sin(th);
+          const wx = swirl[i * 3], wy = swirl[i * 3 + 1];
+          px += ((wx * c - wy * sn) * spread[i] * o + sweep * o * 0.5) * R;
+          py += (wx * sn + wy * c) * spread[i] * o * R;
+          sk[i] = 1 - o * 0.55;
+        }
+
         sx[i] = px;
         sy[i] = py;
         ss[i] = persp;
@@ -440,7 +468,7 @@ export default function Landing() {
         ctx.globalAlpha = alphas[b] * fade;
         for (const i of buckets[b]) {
           // engineer pixels snap to a half pixel grid: tidy, mechanical
-          const sz = 1 + ss[i] * 1.1;
+          const sz = (1 + ss[i] * 1.1) * sk[i];
           ctx.fillRect(Math.round(sx[i] * 2) / 2 - sz / 2, Math.round(sy[i] * 2) / 2 - sz / 2, sz, sz);
         }
       }
@@ -448,7 +476,7 @@ export default function Landing() {
       for (let b = 0; b < 3; b++) {
         ctx.globalAlpha = alphas[b] * fade * 0.9;
         for (const i of buckets[3 + b]) {
-          const sz = 3.2 + ss[i] * 2.4;
+          const sz = (3.2 + ss[i] * 2.4) * sk[i];
           ctx.drawImage(sprites[b], sx[i] - sz / 2, sy[i] - sz / 2, sz, sz);
         }
       }

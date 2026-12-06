@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Link from "next/link";
+import TurnLink from "@/components/site/TurnLink";
 import ParticlePortrait, { type PortraitHandle } from "./ParticlePortrait";
 import { withTicks } from "./Tick";
 import { fitLayout, LARGE_SET, loadSet, runPortrait, SMALL_SET, type Portrait } from "./portrait";
@@ -253,12 +253,13 @@ export default function AboutKay() {
                   >
                     Download CV
                   </a>
-                  <Link
-                    href="/kreative"
+                  <TurnLink
+                    to="kreative"
+                    onTurn={settle}
                     className="flex items-center gap-2 rounded-full border border-kre-accent/50 px-4 py-2 font-serif text-sm italic text-kre-gold transition hover:bg-kre-accent hover:text-kre-bg"
                   >
                     ↻ {about.turnOver}
-                  </Link>
+                  </TurnLink>
                 </div>
               </div>
             </div>

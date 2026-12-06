@@ -1,5 +1,6 @@
 import Link from "next/link";
-import KGlyph from "./KGlyph";
+import ParticleK from "./ParticleK";
+import TurnLink from "./TurnLink";
 import SectionNav from "./SectionNav";
 import type { Side } from "@/lib/content";
 
@@ -28,15 +29,15 @@ export default function SideNav({ side }: { side: Side }) {
     >
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-5 md:px-8">
         <Link href="/" className="flex items-center gap-2.5" aria-label="Back to the start">
-          <KGlyph className="size-5" />
+          <ParticleK side={side} className="-ml-1 size-7" />
           <span className={eng ? "font-mono text-[11px] uppercase tracking-[0.25em]" : "font-serif text-lg italic"}>
             {eng ? "Kay the Engineer" : "Kay the kreative"}
           </span>
         </Link>
         <nav className="flex items-center gap-5 md:gap-7">
           <SectionNav side={side} links={LINKS[side]} />
-          <Link
-            href={`/${other}`}
+          <TurnLink
+            to={other}
             className={`group flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs transition ${
               eng
                 ? "border-kre-accent/50 font-serif italic text-kre-gold hover:bg-kre-accent hover:text-kre-bg"
@@ -45,7 +46,7 @@ export default function SideNav({ side }: { side: Side }) {
           >
             <span className="inline-block transition-transform duration-500 group-hover:rotate-180">↻</span>
             {eng ? "turn it over" : "Turn it over"}
-          </Link>
+          </TurnLink>
         </nav>
       </div>
     </header>
