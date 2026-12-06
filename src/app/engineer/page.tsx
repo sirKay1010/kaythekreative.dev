@@ -152,7 +152,7 @@ export default function EngineerPage() {
           </h1>
           <p className="mt-8 max-w-xl text-lg leading-relaxed text-eng-ink/90">{engineerHero.intro}</p>
           <div className="mt-10 flex flex-wrap gap-3">
-            <a href="#contact" className="bg-eng-mark px-6 py-3.5 font-mono text-xs font-medium uppercase tracking-[0.2em] text-eng-bg transition hover:bg-eng-ink">
+            <a href="#contact" className="bg-eng-mark px-6 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.2em] text-eng-bg transition hover:bg-eng-ink">
               Start a build →
             </a>
             <a

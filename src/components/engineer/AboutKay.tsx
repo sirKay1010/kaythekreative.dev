@@ -241,7 +241,7 @@ export default function AboutKay() {
                   <a
                     href="#contact"
                     onClick={settle}
-                    className="bg-eng-mark px-5 py-3 font-mono text-xs font-medium uppercase tracking-[0.2em] text-eng-bg transition hover:bg-eng-ink"
+                    className="bg-eng-mark px-5 py-3 font-mono text-xs font-bold uppercase tracking-[0.2em] text-eng-bg transition hover:bg-eng-ink"
                   >
                     Start a build →
                   </a>
