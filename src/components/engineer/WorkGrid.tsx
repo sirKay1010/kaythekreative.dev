@@ -7,23 +7,25 @@ import { workReserved, type Project } from "@/lib/content";
 
 /*
  * Selected work, at a glance: a grid of project cards (image, title, year, a short line,
- * the stack), each a small drawing with its own number, all the same size. The set ends on a
+ * the stack), each a small drawing with its own number, all the same size. The work fills
+ * the top of its card, edge to edge and in full colour; pointing at a card lifts it and leans
+ * in on the picture. The set ends on a
  * blank sheet held for the next build, which opens the request-for-build form.
  * Opening a card shows its detail drawing: the bigger picture and what was built.
  * Cards are solid plates, so text reads cleanly with the grid showing between them.
  */
 
-function Picture({ p, sizes, className = "" }: { p: Project; sizes: string; className?: string }) {
-  if (p.confidential) return <GtqrMock />;
+function Picture({ p, sizes, className }: { p: Project; sizes: string; className: string }) {
+  if (p.confidential) return <GtqrMock className={className} />;
   if (!p.image) return null;
   return (
-    <div className={`relative aspect-[16/10] overflow-hidden border border-eng-line ${className}`}>
+    <div className={`relative aspect-[16/10] overflow-hidden ${className}`}>
       <Image
         src={p.image}
         alt={`${p.title} website`}
         fill
         sizes={sizes}
-        className="object-cover object-top grayscale-[0.85] transition duration-700 group-hover:scale-[1.04] group-hover:grayscale-0"
+        className="object-cover object-top transition duration-700 ease-out group-hover:scale-[1.05]"
       />
     </div>
   );
@@ -57,12 +59,12 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
             className="group relative flex flex-col border border-eng-line bg-eng-bg transition duration-300 hover:-translate-y-1 hover:border-eng-accent/40"
           >
             <Corners />
-            <div className="relative p-3 pb-0">
-              <Picture p={p} sizes="(min-width: 1024px) 30vw, (min-width: 768px) 50vw, 100vw" />
-              <span className="absolute left-5 top-5 bg-eng-bg/90 px-2 py-1 font-mono text-[10px] tracking-[0.16em] text-eng-accent">
+            <div className="relative">
+              <Picture p={p} sizes="(min-width: 1024px) 30vw, (min-width: 768px) 50vw, 100vw" className="border-b border-eng-line" />
+              <span className="absolute left-3 top-3 bg-eng-bg/90 px-2 py-1 font-mono text-[10px] tracking-[0.16em] text-eng-accent">
                 {String(i + 1).padStart(2, "0")}
               </span>
-              <span className="absolute right-5 top-5 bg-eng-bg/90 px-2 py-1 font-mono text-[10px] tracking-[0.16em] text-eng-ink">
+              <span className="absolute right-3 top-3 bg-eng-bg/90 px-2 py-1 font-mono text-[10px] tracking-[0.16em] text-eng-ink">
                 {p.year}
               </span>
             </div>
@@ -105,15 +107,15 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
         {/* the blank sheet at the end of the set, held for the next build */}
         <li className="group relative flex flex-col border border-dashed border-eng-accent/35 bg-eng-bg/80 transition duration-300 hover:-translate-y-1 hover:border-eng-mark/70">
           <Corners />
-          <div className="relative p-3 pb-0">
-            <div className="relative grid aspect-[16/10] place-items-center overflow-hidden border border-dashed border-eng-line">
+          <div className="relative">
+            <div className="relative grid aspect-[16/10] place-items-center overflow-hidden border-b border-dashed border-eng-line">
               {/* an empty frame on the sheet: crossed through, waiting for its drawing */}
               <svg aria-hidden className="absolute inset-0 size-full text-eng-line" preserveAspectRatio="none" viewBox="0 0 160 100">
                 <path d="M0 0 160 100M160 0 0 100" stroke="currentColor" strokeWidth="0.6" vectorEffect="non-scaling-stroke" />
               </svg>
               <span className="relative bg-eng-bg px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.25em] text-eng-mark">{workReserved.stamp}</span>
             </div>
-            <span className="absolute left-5 top-5 bg-eng-bg/90 px-2 py-1 font-mono text-[10px] tracking-[0.16em] text-eng-mark">
+            <span className="absolute left-3 top-3 bg-eng-bg/90 px-2 py-1 font-mono text-[10px] tracking-[0.16em] text-eng-mark">
               {String(projects.length + 1).padStart(2, "0")}
             </span>
           </div>
@@ -151,7 +153,7 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
               </button>
             </header>
             <div className="grid gap-8 p-5 md:grid-cols-[1.2fr_1fr] md:p-8">
-              <Picture p={p} sizes="(min-width: 768px) 520px, 100vw" />
+              <Picture p={p} sizes="(min-width: 768px) 520px, 100vw" className="border border-eng-line" />
               <div>
                 <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-eng-dim">
                   {p.kind} · {p.year}

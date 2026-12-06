@@ -78,7 +78,7 @@ export const engineerOffers: Offer[] = [
 export const engineerHero = {
   name: "Kayode Kolawole",
   tag: "/ENG",
-  line: `Software engineer · ${person.location} · Remote OK`,
+  line: `Software engineer · ${person.location} · Remote ✅`,
   verbs: ["build", "create", "code"],
   intro:
     "Software engineer who blends creativity with code to build modern, meaningful applications. Right now exploring and bringing AI into the mix.",
@@ -86,9 +86,9 @@ export const engineerHero = {
 
 // The engineer hero's numbers: general, never about one product.
 export const engineerStats = [
-  { value: "5", label: "products shipped since 2024" }, // PLACEHOLDER: confirm, OrderUp and House of Shalie are in progress
+  { value: "4+", label: "products shipped since 2024" },
   { value: "5+", label: "years building for production" }, // since 2021
-  { value: "5", label: "teams built with since 2021" }, // from the experience list below
+  { value: "4", label: "teams built with since 2021" },
   { value: "2", label: "countries, and remote anywhere" }, // Nigeria and The Gambia
 ];
 
@@ -119,7 +119,7 @@ export const engineerAbout = {
   ],
   facts: [
     ["Goes by", "Kay"],
-    ["Based", "The Gambia, remote OK"],
+    ["Based", "The Gambia · Remote ✅"],
     ["Now", "Software Engineer, GTBank Gambia"],
     ["Studied", "B.Eng. Computer Engineering, University of Ilorin"],
     ["Off the clock", "Photographer and filmmaker"],

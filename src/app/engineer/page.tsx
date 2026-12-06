@@ -25,8 +25,9 @@ export const metadata: Metadata = {
  *                  (Fig. 01, who looks toward the cursor and opens the about card, Detail A) with his
  *                  numbers dimensioned down a line next to him; then the title block
  *   02 work        project cards, each a small drawing with a detail view
- *   03 hire        a schedule table, like the revisions table on a drawing
- *   04 experience  callouts along a dimension line, then a parts list of tools
+ *   03 experience  callouts along a dimension line, then the parts list of tools and education,
+ *                  folded shut until opened (Fold)
+ *   04 hire        a schedule table, like the revisions table on a drawing
  *   05 contact     a request-for-build form
  * Cyan is the drawing; yellow is the checker's highlighter going over it (Mark): one phrase
  * per sheet, and the calls to act. Moving between sheets is a sheet change (SheetTransition),
@@ -55,14 +56,15 @@ function Sheet({ id, n, label, className = "", children }: { id: string; n: stri
       tabIndex={-1}
       className={`mx-auto max-w-7xl scroll-mt-20 px-5 py-20 outline-none md:px-8 md:py-28 ${className}`}
     >
-      {/* the sheet's edge: its number, a trim line, and where it sits in the set */}
-      <div className="mb-10 flex items-center gap-4 font-mono text-[11px] uppercase tracking-[0.25em]">
-        <p className="sheet-tag bg-eng-bg px-2 py-1 text-eng-accent">
-          Sheet {n} <span className="text-eng-dim">· {label}</span>
+      {/* the sheet's edge: its number, a trim line, and where it sits in the set, in yellow */}
+      <div className="mb-10 flex items-center gap-3 font-mono uppercase md:gap-4">
+        <p className="sheet-tag bg-eng-bg px-2.5 py-1.5 text-[11px] tracking-[0.22em] text-eng-accent md:text-[13px]">
+          Sheet {n} <span className="text-eng-ink/60">· {label}</span>
         </p>
-        <span aria-hidden className="sheet-edge h-px flex-1 bg-eng-line" />
-        <p aria-hidden className="bg-eng-bg px-2 py-1 text-eng-dim">
-          {n} / {SHEETS}
+        <span aria-hidden className="sheet-edge h-[2px] flex-1 bg-eng-accent/25" />
+        <p aria-hidden className="flex items-baseline gap-2 border border-eng-mark/50 bg-eng-bg px-3 py-1 text-eng-mark">
+          <span className="text-xl font-medium tracking-[-0.04em] md:text-2xl">{n}</span>
+          <span className="text-[11px] tracking-[0.16em] text-eng-mark/60 md:text-[13px]">/ {SHEETS}</span>
         </p>
       </div>
       {children}
@@ -76,6 +78,31 @@ function Title({ children, className = "" }: { children: ReactNode; className?: 
       <Clearing />
       {children}
     </h2>
+  );
+}
+
+/**
+ * A plate folded shut, like a drawing folded down to its title strip: one click unfolds it.
+ * A native <details>, so it opens without script and says whether it is open to screen readers.
+ */
+function Fold({ title, count, children }: { title: string; count: string; children: ReactNode }) {
+  return (
+    <details className="fold group border border-eng-line bg-eng-bg">
+      <summary className="flex cursor-pointer list-none items-center gap-3 px-5 py-4 font-mono text-[11px] uppercase tracking-[0.22em] transition-colors hover:bg-eng-raise [&::-webkit-details-marker]:hidden">
+        <span className="flex flex-col gap-1 sm:flex-row sm:gap-3">
+          <span className="text-eng-accent">{title}</span>
+          <span className="text-eng-dim">{count}</span>
+        </span>
+        <span aria-hidden className="ml-auto flex items-center gap-3 text-eng-mark">
+          <span className="hidden sm:inline sm:group-open:hidden">Unfold</span>
+          <span className="hidden sm:group-open:inline">Fold</span>
+          <span className="grid size-7 place-items-center border border-eng-mark/60 text-base leading-none">
+            <span className="transition-transform duration-300 group-open:rotate-45">+</span>
+          </span>
+        </span>
+      </summary>
+      <div className="border-t border-eng-line">{children}</div>
+    </details>
   );
 }
 
@@ -100,7 +127,7 @@ export default function EngineerPage() {
           {/* who this is, typed out while the figure forms */}
           <TypedLine
             className="mb-8 font-mono uppercase"
-            label={`${engineerHero.name}, ${engineerHero.line.replaceAll(" · ", ", ")}`}
+            label={`${engineerHero.name}, ${engineerHero.line.replaceAll(" · ", ", ").replace("✅", "OK")}`}
             rows={[
               {
                 className: "text-[13px] tracking-[0.2em] md:text-[15px]",
@@ -140,10 +167,11 @@ export default function EngineerPage() {
         </div>
 
         {/* Kay, small (click him for the about card), with his numbers dimensioned down a line
-            beside him: general numbers, never one product's */}
-        <div className="grid grid-cols-[minmax(0,0.95fr)_minmax(0,1fr)] items-center gap-5 sm:gap-10 lg:self-center">
+            beside him: general numbers, never one product's. On wide screens the line runs the
+            full height of the words beside it, from the name line down to the foot of the buttons */}
+        <div className="grid grid-cols-[minmax(0,0.95fr)_minmax(0,1fr)] items-center gap-5 sm:gap-10">
           <AboutKay />
-          <dl className="relative grid gap-4 border-l border-eng-accent/45 py-2 sm:gap-6">
+          <dl className="relative grid gap-7 self-stretch border-l border-eng-accent/45 py-2 sm:gap-9 lg:mt-[5px] lg:flex lg:flex-col lg:justify-between lg:py-0">
             {/* end ticks across the line */}
             <span aria-hidden className="absolute -left-[5px] top-0 h-px w-[9px] bg-eng-accent" />
             <span aria-hidden className="absolute -left-[5px] bottom-0 h-px w-[9px] bg-eng-accent" />
@@ -160,7 +188,7 @@ export default function EngineerPage() {
         {/* drawing title block */}
         <div className="grid grid-cols-2 border border-eng-line bg-eng-bg font-mono text-[10px] uppercase tracking-[0.18em] text-eng-dim md:grid-cols-4 lg:col-span-2">
           {[
-            ["Drawn by", "K. Kolawole"],
+            ["Designed by", "K. Kolawole"],
             ["Based", person.location],
             ["Status", "Available"],
             ["Scale", "1:1"],
@@ -185,42 +213,8 @@ export default function EngineerPage() {
         <WorkGrid projects={projects} />
       </Sheet>
 
-      {/* ---------- 03 HIRE: a schedule table ---------- */}
-      <Sheet id="hire" n="03" label="Contract work">
-        <div className="grid gap-10 lg:grid-cols-[1fr_2fr] lg:gap-14">
-          <div className="lg:sticky lg:top-28 lg:self-start">
-            <Title>
-              <Mark>Hire me</Mark> for the build, or for the bits nobody else wants to own.
-            </Title>
-            <p className="relative isolate mt-6 max-w-sm leading-relaxed text-eng-ink/90">
-              <Clearing />
-              {person.availability}.
-            </p>
-          </div>
-          <div className="border border-eng-line bg-eng-bg">
-            <div className="hidden grid-cols-[84px_1fr_190px] border-b border-eng-line font-mono text-[10px] uppercase tracking-[0.2em] text-eng-dim md:grid">
-              <p className="border-r border-eng-line px-5 py-3">No.</p>
-              <p className="border-r border-eng-line px-5 py-3">Service and scope</p>
-              <p className="px-5 py-3">Proof</p>
-            </div>
-            {engineerOffers.map((o) => (
-              <article key={o.code} className="group grid border-b border-eng-line transition last:border-b-0 hover:bg-eng-raise md:grid-cols-[84px_1fr_190px]">
-                <p className="px-5 pt-6 font-mono text-4xl font-medium tracking-[-0.06em] text-transparent transition-colors [-webkit-text-stroke:1px_rgb(111_211_255/0.7)] group-hover:text-eng-mark group-hover:[-webkit-text-stroke:1px_var(--color-eng-mark)] md:border-r md:border-eng-line md:py-7">
-                  {o.code}
-                </p>
-                <div className="px-5 py-4 md:border-r md:border-eng-line md:py-7">
-                  <h3 className="text-2xl tracking-tight">{o.title}</h3>
-                  <p className="mt-2 leading-relaxed text-eng-ink/90">{o.body}</p>
-                </div>
-                <p className="px-5 pb-6 font-mono text-[11px] uppercase leading-relaxed tracking-[0.14em] text-eng-accent md:py-7">↳ {o.proof}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </Sheet>
-
-      {/* ---------- 04 EXPERIENCE: callouts on a dimension line, then the parts list ---------- */}
-      <Sheet id="experience" n="04" label="Experience and tools">
+      {/* ---------- 03 EXPERIENCE: callouts on a dimension line, then the parts list ---------- */}
+      <Sheet id="experience" n="03" label="Experience and tools">
         <Title className="mb-14">
           Where I&apos;ve built, and <Mark>what with.</Mark>
         </Title>
@@ -258,21 +252,21 @@ export default function EngineerPage() {
           })}
         </ol>
 
-        {/* the parts list: each group of tools called out along a dashed leader */}
-        <div className="mt-24 grid gap-12 lg:grid-cols-[2fr_1fr]">
-          <div>
-            <p className="mb-6 inline-block bg-eng-bg px-2 py-1 font-mono text-[11px] uppercase tracking-[0.25em] text-eng-accent">Parts list · Tools</p>
-            <dl className="grid gap-5">
+        {/* the parts list and education, folded away until asked for */}
+        <div className="mt-20 grid gap-4 lg:grid-cols-[2fr_1fr] lg:items-start">
+          <Fold title="Parts list · Tools" count={`${Object.values(stack).flat().length} parts`}>
+            {/* each group of tools called out along a dashed leader */}
+            <dl className="grid gap-5 p-5 md:p-6">
               {Object.entries(stack).map(([k, v], i) => (
                 <div key={k} className="grid gap-3 md:grid-cols-[200px_1fr] md:items-start">
                   <dt className="flex items-center gap-2 pt-1 font-mono text-[11px] uppercase tracking-[0.2em]">
-                    <span className="bg-eng-bg px-1.5 py-0.5 text-eng-accent">{String(i + 1).padStart(2, "0")}</span>
-                    <span className="bg-eng-bg px-1.5 py-0.5 text-eng-ink/80">{k}</span>
+                    <span className="text-eng-accent">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="text-eng-ink/80">{k}</span>
                     <span aria-hidden className="hidden h-px flex-1 border-t border-dashed border-eng-accent/35 md:block" />
                   </dt>
                   <dd className="flex flex-wrap gap-1.5">
                     {v.map((t) => (
-                      <span key={t} className="border border-eng-line bg-eng-bg px-2.5 py-1.5 font-mono text-[11px] text-eng-ink/90 transition hover:border-eng-accent/50 hover:text-eng-accent">
+                      <span key={t} className="border border-eng-line px-2.5 py-1.5 font-mono text-[11px] text-eng-ink/90 transition hover:border-eng-accent/50 hover:text-eng-accent">
                         {t}
                       </span>
                     ))}
@@ -280,14 +274,46 @@ export default function EngineerPage() {
                 </div>
               ))}
             </dl>
-          </div>
-          {/* education as a small title block */}
-          <div className="self-end border border-eng-line bg-eng-bg font-mono text-[10px] uppercase tracking-[0.18em]">
-            <p className="border-b border-eng-line px-4 py-2.5 text-eng-accent">Education</p>
+          </Fold>
+          <Fold title="Education" count={`${education.length} entries`}>
             {education.map((e) => (
-              <p key={e} className="border-b border-eng-line px-4 py-3 font-sans text-sm normal-case leading-snug tracking-normal text-eng-ink/90 last:border-b-0">
+              <p key={e} className="border-b border-eng-line px-5 py-3 text-sm leading-snug text-eng-ink/90 last:border-b-0">
                 {e}
               </p>
+            ))}
+          </Fold>
+        </div>
+      </Sheet>
+
+      {/* ---------- 04 HIRE: a schedule table ---------- */}
+      <Sheet id="hire" n="04" label="Contract work">
+        <div className="grid gap-10 lg:grid-cols-[1fr_2fr] lg:gap-14">
+          <div className="lg:sticky lg:top-28 lg:self-start">
+            <Title>
+              <Mark>Hire me</Mark> for the build, or for the bits nobody else wants to own.
+            </Title>
+            <p className="relative isolate mt-6 max-w-sm leading-relaxed text-eng-ink/90">
+              <Clearing />
+              {person.availability}.
+            </p>
+          </div>
+          <div className="border border-eng-line bg-eng-bg">
+            <div className="hidden grid-cols-[84px_1fr_190px] border-b border-eng-line font-mono text-[10px] uppercase tracking-[0.2em] text-eng-dim md:grid">
+              <p className="border-r border-eng-line px-5 py-3">No.</p>
+              <p className="border-r border-eng-line px-5 py-3">Service and scope</p>
+              <p className="px-5 py-3">Track record</p>
+            </div>
+            {engineerOffers.map((o) => (
+              <article key={o.code} className="group grid border-b border-eng-line transition last:border-b-0 hover:bg-eng-raise md:grid-cols-[84px_1fr_190px]">
+                <p className="px-5 pt-6 font-mono text-4xl font-medium tracking-[-0.06em] text-transparent transition-colors [-webkit-text-stroke:1px_rgb(111_211_255/0.7)] group-hover:text-eng-mark group-hover:[-webkit-text-stroke:1px_var(--color-eng-mark)] md:border-r md:border-eng-line md:py-7">
+                  {o.code}
+                </p>
+                <div className="px-5 py-4 md:border-r md:border-eng-line md:py-7">
+                  <h3 className="text-2xl tracking-tight">{o.title}</h3>
+                  <p className="mt-2 leading-relaxed text-eng-ink/90">{o.body}</p>
+                </div>
+                <p className="px-5 pb-6 font-mono text-[11px] uppercase leading-relaxed tracking-[0.14em] text-eng-accent md:py-7">↳ {o.proof}</p>
+              </article>
             ))}
           </div>
         </div>
@@ -318,7 +344,7 @@ export default function EngineerPage() {
             </div>
             <div className="grid grid-cols-2 border-t border-eng-line font-mono text-[10px] uppercase tracking-[0.18em] text-eng-dim">
               <p className="border-r border-eng-line px-5 py-3">
-                Drawn by
+                Designed by
                 <span className="mt-1 block text-eng-ink">You</span>
               </p>
               <p className="px-5 py-3">

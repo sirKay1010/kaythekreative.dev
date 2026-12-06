@@ -1,10 +1,10 @@
 // A deliberately blurred, invented stand-in for GTQR. No real data or screens.
 const BARS = [38, 52, 44, 61, 58, 72, 66, 81, 77, 90, 86, 97];
 
-export default function GtqrMock() {
+export default function GtqrMock({ className = "border border-eng-line" }: { className?: string }) {
   return (
-    <div className="relative aspect-[16/10] overflow-hidden border border-eng-line bg-[#0f1317]">
-      <div className="absolute inset-0 flex blur-[2.5px]" aria-hidden>
+    <div className={`relative aspect-[16/10] overflow-hidden bg-[#0f1317] ${className}`}>
+      <div className="absolute inset-0 flex blur-[2.5px] transition duration-700 ease-out group-hover:scale-[1.05]" aria-hidden>
         <div className="w-[18%] border-r border-eng-line bg-[#0c0f12] p-3">
           <div className="mb-4 h-3 w-3/4 rounded-sm bg-[#e8742a]" />
           {Array.from({ length: 6 }).map((_, i) => (

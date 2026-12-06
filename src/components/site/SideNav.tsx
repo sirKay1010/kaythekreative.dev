@@ -6,8 +6,8 @@ import type { Side } from "@/lib/content";
 const LINKS: Record<Side, { href: string; label: string }[]> = {
   engineer: [
     { href: "#work", label: "Work" },
-    { href: "#hire", label: "Hire" },
     { href: "#experience", label: "Experience" },
+    { href: "#hire", label: "Hire" },
     { href: "#contact", label: "Contact" },
   ],
   kreative: [

@@ -247,6 +247,27 @@ body {
     }
   }
 
+  /* Engineer: a folded plate (Fold, the parts list and education). It unfolds to its full
+     height where the browser can animate a <details>; elsewhere it simply opens. */
+  .fold {
+    interpolate-size: allow-keywords;
+  }
+  .fold::details-content {
+    block-size: 0;
+    overflow-y: clip;
+    transition:
+      block-size 0.45s var(--ease-out-soft),
+      content-visibility 0.45s allow-discrete;
+  }
+  .fold[open]::details-content {
+    block-size: auto;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fold::details-content {
+      transition: none;
+    }
+  }
+
   /* Landing, phones: a piece of a side's world (Peek.tsx). --tv is how far the view has
      travelled into that side, set by the landing's loop. A piece fades in over the half peek
      before --at, and back out as the view returns; --gone fades it out going further.
