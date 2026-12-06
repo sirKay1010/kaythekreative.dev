@@ -91,6 +91,13 @@ Search the code for `PLACEHOLDER`.
 3. Domain: register **kaythekreative.dev** and point it at the deployment.
 4. Polish, mobile QA, performance pass, launch.
 
+## Branches (decided 6 December 2026)
+
+- `main` serves the old site on kaythekreative.dev until launch. Don't merge into it until Kay says go live (the launch PR).
+- `redesign/two-sides` is the staging line, shown at https://next.kaythekreative.dev.
+- Each piece of work gets its own branch off `redesign/two-sides` and merges back into it, so the preview keeps up.
+  Next: `redesign/nav-landing-touches` (the nav, the landing and other general touches), then the kreative page.
+
 ## Commands
 
 ```
