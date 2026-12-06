@@ -10,14 +10,14 @@ const COPY: Record<Side, { prefix: string; ask: string; cta: string; placeholder
     prefix: "[Build]",
     ask: "What are we building?",
     cta: "Send the brief",
-    placeholder: "A payments dashboard, a launch site, an assistant that answers on WhatsApp... Timeline and budget help.",
+    placeholder: "E.g. a payments dashboard, a launch site, an assistant that answers on WhatsApp... Timeline and budget help.",
     sent: "Brief received. I'll reply within two working days.",
   },
   kreative: {
     prefix: "[Kreate]",
     ask: "What are we making?",
     cta: "Book the shoot",
-    placeholder: "Portraits, a product launch, an event, a short film... Dates and location help.",
+    placeholder: "E.g. portraits, a product launch, an event, a short film... Dates and location help.",
     sent: "Got it. I'll be in touch about dates soon.",
   },
 };

@@ -115,7 +115,7 @@ export const engineerAbout = {
   // PLACEHOLDER: a first draft, built only from Kay's own details on this site. Kay to rewrite.
   body: [
     "I've been building software since 2021, from a staff registration app at FCDA in Abuja to banking software at GTBank in The Gambia, with teams in both countries along the way. On my own time I build websites with a point of view and AI assistants that stay inside the lines.",
-    "I care about the part people touch as much as the part they never see, which is why the other half of me works behind a camera, as kaythekreative. Same Kay, turned over.",
+    "I care about the part people touch as much as the part they never see, which is why the other half of me works behind a camera, as kaythekreative.",
   ],
   facts: [
     ["Goes by", "Kay"],

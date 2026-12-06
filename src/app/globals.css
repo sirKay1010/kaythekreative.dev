@@ -12,8 +12,9 @@
   --color-eng-dim: #8a939c;
   --color-eng-line: rgb(233 237 241 / 0.08);
   --color-eng-accent: #6fd3ff;
-  /* the checker's highlighter: the bright, human marks on the drawing (Mark.tsx, calls to act) */
-  --color-eng-mark: #ffe45c;
+  /* the checker's highlighter: the human marks on the drawing (Mark.tsx, calls to act), a
+     soft yellow rather than a neon one */
+  --color-eng-mark: #e8cd5e;
 
   /* kaythekreative: ember and candlelight */
   --color-kre-bg: #170c08;
@@ -46,6 +47,22 @@ html {
 body {
   font-family: var(--font-sans);
   min-height: 100svh;
+}
+
+/* Everything that does something when clicked shows the pointing hand. Links do already;
+   Tailwind leaves buttons on the arrow, so they, the folds' summaries and the form's controls
+   are set here (in the base layer, so a utility such as cursor-default still wins). */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  select,
+  input[type="submit"],
+  input[type="checkbox"],
+  input[type="radio"],
+  label:has(> input[type="checkbox"], > input[type="radio"]) {
+    cursor: pointer;
+  }
 }
 
 ::selection {
@@ -264,20 +281,20 @@ body {
   /* Engineer: the Available light in the title block, beeping: a faint square pulse goes out
      from it every few seconds, like a status light on a panel. */
   .beep {
-    box-shadow: 0 0 6px rgb(255 228 92 / 0.6);
+    box-shadow: 0 0 6px rgb(232 205 94 / 0.6);
     animation: beep 2.6s ease-out infinite;
   }
   @keyframes beep {
     0% {
       box-shadow:
-        0 0 0 0 rgb(255 228 92 / 0.4),
-        0 0 6px rgb(255 228 92 / 0.7);
+        0 0 0 0 rgb(232 205 94 / 0.4),
+        0 0 6px rgb(232 205 94 / 0.7);
     }
     55%,
     100% {
       box-shadow:
-        0 0 0 5px rgb(255 228 92 / 0),
-        0 0 6px rgb(255 228 92 / 0.5);
+        0 0 0 5px rgb(232 205 94 / 0),
+        0 0 6px rgb(232 205 94 / 0.5);
     }
   }
   @media (prefers-reduced-motion: reduce) {

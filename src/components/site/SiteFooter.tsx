@@ -1,6 +1,6 @@
 import Link from "next/link";
 import SocialMorph from "@/components/SocialMorph";
-import { person, taglines, type Side } from "@/lib/content";
+import { person, type Side } from "@/lib/content";
 
 export default function SiteFooter({ side }: { side: Side }) {
   const eng = side === "engineer";
@@ -19,7 +19,6 @@ export default function SiteFooter({ side }: { side: Side }) {
         <p>
           © {year} {person.name}
         </p>
-        <p className={eng ? "" : "font-serif text-sm italic"}>{taglines.turnOver}</p>
         <Link href={`/${eng ? "kreative" : "engineer"}`} className={eng ? "hover:text-kre-gold" : "hover:text-eng-accent"}>
           {eng ? "Now meet Kay the kreative →" : "Now meet Kay the Engineer →"}
         </Link>
