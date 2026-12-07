@@ -339,6 +339,139 @@ export const sceneChips = [
   { title: "Portraits", sub: "2026", depth: 0.75, y: 0.3 },
 ];
 
+// ---------- Kreative side, as a shoot day (draft at /kreative/shoot-day) ----------
+
+export type Scene = {
+  kicker: string;
+  title: string;
+  because: string[]; // "Because you came for a, b and c."
+  mood: string; // the one-word verdict after it
+  chips: { title: string; sub: string; depth: number; y: number }[]; // y: keep to 0.5 to 0.66, clear of the title and caption
+  light: [string, string, string]; // PLACEHOLDER footage: the colours of its out-of-focus lights
+  ground: string; // and the glow behind them
+  video: string | null; // a 10 to 20 second slow camera move, e.g. "/kreative/golden-hour.mp4"
+};
+
+export type Frame = {
+  title: string;
+  kind: "Photo" | "Portrait" | "Film";
+  src: string | null; // PLACEHOLDER until Kay's frames are in /public (3:2)
+  tone: number; // the placeholder's colours (TONES in ContactSheet.tsx)
+  pick?: boolean; // circled in grease pencil
+  runtime?: string; // film only
+};
+
+export const shootDay = {
+  // The hero is a story, tapped through like the Spotify Wrapped one Kay loves. Titles are moods,
+  // not claims about a shoot.
+  scenes: [
+    {
+      kicker: "Your kreative place",
+      title: "Golden hour, somewhere in Banjul",
+      because: ["portraits", "street light", "slow motion"],
+      mood: "Cinematic",
+      chips: [
+        { title: "Golden hour", sub: "photo series", depth: 0.9, y: 0.5 },
+        { title: "Behind the scenes", sub: "short film", depth: 0.6, y: 0.66 },
+        { title: "Portraits", sub: "2026", depth: 0.75, y: 0.57 },
+      ],
+      light: ["#ffb070", "#ff7a4d", "#f2b562"],
+      ground: "#7a2a1a",
+      video: null,
+    },
+    {
+      kicker: "Then, indoors",
+      title: "A doorway, ten good minutes of sun",
+      because: ["portraits", "personal brands"],
+      mood: "Unhurried",
+      chips: [
+        { title: "Window light", sub: "portraits", depth: 0.9, y: 0.5 },
+        { title: "Founders", sub: "press kit", depth: 0.6, y: 0.66 },
+        { title: "Artists", sub: "profile", depth: 0.75, y: 0.57 },
+      ],
+      light: ["#ffe0b0", "#f2b562", "#e8a27a"],
+      ground: "#6b4320",
+      video: null,
+    },
+    {
+      kicker: "After dark",
+      title: "The dance floor, five minutes before anyone dances",
+      because: ["events", "behind the scenes"],
+      mood: "Electric",
+      chips: [
+        { title: "Soundcheck", sub: "behind the scenes", depth: 0.85, y: 0.5 },
+        { title: "First dance", sub: "event", depth: 0.65, y: 0.66 },
+        { title: "The crowd", sub: "short film", depth: 0.8, y: 0.57 },
+      ],
+      light: ["#ff5c8a", "#b04bff", "#ff8a4d"],
+      ground: "#3d1140",
+      video: null,
+    },
+    {
+      kicker: "And on the table",
+      title: "A plate, lit like it matters",
+      because: ["brand content", "products"],
+      mood: "Hungry",
+      chips: [
+        { title: "The menu", sub: "photo", depth: 0.9, y: 0.5 },
+        { title: "Launch day", sub: "product", depth: 0.6, y: 0.66 },
+        { title: "15 seconds", sub: "vertical video", depth: 0.75, y: 0.57 },
+      ],
+      light: ["#fff1d6", "#ffd29a", "#ff9a5a"],
+      ground: "#5a3418",
+      video: null,
+    },
+  ] as Scene[],
+
+  intro: {
+    title: taglines.kreative,
+    // PLACEHOLDER wording: Kay to adjust
+    body: "Photographer and filmmaker. I chase warm light, real moments and frames that feel like a memory you didn't know you kept.",
+    readout: ["Photo + film", "The Gambia", "Open to travel"],
+  },
+
+  // The contact sheet: each roll is one strip of film. PLACEHOLDER frames and runtimes.
+  rolls: [
+    {
+      name: "Golden hour",
+      frames: [
+        { title: "Golden hour", kind: "Photo", src: null, tone: 0, pick: true },
+        { title: "Street light", kind: "Photo", src: null, tone: 2 },
+        { title: "Market day", kind: "Photo", src: null, tone: 4 },
+        { title: "Blue hour", kind: "Photo", src: null, tone: 5 },
+      ],
+    },
+    {
+      name: "Faces",
+      frames: [
+        { title: "Window seat", kind: "Portrait", src: null, tone: 3 },
+        { title: "Side light", kind: "Portrait", src: null, tone: 1, pick: true },
+        { title: "Press kit", kind: "Portrait", src: null, tone: 2 },
+        { title: "Off guard", kind: "Portrait", src: null, tone: 0 },
+      ],
+    },
+    {
+      name: "Moving",
+      frames: [
+        { title: "Behind the scenes", kind: "Film", src: null, tone: 1, runtime: "0:42" },
+        { title: "First dance", kind: "Film", src: null, tone: 4, runtime: "1:10" },
+        { title: "Launch teaser", kind: "Film", src: null, tone: 5, runtime: "0:15", pick: true },
+        { title: "Soundcheck", kind: "Film", src: null, tone: 3, runtime: "0:31" },
+      ],
+    },
+  ] as { name: string; frames: Frame[] }[],
+
+  // "The full Kay" (kreativeOffers, K) in halves, one for each side of its slate
+  both: {
+    shoot: "I shoot your brand,",
+    build: "and I build your website.",
+    so: "The pictures and the product finally belong to each other.",
+  },
+
+  // Where the call sheet's golden hour is worked out for
+  sun: { place: "Banjul", lat: 13.45, lon: -16.58 },
+};
+
 // ---------- Landing ----------
 
 // On phones the landing is a window onto a wider world. Leaning toward a side pans it, and

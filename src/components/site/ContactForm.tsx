@@ -1,9 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import type { Side } from "@/lib/content";
-
-const FORMSPREE = "https://formspree.io/f/meozlqpg";
+import { useFormspree } from "./useFormspree";
 
 const COPY: Record<Side, { prefix: string; ask: string; cta: string; placeholder: string; sent: string }> = {
   engineer: {
@@ -25,23 +23,7 @@ const COPY: Record<Side, { prefix: string; ask: string; cta: string; placeholder
 export default function ContactForm({ side }: { side: Side }) {
   const c = COPY[side];
   const eng = side === "engineer";
-  const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
-
-  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const data = new FormData(form);
-    data.set("_subject", `${c.prefix} ${data.get("name") ?? ""}`.trim());
-    setState("sending");
-    try {
-      const res = await fetch(FORMSPREE, { method: "POST", body: data, headers: { Accept: "application/json" } });
-      if (!res.ok) throw new Error(String(res.status));
-      form.reset();
-      setState("sent");
-    } catch {
-      setState("error");
-    }
-  }
+  const { state, onSubmit } = useFormspree((data) => `${c.prefix} ${data.get("name") ?? ""}`);
 
   const field = eng
     ? "w-full border border-eng-line bg-eng-raise/60 px-4 py-3.5 font-mono text-sm text-eng-ink placeholder:text-eng-dim/70 focus:border-eng-accent focus:outline-none"

@@ -44,6 +44,8 @@ src/app/engineer/page.tsx     drawing sheets on a fixed grid: cover (Kay's name 
                               blank sheet), experience (callouts on a dimension line) with
                               tools and education folded shut until clicked, hire (schedule table), contact (request for build)
 src/app/kreative/page.tsx     scene, intro, gallery, booking offers, contact
+src/app/kreative/shoot-day/   DRAFT of the kreative side as a shoot day, beside the current /kreative so Kay can compare (noindex).
+                              Story hero, viewfinder intro, contact sheet, clapperboards, call sheet. Copy in `shootDay` (content.ts)
 src/app/opengraph-image.tsx   social preview image
 src/lib/content.ts            ALL copy and data. Edit here first.
 src/lib/shapes.ts             particle shapes (Lucide outlines, the K, and marks: code, camera)
@@ -61,6 +63,10 @@ src/components/engineer/      GtqrMock, WorkGrid (project cards and detail view)
                               about 16° so the photo's missing back never shows)
 public/kay/                   the portrait's points (4 bytes each: x, y, depth, brightness), 20 KB phones, 40 KB desktop.
                               Rebuilt from the photo by scripts/portrait/build.sh (python3 + numpy, sharp); the photo is not in the repo
+src/components/kreative/shoot/   the shoot day: StoryScene (places tapped through like a Spotify story), Viewfinder (tap to focus),
+                              ContactSheet (film strips, picks circled in grease pencil, the loupe), FramePicture (a frame, or its
+                              drawn placeholder), Slates (offers as clapperboards), CallSheet (the booking form; golden hour for
+                              Banjul worked out in src/lib/goldenHour.ts)
 src/components/site/          SideNav, ParticleK (the nav's K), SectionNav (sliding marker), ContactForm (Formspree), SiteFooter,
                               TurnLink and TurnOver (the particle flip to the other side)
 ```
@@ -68,7 +74,7 @@ src/components/site/          SideNav, ParticleK (the nav's K), SectionNav (slid
 ## Design system
 
 - **Engineer:** graphite `#0b0d0f`, blueprint grid (`.blueprint`), cyan accent `#6fd3ff`, Martian Mono for display and labels. Highlighter mustard `#d4a935` (`eng-mark`; it began as a neon `#ffe45c`, which read too bright, and Kay chose mustard over a softer yellow and saffron) brightens it: the checker's highlighter going over the drawing. Use it for one highlighted phrase per sheet (`Mark`), the calls to act, the sheet numbers and a few small marks. Cyan stays the drawing itself. Motifs: drawing title block, dimension lines, sheet numbers, snapping crosshair. Readability: text never sits straight on the grid. It sits on solid plates sized to it (cards, a schedule table, callouts, chips, the form), so the grid stays visible around the words; big headings get a soft clearing. Each sheet reads its own way: avoid one repeated block treatment.
-- **Kreative:** ember `#170c08`, film grain (`.grain`), coral `#ff7a4d` and gold `#f2b562`, Fraunces italic with the SOFT axis. Motifs: light leaks, viewfinder, REC timecode, glowing chips (`.chip-rim`).
+- **Kreative:** ember `#170c08`, film grain (`.grain`), coral `#ff7a4d` and gold `#f2b562`, Fraunces italic with the SOFT axis. Motifs: light leaks, viewfinder, REC timecode, glowing chips (`.chip-rim`). In the shoot-day draft, red grease pencil `#f0432c` (`kre-pencil`) does for this side what the mustard highlighter does for the engineer: it marks Kay's picks, and the stamp.
 - **Shared:** cream `#f3ede4` for the K. Instrument Sans for body text.
 - Fonts are self-hosted in `src/app/fonts` via `next/font/local`.
 - Keep custom CSS classes inside `@layer components` in `globals.css`, or they override Tailwind utilities.
@@ -80,6 +86,7 @@ Search the code for `PLACEHOLDER`.
 
 - Kreative hero footage: set `SCENE_VIDEO` in `KreativeScene.tsx` to a 10 to 20 second slow camera-move clip.
 - A 3:4 photo of Kay for the landing's kreative world: set `landingPeek.kreative.photo` (e.g. `/kay.jpg` in `public`).
+- Shoot-day draft: 12 frames (3:2) in `shootDay.rolls`, a clip per scene in `shootDay.scenes`, past clients for the slates.
 - Gallery photos (`gallery` in `content.ts`), YouTube or TikTok handle, House of Shalie stack, kreative offer proof lines, intro wording.
 - Placeholder lines: "Golden hour, somewhere in Banjul" and "Booking shoots for 2027".
 - `public/resume.pdf` is the old 2025 CV and includes a phone number. Replace it with the new CV.
@@ -98,7 +105,7 @@ Search the code for `PLACEHOLDER`.
 - `main` serves the old site on kaythekreative.dev until launch. Don't merge into it until Kay says go live (the launch PR).
 - `redesign/two-sides` is the staging line, shown at https://next.kaythekreative.dev.
 - Each piece of work gets its own branch off `redesign/two-sides` and merges back into it, so the preview keeps up.
-  Next: `redesign/nav-landing-touches` (the nav, the landing and other general touches), then the kreative page.
+  `redesign/nav-landing-touches` is merged. Now: `redesign/kreative` (the kreative page).
 
 ## Commands
 
