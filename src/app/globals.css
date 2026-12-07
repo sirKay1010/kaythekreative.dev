@@ -446,6 +446,34 @@ body {
   .vf-rec { animation: rec 1.4s steps(2, jump-none) infinite; }
   .vf-needle { animation: meter 5s ease-in-out infinite alternate; }
 
+  /* the hero as a viewfinder: Kay's size, the lights' blur (pulled in by --soft), the square */
+  .focus-kay {
+    top: 33%;
+    width: max(31svh, 200px);
+  }
+  .focus-light {
+    filter: blur(calc(var(--b) * var(--soft, 1)));
+    transition: filter 0.35s;
+  }
+  .focus-pill { left: 50%; top: calc(var(--y) * 1%); --pill: 0.8; }
+  .focus-square { color: var(--color-kre-ink); opacity: 0; transition: color 0.15s, opacity 0.2s; }
+  .focus-square[data-state="hunt"] { opacity: 0.85; }
+  .focus-square[data-state="lock"] { opacity: 1; color: var(--color-kre-gold); }
+  .focus-label { opacity: 0; transition: opacity 0.15s; }
+  .focus-square[data-state="lock"] .focus-label { opacity: 1; }
+  @media (min-width: 768px) {
+    .focus-kay { top: 31%; width: max(45svh, 300px); }
+    .focus-pill { --pill: 1; }
+  }
+  /* short screens: less room between the title and the words, so everything in it closes up */
+  @media (max-height: 740px) {
+    .focus-kay { top: 34%; }
+    .focus-pill { top: calc(33% + (var(--y) - 35) * 0.45%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .focus-pill { left: var(--rest); }
+  }
+
   /* clapperboards. The hinged stick rests open and claps shut: lifted a little first, then down
      with a bounce; it eases open again afterwards */
   .slate { position: relative; --stripe-a: #f3e7d6; --stripe-b: #140a06; }

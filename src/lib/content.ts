@@ -472,6 +472,24 @@ export const shootDay = {
   sun: { place: "Banjul", lat: 13.45, lon: -16.58 },
 };
 
+// ---------- Kreative side, the one being built (at /kreative/final) ----------
+
+export const kreativeHero = {
+  title: taglines.kreative,
+  lead: "Photographer and filmmaker.",
+  // the engineer hero's line ("blends creativity with code"), played backwards
+  body: "On my other side I blend creativity with code. Here I run it in reverse: an engineer's patience, good light, and pictures that feel like they just happened.",
+  readout: ["Photo + film", "The Gambia", "Open to travel"],
+  // The pills drifting through the shot. depth: under 0.7 passes behind Kay, over it in front.
+  // y: how far down the screen (0.34 to 0.6 keeps them between the title and the words).
+  pills: [
+    { title: "Golden hour", sub: "photo series", depth: 0.9, y: 0.54 },
+    { title: "Behind the scenes", sub: "short film", depth: 0.55, y: 0.4 },
+    { title: "Portraits", sub: "2026", depth: 0.8, y: 0.35 },
+    { title: "Street light", sub: "photo series", depth: 0.6, y: 0.5 },
+  ],
+};
+
 // ---------- Landing ----------
 
 // On phones the landing is a window onto a wider world. Leaning toward a side pans it, and

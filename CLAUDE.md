@@ -46,6 +46,9 @@ src/app/engineer/page.tsx     drawing sheets on a fixed grid: cover (Kay's name 
 src/app/kreative/page.tsx     scene, intro, gallery, booking offers, contact
 src/app/kreative/shoot-day/   DRAFT of the kreative side as a shoot day, beside the current /kreative so Kay can compare (noindex).
                               Story hero, viewfinder intro, contact sheet, clapperboards, call sheet. Copy in `shootDay` (content.ts)
+src/app/kreative/final/       THE ONE BEING BUILT: the kreative side from the best of /kreative and /kreative/shoot-day, section by
+                              section as Kay specifies. Becomes /kreative when done, and the other two go. Settled: the hero.
+                              Below it, the shoot day's sections stand in until Kay gets to them
 src/app/opengraph-image.tsx   social preview image
 src/lib/content.ts            ALL copy and data. Edit here first.
 src/lib/shapes.ts             particle shapes (Lucide outlines, the K, and marks: code, camera)
@@ -63,6 +66,9 @@ src/components/engineer/      GtqrMock, WorkGrid (project cards and detail view)
                               about 16° so the photo's missing back never shows)
 public/kay/                   the portrait's points (4 bytes each: x, y, depth, brightness), 20 KB phones, 40 KB desktop.
                               Rebuilt from the photo by scripts/portrait/build.sh (python3 + numpy, sharp); the photo is not in the repo
+src/components/kreative/final/   FocusHero: the whole screen is the viewfinder, "Kreative with a K." at the top, Kay's own outline against
+                              the light (src/lib/kayOutline.ts, traced by scripts/portrait/outline.py), pills passing behind and in
+                              front, and real focus between them (tap to choose). Copy in `kreativeHero`
 src/components/kreative/shoot/   the shoot day: StoryScene (places tapped through like a Spotify story), Viewfinder (tap to focus),
                               ContactSheet (film strips, picks circled in grease pencil, the loupe), FramePicture (a frame, or its
                               drawn placeholder), Slates (offers as clapperboards), CallSheet (the booking form; golden hour for
