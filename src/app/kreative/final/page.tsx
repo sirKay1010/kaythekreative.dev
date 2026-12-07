@@ -8,9 +8,9 @@ import CallSheet from "@/components/kreative/shoot/CallSheet";
 /*
  * The kreative side Kay is building, section by section, from /kreative and /kreative/shoot-day.
  * When it is done it becomes /kreative, and the other two go.
- * Settled so far: the hero, a plain viewfinder; then the work as a story, whose pills open the
- * photography, films and brand videos pages ([work]). The rest are stand-ins from the shoot day
- * until Kay gets to them.
+ * Settled so far: the hero, a viewfinder with Kay on a plain ground; then the work as a story,
+ * whose pills open the photography, films and brand videos pages ([work]). The rest are
+ * stand-ins from the shoot day until Kay gets to them.
  */
 
 export const metadata: Metadata = {

@@ -482,6 +482,16 @@ export const kreativeHero = {
   // the engineer hero's line ("blends creativity with code"), played backwards
   body: "On my other side I blend creativity with code. Here I run it in reverse: an engineer's patience, good light, and pictures that feel like they just happened.",
   readout: ["Photo + film", "The Gambia", "Open to travel"],
+  // Kay, cut out of the photo so the ground stays plain. For now: Kay may swap it. `face` and
+  // `sax` are where the camera focuses, as parts of the picture: middle x, middle y, width.
+  photo: {
+    src: "/kay/kay-sax.webp",
+    w: 832,
+    h: 1532,
+    alt: "Kay with a saxophone, looking down at the keys",
+    face: [0.505, 0.2, 0.34],
+    sax: [0.77, 0.59, 0.34],
+  },
 };
 
 // The work, in three. Each is a place in the story under the hero (the tracking bar switches

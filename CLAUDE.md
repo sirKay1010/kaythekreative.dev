@@ -48,7 +48,7 @@ src/app/kreative/shoot-day/   DRAFT of the kreative side as a shoot day, beside 
                               Story hero, viewfinder intro, contact sheet, clapperboards, call sheet. Copy in `shootDay` (content.ts)
 src/app/kreative/final/       THE ONE BEING BUILT: the kreative side from the best of /kreative and /kreative/shoot-day, section by
                               section as Kay specifies. Becomes /kreative when done, and the other two go. Settled: the hero, a
-                              plain viewfinder; then the work as a story, "Your kreative place" first, whose tracking bar switches
+                              viewfinder with Kay on a plain ground; then the work as a story, "Your kreative place" first, whose tracking bar switches
                               between Photography, Films and Brand videos. A pill opens that kind of work's own page
                               (final/[work]: /photography, /films, /brand-videos) on its set (?set=portraits). Photography is
                               Kay's "Selected frames" from the first /kreative; films and brand videos use the same wall in their
@@ -71,8 +71,10 @@ src/components/engineer/      GtqrMock, WorkGrid (project cards and detail view)
                               about 16° so the photo's missing back never shows)
 public/kay/                   the portrait's points (4 bytes each: x, y, depth, brightness), 20 KB phones, 40 KB desktop.
                               Rebuilt from the photo by scripts/portrait/build.sh (python3 + numpy, sharp); the photo is not in the repo
-src/components/kreative/final/   FocusHero: the whole screen is the viewfinder on a plain dark ground, only the words in shot, and real
-                              focus between them: it finds the K and labels it Kay (tap to choose). Copy in `kreativeHero`.
+src/components/kreative/final/   FocusHero: the whole screen is the viewfinder on a plain dark ground: "Kreative with a K." at the top, Kay
+                              with the sax in the middle (public/kay/kay-sax.webp, cut out of Kay's photo, its tones as shot; Kay's
+                              choice for now), the words below, and real focus between them (tap to choose). Only the ground was to
+                              go plain: keep Kay and the order. Copy and focus points in `kreativeHero`.
                               WorkStory (the story; low light, pills stop under the pointer), WorkBar (the tracking bar, shared with
                               the work pages), WorkWall (the wall, its sets as pills, a shot lifting off it to open). The pills glide
                               from the story to the page with React's ViewTransition (styles at the end of globals.css)

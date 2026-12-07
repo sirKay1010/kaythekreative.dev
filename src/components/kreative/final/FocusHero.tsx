@@ -1,38 +1,39 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, type MouseEvent } from "react";
 import { kreativeHero as hero, landingPeek } from "@/lib/content";
 
 /*
- * The kreative hero: the whole screen is the viewfinder, and all that is in the shot is the
- * words, on a plain dark ground (the light, the places and the pills belong to the work, next).
+ * The kreative hero: the whole screen is the viewfinder. The title is at the top, Kay in the
+ * middle and the words below, on a plain dark ground (the light, the places and the pills belong
+ * to the work, next).
  *
- * The focus is real. It looks about, finds the K and knows who that is, and everything comes
- * up sharp. Now and then it tries the first word and the rest of the title goes soft, then it
- * comes back. Tap a word, the paragraph or the empty dark to focus there instead. It is all done
- * on the DOM in one loop, which sleeps while the hero is off screen. With reduced motion
- * everything stands still, in focus on the K.
+ * The focus is real. It looks about, finds Kay, and everything comes up sharp. Now and then it
+ * tries the sax, then comes back. Tap a word of the title, the paragraph or the empty dark to
+ * focus there instead, and Kay goes soft. It is all done on the DOM in one loop, which sleeps
+ * while the hero is off screen. With reduced motion everything stands still, in focus on Kay.
  */
 
 const WORDS = hero.title.split(" ");
-const K = WORDS.length - 1;
+const { photo } = hero;
 
 const FPS = 24;
 const HUNT_MS = 420; // from setting off to locking
 const AWAY_MS = 2600; // how long it stays wherever it was tapped
-const TRY_MS = 1900; // how long it stays on the first word when it goes there by itself
-const REST_MS = 7000; // how long it stays on the K before it does
+const TRY_MS = 1900; // how long it stays on the sax when it goes there by itself
+const REST_MS = 7000; // how long it stays on Kay before it does
 
-type Target = { on: "word"; i: number; own?: boolean } | { on: "body" } | { on: "dark"; x: number; y: number };
+type Target = { on: "kay" } | { on: "sax"; own?: boolean } | { on: "word"; i: number } | { on: "body" } | { on: "dark"; x: number; y: number };
 
-const THE_K: Target = { on: "word", i: K };
-const onK = (t: Target) => t.on === "word" && t.i === K;
+const KAY: Target = { on: "kay" };
 const pad = (n: number) => String(n).padStart(2, "0");
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export default function FocusHero() {
   const root = useRef<HTMLElement>(null);
   const words = useRef<(HTMLSpanElement | null)[]>([]);
+  const figure = useRef<HTMLImageElement>(null);
   const body = useRef<HTMLParagraphElement>(null);
   const square = useRef<HTMLDivElement>(null);
   const label = useRef<HTMLSpanElement>(null);
@@ -41,17 +42,23 @@ export default function FocusHero() {
 
   useEffect(() => {
     const el = root.current;
+    const fig = figure.current;
     const para = body.current;
     const sq = square.current;
     const tag = label.current;
     const tc = code.current;
     const title = words.current.filter((w) => w !== null); // kept, as the refs empty before the loop stops
-    if (!el || !para || !sq || !tag || !tc) return;
+    if (!el || !fig || !para || !sq || !tag || !tc) return;
 
     // what the square is on, in the hero's own pixels
     const box = (t: Target) => {
       if (t.on === "dark") return { x: t.x, y: t.y, w: 92, h: 92 };
       const o = el.getBoundingClientRect();
+      if (t.on === "kay" || t.on === "sax") {
+        const r = fig.getBoundingClientRect();
+        const [x, y, w] = t.on === "kay" ? photo.face : photo.sax;
+        return { x: r.left - o.left + r.width * x, y: r.top - o.top + r.height * y, w: r.width * w, h: r.width * w };
+      }
       const r = (t.on === "word" ? title[t.i] : para).getBoundingClientRect();
       const air = t.on === "word" ? r.height * 0.16 : 28;
       return { x: r.left - o.left + r.width / 2, y: r.top - o.top + r.height / 2, w: r.width + air * 2, h: r.height + air };
@@ -59,16 +66,19 @@ export default function FocusHero() {
 
     // pull focus: how soft each thing is, for what the camera is looking at
     const soften = (t: Target) => {
-      title.forEach((w, i) => {
-        const b = onK(t) ? 0 : t.on === "word" ? Math.abs(i - t.i) * 1.5 : t.on === "body" ? 5 : 8;
-        w.style.filter = b ? `blur(${b}px)` : "";
-      });
-      para.style.filter = t.on === "dark" ? "blur(3px)" : t.on === "word" && !t.own && !onK(t) ? "blur(1px)" : "";
+      const soft = (n: HTMLElement, b: number) => {
+        n.style.filter = b ? `blur(${b}px)` : "";
+      };
+      const near = t.on === "kay" || t.on === "sax";
+      title.forEach((w, i) => soft(w, near ? 0 : t.on === "word" ? Math.abs(i - t.i) * 1.5 : t.on === "body" ? 5 : 8));
+      soft(fig, near ? 0 : t.on === "dark" ? 8 : 5);
+      soft(para, t.on === "dark" ? 3 : 0);
     };
-    // how far off it is, as a lens would say; the K it knows by name
-    const name = (t: Target) => (onK(t) ? "Kay" : t.on === "word" ? `${(2 + (K - t.i) * 0.4).toFixed(1)} m` : t.on === "body" ? "1.2 m" : "∞");
+    // how far off it is, as a lens would say; Kay it knows by name
+    const name = (t: Target) =>
+      t.on === "kay" ? "Kay, 2.0 m" : t.on === "sax" ? "1.8 m" : t.on === "word" ? `${(3.2 - t.i * 0.2).toFixed(1)} m` : t.on === "body" ? "1.2 m" : "∞";
 
-    let target: Target = THE_K;
+    let target: Target = KAY;
     const at = box(target);
     const place = () => {
       sq.style.width = `${at.w.toFixed(1)}px`;
@@ -82,6 +92,7 @@ export default function FocusHero() {
         place();
       };
       tag.textContent = name(target);
+      sq.dataset.on = target.on;
       sq.dataset.state = "lock";
       settle();
       document.fonts.ready.then(settle);
@@ -100,6 +111,7 @@ export default function FocusHero() {
       since = now;
       locked = false;
       sq.dataset.state = "hunt";
+      sq.dataset.on = t.on;
       tag.textContent = name(t);
     };
     aim.current = (t) => {
@@ -117,17 +129,17 @@ export default function FocusHero() {
 
       const held = now - since;
       if (looking < 2) {
-        // just switched on: it tries the dark, then finds the K
+        // just switched on: it tries the dark, then finds Kay
         if (looking === 0 && seconds > 0.4) {
-          set({ on: "dark", x: el.clientWidth * 0.2, y: el.clientHeight * 0.3 }, now);
+          set({ on: "dark", x: el.clientWidth * 0.2, y: el.clientHeight * 0.46 }, now);
           looking = 1;
         } else if (looking === 1 && held > 760) {
-          set(THE_K, now);
+          set(KAY, now);
           looking = 2;
         }
-      } else if (onK(target)) {
-        if (held > REST_MS) set({ on: "word", i: 0, own: true }, now);
-      } else if (held > (target.on === "word" && target.own ? TRY_MS : AWAY_MS)) set(THE_K, now);
+      } else if (target.on === "kay") {
+        if (held > REST_MS) set({ on: "sax", own: true }, now);
+      } else if (held > (target.on === "sax" && target.own ? TRY_MS : AWAY_MS)) set(KAY, now);
 
       if (!locked && now - since > HUNT_MS) {
         locked = true;
@@ -163,13 +175,22 @@ export default function FocusHero() {
   const onTap = (e: MouseEvent<HTMLElement>) => {
     const el = root.current;
     if (!el || (e.target as Element).closest("a")) return;
+    // in the picture: the sax is the right of it, below Kay's chin; either side of the head is dark
+    const inPicture = (): Target | null => {
+      const r = figure.current?.getBoundingClientRect();
+      if (!r) return null;
+      const x = (e.clientX - r.left) / r.width;
+      const y = (e.clientY - r.top) / r.height;
+      if (x < 0.03 || x > 0.98 || y < 0.02 || y > 0.76 || (y < 0.26 && (x < 0.33 || x > 0.67))) return null;
+      return { on: x > 0.73 || (x > 0.55 && y > 0.56) ? "sax" : "kay" };
+    };
     const over = (n: HTMLElement | null) => {
       const r = n?.getBoundingClientRect();
       return !!r && e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom;
     };
     const i = words.current.findIndex(over);
     const o = el.getBoundingClientRect();
-    aim.current(i >= 0 ? { on: "word", i } : over(body.current) ? { on: "body" } : { on: "dark", x: e.clientX - o.left, y: e.clientY - o.top });
+    aim.current(i >= 0 ? { on: "word", i } : over(body.current) ? { on: "body" } : inPicture() ?? { on: "dark", x: e.clientX - o.left, y: e.clientY - o.top });
   };
 
   const corner = "absolute size-7 border-kre-ink/80 md:size-11";
@@ -177,7 +198,7 @@ export default function FocusHero() {
   return (
     <section ref={root} onClick={onTap} className="relative h-svh min-h-[600px] cursor-crosshair overflow-hidden bg-kre-bg text-kre-ink">
       {/* ---------- the camera's own marks ---------- */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 font-mono text-[10px] text-kre-ink/85 md:text-[11px]">
+      <div aria-hidden className="pointer-events-none absolute inset-0 z-20 font-mono text-[10px] text-kre-ink/85 md:text-[11px]">
         <div className="absolute inset-x-4 bottom-4 top-[4.5rem] md:inset-x-8 md:bottom-7 md:top-[5.25rem]">
           <span className={`${corner} left-0 top-0 border-l-2 border-t-2`} />
           <span className={`${corner} right-0 top-0 border-r-2 border-t-2`} />
@@ -210,13 +231,13 @@ export default function FocusHero() {
           <span className="absolute right-0 top-0 size-3.5 border-r-2 border-t-2 border-current" />
           <span className="absolute bottom-0 left-0 size-3.5 border-b-2 border-l-2 border-current" />
           <span className="absolute bottom-0 right-0 size-3.5 border-b-2 border-r-2 border-current" />
-          <span ref={label} className="focus-label absolute left-0 top-full mt-1.5 whitespace-nowrap" />
+          <span ref={label} className="focus-label absolute whitespace-nowrap" />
         </div>
       </div>
 
-      {/* ---------- the words ---------- */}
-      <div className="relative flex h-full flex-col items-center justify-center px-8 pb-6 pt-14 text-center">
-        <h1 className="max-w-[4.4em] font-serif text-[min(20vw,13svh)] italic leading-[0.92] tracking-[-0.02em] [font-variation-settings:'SOFT'_100] sm:max-w-none sm:text-[clamp(56px,8.2vw,136px)]">
+      {/* ---------- the title, Kay, the words ---------- */}
+      <div className="relative flex h-full flex-col items-center px-8 pb-16 pt-[7.25rem] text-center md:pb-24 md:pt-32 lg:pb-[4.25rem] lg:pt-[6.75rem] [@media(max-height:740px)]:pt-[6.5rem]">
+        <h1 className="focus-title relative z-10 font-serif italic leading-[0.88] tracking-[-0.02em] [font-variation-settings:'SOFT'_100]">
           {WORDS.map((w, i) => (
             <span key={i}>
               {i > 0 && " "}
@@ -231,10 +252,16 @@ export default function FocusHero() {
             </span>
           ))}
         </h1>
-        <p ref={body} className="mt-10 max-w-[37rem] text-pretty text-base leading-relaxed text-kre-ink/75 transition-[filter] duration-300 md:mt-12 md:text-lg">
+        {/* Kay takes whatever height is left, and fades out behind the words */}
+        <div className="relative min-h-0 w-full flex-1">
+          <div className="focus-kay absolute left-1/2 -translate-x-1/2" style={{ aspectRatio: `${photo.w}/${photo.h}` }}>
+            <Image ref={figure} src={photo.src} alt={photo.alt} fill preload sizes="(min-width: 768px) 420px, 320px" className="select-none transition-[filter] duration-300" draggable={false} />
+          </div>
+        </div>
+        <p ref={body} className="relative z-10 max-w-[37rem] text-pretty text-base leading-relaxed text-kre-ink/80 lg:max-w-[50rem] transition-[filter] duration-300 md:text-lg">
           <strong className="font-semibold text-kre-ink">{hero.lead}</strong> {hero.body}
         </p>
-        <div className="mt-8 flex items-center justify-center gap-7">
+        <div className="relative z-10 mt-5 flex items-center justify-center gap-7 md:mt-6">
           <a href="#contact" className="rounded-full bg-kre-ink px-6 py-3 text-sm font-semibold text-kre-bg transition hover:bg-kre-gold">
             Book a shoot
           </a>
