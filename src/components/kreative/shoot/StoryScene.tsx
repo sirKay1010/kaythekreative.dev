@@ -9,8 +9,6 @@ import { shootDay } from "@/lib/content";
  * It plays on by itself; tap the right to go on, the left to go back, hold to keep it there,
  * or pause it. It also waits while it is off screen. With reduced motion it only moves when
  * tapped. Footage goes in each scene's `video` (content.ts); until then, out-of-focus lights.
- * `dim` is for when it comes second, under a brighter hero: the light is taken down to that of
- * the first /kreative hero, and its titles are second-level headings.
  */
 
 const SCENE_MS = 7500;
@@ -34,11 +32,10 @@ const BOKEH: [number, number, number, number, number, number][] = [
 ];
 
 const REST = [26, 72, 46]; // where the chips stand with reduced motion, % across
-const DARK = "#170c08";
 
 const scenes = shootDay.scenes;
 
-export default function StoryScene({ dim = false }: { dim?: boolean }) {
+export default function StoryScene() {
   const root = useRef<HTMLElement>(null);
   const fills = useRef<(HTMLSpanElement | null)[]>([]);
   const [at, setAt] = useState(0);
@@ -108,7 +105,7 @@ export default function StoryScene({ dim = false }: { dim?: boolean }) {
             {s.video ? (
               i === at && <video className="size-full object-cover" src={s.video} autoPlay muted loop playsInline />
             ) : (
-              <div className="absolute inset-0" style={{ background: `radial-gradient(90% 70% at 50% 60%, ${dim ? `color-mix(in srgb, ${s.ground} 36%, ${DARK})` : s.ground} 0%, ${DARK} ${dim ? 70 : 72}%)` }}>
+              <div className="absolute inset-0" style={{ background: `radial-gradient(90% 70% at 50% 60%, ${s.ground} 0%, #170c08 72%)` }}>
                 {BOKEH.map(([x, y, r, c, o, bl], j) => (
                   <span
                     key={j}
@@ -116,8 +113,8 @@ export default function StoryScene({ dim = false }: { dim?: boolean }) {
                     style={{ left: `${(x + i * 13) % 96}%`, top: `${y + ((i * 7) % 12) - 4}%`, width: r, height: r, background: s.light[c], opacity: o, filter: `blur(${bl}px)` }}
                   />
                 ))}
-                <span className="leak" style={{ left: "26%", top: "18%", width: "44vw", height: "44vw", background: s.ground, opacity: dim ? 0.5 : 0.6 }} />
-                <span className="leak" style={{ left: "60%", top: "50%", width: "34vw", height: "34vw", background: dim ? `color-mix(in srgb, ${s.light[1]} 55%, ${DARK})` : s.light[1], opacity: dim ? 0.35 : 0.22, ["--dur" as string]: "26s" }} />
+                <span className="leak" style={{ left: "26%", top: "18%", width: "44vw", height: "44vw", background: s.ground, opacity: 0.6 }} />
+                <span className="leak" style={{ left: "60%", top: "50%", width: "34vw", height: "34vw", background: s.light[1], opacity: 0.22, ["--dur" as string]: "26s" }} />
               </div>
             )}
           </div>
@@ -206,7 +203,7 @@ export default function StoryScene({ dim = false }: { dim?: boolean }) {
         <div className="relative w-full flex-1">
           {scenes.map((s, i) => {
             const on = i === at;
-            const Tag = i === 0 && !dim ? "h1" : "h2";
+            const Tag = i === 0 ? "h1" : "h2";
             return (
               <div
                 key={s.title}

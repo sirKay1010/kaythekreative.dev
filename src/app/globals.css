@@ -446,32 +446,29 @@ body {
   .vf-rec { animation: rec 1.4s steps(2, jump-none) infinite; }
   .vf-needle { animation: meter 5s ease-in-out infinite alternate; }
 
-  /* the hero as a viewfinder: Kay's size, the lights' blur (pulled in by --soft), the square */
-  .focus-kay {
-    top: 33%;
-    width: max(31svh, 200px);
-  }
-  .focus-light {
-    filter: blur(calc(var(--b) * var(--soft, 1)));
-    transition: filter 0.35s;
-  }
-  .focus-pill { left: 50%; top: calc(var(--y) * 1%); --pill: 0.8; }
+  /* the hero as a viewfinder: the focus square */
   .focus-square { color: var(--color-kre-ink); opacity: 0; transition: color 0.15s, opacity 0.2s; }
   .focus-square[data-state="hunt"] { opacity: 0.85; }
   .focus-square[data-state="lock"] { opacity: 1; color: var(--color-kre-gold); }
   .focus-label { opacity: 0; transition: opacity 0.15s; }
   .focus-square[data-state="lock"] .focus-label { opacity: 1; }
-  @media (min-width: 768px) {
-    .focus-kay { top: 31%; width: max(45svh, 300px); }
-    .focus-pill { --pill: 1; }
+
+  /* the pills in the work story: they stop under the pointer, and stand where they can be seen
+     when reached with the keyboard or with reduced motion */
+  .story-pill { left: 50%; top: calc(var(--y) * 1%); translate: -50% 0; animation: float-across var(--t) linear var(--d) infinite; }
+  .story-pill:hover,
+  #work:not([data-live]) .story-pill { animation-play-state: paused; }
+  .story-pill-face { transition: scale 0.3s var(--ease-out-soft); }
+  .story-pill .chip-rim::after { transition: opacity 0.3s; }
+  .story-pill a:is(:hover, :focus-visible) .story-pill-face { scale: 1.06; }
+  .story-pill a:is(:hover, :focus-visible) .chip-rim::after { opacity: 0.85; }
+  /* short screens: less room between the title and the caption */
+  @media (max-height: 720px) {
+    .story-pill { top: calc(50% + (var(--y) - 49) * 0.78%); scale: 0.88; }
   }
-  /* short screens: less room between the title and the words, so everything in it closes up */
-  @media (max-height: 740px) {
-    .focus-kay { top: 34%; }
-    .focus-pill { top: calc(33% + (var(--y) - 35) * 0.45%); }
-  }
+  .story-pill:has(:focus-visible) { left: var(--rest); animation: none; }
   @media (prefers-reduced-motion: reduce) {
-    .focus-pill { left: var(--rest); }
+    .story-pill { left: var(--rest); animation: none; }
   }
 
   /* clapperboards. The hinged stick rests open and claps shut: lifted a little first, then down
@@ -655,4 +652,43 @@ body {
   12% { opacity: 1; }
   88% { opacity: 1; }
   100% { transform: translate3d(-70vw, 0, 0) scale(var(--s, 1)); opacity: 0; }
+}
+
+/* From the work story to a work page, and about its wall (React's ViewTransition): the pills
+   glide out of the scene into a row, and the frames move to their new places or come up like a
+   print. The nav stays on top throughout. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(.glide) {
+  animation-duration: 0.6s;
+  animation-timing-function: var(--ease-out-soft);
+}
+::view-transition-new(.develop) {
+  animation: develop 0.6s var(--ease-out-soft) both;
+}
+/* lifting a shot off the wall darkens everything behind it, the nav too */
+html:active-view-transition-type(lift) header {
+  view-transition-name: none !important;
+}
+::view-transition-group(site-nav) {
+  z-index: 100;
+  animation: none;
+}
+::view-transition-old(site-nav) {
+  display: none;
+}
+::view-transition-new(site-nav) {
+  animation: none;
+}
+@keyframes develop {
+  from { opacity: 0; scale: 0.96; }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
 }

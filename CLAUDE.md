@@ -47,9 +47,13 @@ src/app/kreative/page.tsx     scene, intro, gallery, booking offers, contact
 src/app/kreative/shoot-day/   DRAFT of the kreative side as a shoot day, beside the current /kreative so Kay can compare (noindex).
                               Story hero, viewfinder intro, contact sheet, clapperboards, call sheet. Copy in `shootDay` (content.ts)
 src/app/kreative/final/       THE ONE BEING BUILT: the kreative side from the best of /kreative and /kreative/shoot-day, section by
-                              section as Kay specifies. Becomes /kreative when done, and the other two go. Settled: the hero, then
-                              "Your kreative place" (StoryScene, `dim`: as low-lit as the first /kreative hero).
-                              Below it, the shoot day's sections stand in until Kay gets to them
+                              section as Kay specifies. Becomes /kreative when done, and the other two go. Settled: the hero, a
+                              plain viewfinder; then the work as a story, "Your kreative place" first, whose tracking bar switches
+                              between Photography, Films and Brand videos. A pill opens that kind of work's own page
+                              (final/[work]: /photography, /films, /brand-videos) on its set (?set=portraits). Photography is
+                              Kay's "Selected frames" from the first /kreative; films and brand videos use the same wall in their
+                              own shapes until Kay says otherwise. Data in `kreativeWork`, where they live in `kreativeHome`.
+                              Below the story, the shoot day's clapperboards and call sheet stand in until Kay gets to them
 src/app/opengraph-image.tsx   social preview image
 src/lib/content.ts            ALL copy and data. Edit here first.
 src/lib/shapes.ts             particle shapes (Lucide outlines, the K, and marks: code, camera)
@@ -67,9 +71,11 @@ src/components/engineer/      GtqrMock, WorkGrid (project cards and detail view)
                               about 16° so the photo's missing back never shows)
 public/kay/                   the portrait's points (4 bytes each: x, y, depth, brightness), 20 KB phones, 40 KB desktop.
                               Rebuilt from the photo by scripts/portrait/build.sh (python3 + numpy, sharp); the photo is not in the repo
-src/components/kreative/final/   FocusHero: the whole screen is the viewfinder, "Kreative with a K." at the top, Kay's own outline against
-                              the light (src/lib/kayOutline.ts, traced by scripts/portrait/outline.py), pills passing behind and in
-                              front, and real focus between them (tap to choose). Copy in `kreativeHero`
+src/components/kreative/final/   FocusHero: the whole screen is the viewfinder on a plain dark ground, only the words in shot, and real
+                              focus between them: it finds the K and labels it Kay (tap to choose). Copy in `kreativeHero`.
+                              WorkStory (the story; low light, pills stop under the pointer), WorkBar (the tracking bar, shared with
+                              the work pages), WorkWall (the wall, its sets as pills, a shot lifting off it to open). The pills glide
+                              from the story to the page with React's ViewTransition (styles at the end of globals.css)
 src/components/kreative/shoot/   the shoot day: StoryScene (places tapped through like a Spotify story), Viewfinder (tap to focus),
                               ContactSheet (film strips, picks circled in grease pencil, the loupe), FramePicture (a frame, or its
                               drawn placeholder), Slates (offers as clapperboards), CallSheet (the booking form; golden hour for
@@ -94,6 +100,8 @@ Search the code for `PLACEHOLDER`.
 - Kreative hero footage: set `SCENE_VIDEO` in `KreativeScene.tsx` to a 10 to 20 second slow camera-move clip.
 - A 3:4 photo of Kay for the landing's kreative world: set `landingPeek.kreative.photo` (e.g. `/kay.jpg` in `public`).
 - Shoot-day draft: 12 frames (3:2) in `shootDay.rolls`, a clip per scene in `shootDay.scenes`, past clients for the slates.
+- The work (`kreativeWork` in `content.ts`): photos in any shape, films (16:9) and brand videos (9:16) with a poster each, and a
+  clip for each of the three places. The sets and titles are stand-ins too.
 - Gallery photos (`gallery` in `content.ts`), YouTube or TikTok handle, House of Shalie stack, kreative offer proof lines, intro wording.
 - Placeholder lines: "Golden hour, somewhere in Banjul" and "Booking shoots for 2027".
 - `public/resume.pdf` is the old 2025 CV and includes a phone number. Replace it with the new CV.

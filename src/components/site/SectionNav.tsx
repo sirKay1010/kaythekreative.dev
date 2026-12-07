@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import type { Side } from "@/lib/content";
 
@@ -11,8 +13,10 @@ import type { Side } from "@/lib/content";
 
 type NavLink = { href: string; label: string };
 
-export default function SectionNav({ side, links }: { side: Side; links: NavLink[] }) {
+export default function SectionNav({ side, links, home }: { side: Side; links: NavLink[]; home?: string }) {
   const eng = side === "engineer";
+  const A = home ? Link : "a"; // it may be a change of page
+  const path = usePathname();
   const list = useRef<HTMLUListElement>(null);
   const mark = useRef<HTMLLIElement>(null);
 
@@ -33,7 +37,7 @@ export default function SectionNav({ side, links }: { side: Side; links: NavLink
         if (el && el.getBoundingClientRect().top <= line) active = l.href;
       }
       const items = ul.querySelectorAll<HTMLAnchorElement>("a");
-      const a = Array.from(items).find((x) => x.getAttribute("href") === active);
+      const a = Array.from(items).find((x) => x.hash === active);
       if (active !== current) {
         current = active;
         items.forEach((x) => (x === a ? x.setAttribute("aria-current", "true") : x.removeAttribute("aria-current")));
@@ -55,18 +59,18 @@ export default function SectionNav({ side, links }: { side: Side; links: NavLink
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
     };
-  }, [links]);
+  }, [links, path]);
 
   return (
     <ul ref={list} className={`relative hidden gap-6 md:flex ${eng ? "font-mono text-[11px] uppercase tracking-[0.2em]" : "text-sm"}`}>
       {links.map((l) => (
         <li key={l.href}>
-          <a
-            href={l.href}
+          <A
+            href={`${home ?? ""}${l.href}`}
             className={`transition-colors ${eng ? "hover:text-eng-accent aria-[current=true]:text-eng-accent" : "hover:text-kre-gold aria-[current=true]:text-kre-gold"}`}
           >
             {l.label}
-          </a>
+          </A>
         </li>
       ))}
       <li

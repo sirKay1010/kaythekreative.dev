@@ -474,21 +474,139 @@ export const shootDay = {
 
 // ---------- Kreative side, the one being built (at /kreative/final) ----------
 
+export const kreativeHome = "/kreative/final"; // becomes "/kreative" when it takes over
+
 export const kreativeHero = {
   title: taglines.kreative,
   lead: "Photographer and filmmaker.",
   // the engineer hero's line ("blends creativity with code"), played backwards
   body: "On my other side I blend creativity with code. Here I run it in reverse: an engineer's patience, good light, and pictures that feel like they just happened.",
   readout: ["Photo + film", "The Gambia", "Open to travel"],
-  // The pills drifting through the shot. depth: under 0.7 passes behind Kay, over it in front.
-  // y: how far down the screen (0.34 to 0.6 keeps them between the title and the words).
-  pills: [
-    { title: "Golden hour", sub: "photo series", depth: 0.9, y: 0.54 },
-    { title: "Behind the scenes", sub: "short film", depth: 0.55, y: 0.4 },
-    { title: "Portraits", sub: "2026", depth: 0.8, y: 0.35 },
-    { title: "Street light", sub: "photo series", depth: 0.6, y: 0.5 },
-  ],
 };
+
+// The work, in three. Each is a place in the story under the hero (the tracking bar switches
+// between them) and a page of its own at /kreative/final/<slug>. The pills that drift through
+// the place are its sets, and a pill opens the page on that set.
+export type WorkSet = { id: string; title: string; sub: string; depth: number; y: number }; // y: 0.49 to 0.69 keeps clear of the words
+
+export type Shot = {
+  id: string;
+  title: string;
+  set: string; // a WorkSet's id
+  ratio: string; // "w/h", drives the wall's layout
+  tone: number; // PLACEHOLDER colours until there is a picture
+  src: string | null; // the photo, or a video's poster, in /public
+  video: string | null;
+};
+
+export type Work = {
+  slug: string;
+  name: string; // on the tracking bar
+  open: string; // the button that opens the page
+  heading: string; // at the top of the page
+  kicker: string;
+  title: string; // a mood, not a claim about a shoot
+  because: string[]; // "Because you came for a, b and c."
+  mood: string; // the one-word verdict after it
+  light: [string, string, string]; // PLACEHOLDER footage: the colours of its out-of-focus lights
+  ground: string; // and the glow behind them
+  video: string | null; // the place, as a 10 to 20 second slow camera move
+  sets: WorkSet[];
+  shots: Shot[];
+};
+
+// PLACEHOLDER: every shot below is a stand-in until Kay's own photos and videos are in /public
+const standIns = (slug: string, rows: [title: string, set: string, ratio: string, tone: number][]): Shot[] =>
+  rows.map(([title, set, ratio, tone], i) => ({ id: `${slug}-${i + 1}`, title, set, ratio, tone, src: null, video: null }));
+
+export const kreativeWork: Work[] = [
+  {
+    slug: "photography",
+    name: "Photography",
+    open: "See the photography",
+    heading: "Selected frames",
+    kicker: "Your kreative place",
+    title: "Golden hour, somewhere in Banjul",
+    because: ["portraits", "street light", "golden hour"],
+    mood: "Cinematic",
+    light: ["#ffb070", "#ff7a4d", "#f2b562"],
+    ground: "#7a2a1a",
+    video: null,
+    sets: [
+      { id: "golden-hour", title: "Golden hour", sub: "photo series", depth: 0.9, y: 0.49 },
+      { id: "portraits", title: "Portraits", sub: "2026", depth: 0.75, y: 0.59 },
+      { id: "street-light", title: "Street light", sub: "photo series", depth: 0.6, y: 0.69 },
+    ],
+    shots: standIns("photography", [
+      ["Golden hour", "golden-hour", "4/5", 0],
+      ["Street light", "street-light", "3/2", 5],
+      ["Side light", "portraits", "2/3", 4],
+      ["Low sun", "golden-hour", "1/1", 3],
+      ["Market day", "golden-hour", "4/5", 2],
+      ["Blue hour", "street-light", "16/9", 1],
+      ["Window seat", "portraits", "3/4", 0],
+      ["Last bus", "street-light", "4/5", 5],
+      ["Off guard", "portraits", "3/2", 4],
+      ["Press kit", "portraits", "2/3", 3],
+      ["The way home", "golden-hour", "1/1", 2],
+      ["Night market", "street-light", "4/5", 1],
+    ]),
+  },
+  {
+    slug: "films",
+    name: "Films",
+    open: "See the films",
+    heading: "Selected films",
+    kicker: "Then, after dark",
+    title: "The dance floor, five minutes before anyone dances",
+    because: ["events", "slow motion", "behind the scenes"],
+    mood: "Electric",
+    light: ["#ff5c8a", "#b04bff", "#ff8a4d"],
+    ground: "#3d1140",
+    video: null,
+    sets: [
+      { id: "behind-the-scenes", title: "Behind the scenes", sub: "on set", depth: 0.85, y: 0.49 },
+      { id: "events", title: "Events", sub: "the night, cut down", depth: 0.75, y: 0.59 },
+      { id: "slow-motion", title: "Slow motion", sub: "short films", depth: 0.6, y: 0.69 },
+    ],
+    shots: standIns("films", [
+      ["Soundcheck", "behind-the-scenes", "16/9", 1],
+      ["First dance", "events", "16/9", 4],
+      ["Golden hour, moving", "slow-motion", "16/9", 2],
+      ["The crowd", "events", "16/9", 0],
+      ["Call time", "behind-the-scenes", "16/9", 5],
+      ["Half speed", "slow-motion", "16/9", 3],
+    ]),
+  },
+  {
+    slug: "brand-videos",
+    name: "Brand videos",
+    open: "See the brand videos",
+    heading: "Made to be posted",
+    kicker: "And on the table",
+    title: "A plate, lit like it matters",
+    because: ["launches", "menus", "products"],
+    mood: "Hungry",
+    light: ["#fff1d6", "#ffd29a", "#ff9a5a"],
+    ground: "#5a3418",
+    video: null,
+    sets: [
+      { id: "menus", title: "Menus", sub: "food and drink", depth: 0.9, y: 0.49 },
+      { id: "launches", title: "Launches", sub: "teasers", depth: 0.75, y: 0.59 },
+      { id: "products", title: "Products", sub: "vertical video", depth: 0.6, y: 0.69 },
+    ],
+    shots: standIns("brand-videos", [
+      ["The menu", "menus", "9/16", 2],
+      ["Launch day", "launches", "9/16", 4],
+      ["Unboxed", "products", "9/16", 3],
+      ["First pour", "menus", "9/16", 0],
+      ["Coming soon", "launches", "9/16", 1],
+      ["Up close", "products", "9/16", 5],
+      ["From the pass", "menus", "9/16", 4],
+      ["Doors open", "launches", "9/16", 2],
+    ]),
+  },
+];
 
 // ---------- Landing ----------
 
