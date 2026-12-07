@@ -47,7 +47,8 @@ src/app/kreative/page.tsx     scene, intro, gallery, booking offers, contact
 src/app/kreative/shoot-day/   DRAFT of the kreative side as a shoot day, beside the current /kreative so Kay can compare (noindex).
                               Story hero, viewfinder intro, contact sheet, clapperboards, call sheet. Copy in `shootDay` (content.ts)
 src/app/kreative/final/       THE ONE BEING BUILT: the kreative side from the best of /kreative and /kreative/shoot-day, section by
-                              section as Kay specifies. Becomes /kreative when done, and the other two go. Settled: the hero.
+                              section as Kay specifies. Becomes /kreative when done, and the other two go. Settled: the hero, then
+                              "Your kreative place" (StoryScene, `dim`: as low-lit as the first /kreative hero).
                               Below it, the shoot day's sections stand in until Kay gets to them
 src/app/opengraph-image.tsx   social preview image
 src/lib/content.ts            ALL copy and data. Edit here first.
