@@ -108,7 +108,7 @@ function Fold({ title, count, children }: { title: string; count: string; childr
 
 export default function EngineerPage() {
   return (
-    <div className="min-h-svh text-eng-ink">
+    <div className="min-h-svh overflow-x-clip text-eng-ink">
       {/* the drafting table: fixed, so the sheets slide over it */}
       <div aria-hidden className="blueprint fixed inset-0 -z-10" />
       <SideNav side="engineer" />
