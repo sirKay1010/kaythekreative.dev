@@ -82,9 +82,8 @@ Search the code for `PLACEHOLDER`.
 
 - Kreative footage (on `redesign/kreative`): set `SCENE_VIDEO` in `KreativeScene.tsx` to a 10 to 20 second slow camera-move clip.
 - A 3:4 photo of Kay for the landing's kreative world: set `landingPeek.kreative.photo` (e.g. `/kay.jpg` in `public`).
-- Gallery photos (`gallery` in `content.ts`), YouTube or TikTok handle, House of Shalie stack, kreative offer proof lines, intro wording.
+- Gallery photos (`gallery` in `content.ts`), YouTube or TikTok handle, kreative offer proof lines, intro wording.
 - Placeholder lines: "Golden hour, somewhere in Banjul" and "Booking shoots for 2027".
-- `public/resume.pdf` is the old 2025 CV and includes a phone number. Replace it with the new CV.
 - The about card's words (`engineerAbout.body` in `content.ts`) are a first draft from Kay's details on the site. Kay to rewrite.
 - A relative measure for GTQR (for example a percentage improvement), if Kay wants one on the GTQR card.
 
