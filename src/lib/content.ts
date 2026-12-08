@@ -167,15 +167,16 @@ export const projects: Project[] = [
   {
     slug: "orderup",
     title: "OrderUp",
-    kind: "Startup website",
+    kind: "Startup product",
     year: "2026",
-    role: "Design and build",
+    role: "Design and build, end to end",
     summary:
-      "Pre-launch site for a food-ordering startup coming to The Gambia, with an illustrated, animated hero, a customer waitlist and a seller sign-up flow.",
+      "Food-ordering startup coming to The Gambia. Built end to end, from research to deployment: web apps and pre-launch site.",
     stack: ["Astro", "TypeScript"],
     details: [
-      "Designed and built the pre-launch site",
-      "An illustrated, animated hero",
+      "Engineered the product end to end, from product research to deployment",
+      "Designed and built the web apps",
+      "Designed and built the pre-launch site, with an illustrated, animated hero",
       "A customer waitlist and a seller sign-up flow",
     ],
     href: "https://orderuphq.com",
@@ -189,7 +190,7 @@ export const projects: Project[] = [
     role: "Design and build",
     summary:
       "Portfolio website for a creative director. Currently behind a hand-drawn 'under construction' house with a hidden back door.",
-    stack: [], // waiting on Kay: what it is built with. Left out until then
+    stack: ["Astro", "TypeScript", "Tailwind CSS", "Sanity", "GSAP"],
     details: [
       "Designed and built the portfolio for a creative director",
       "For now, a hand-drawn 'under construction' house with a hidden back door",
@@ -264,7 +265,7 @@ export const experience: Role[] = [
   },
   {
     when: "Jan 2025 to Jan 2026",
-    title: "Frontend Engineer",
+    title: "Software Developer",
     org: "KoladTech",
     note: "Blazor and Firebase web apps with auth, access control and real-time features.",
   },
