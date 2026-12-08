@@ -100,6 +100,14 @@ All of it is on the `redesign/kreative` branch, not on the live site:
 
 `/old` is the portfolio that was here before, reachable only by typing it: nothing links to it, it is not in the sitemap, and it is marked noindex (a meta tag and a header in `next.config.ts`). Keep it that way. It is a build, not source: the source is commit `23fa097`, built with `output: "export"` and `basePath: "/old"`. Its CV button uses the same `/resume.pdf`.
 
+## Security and speed
+
+- `next.config.ts` sets the security headers. Its content security policy only allows the site itself and Formspree, so any new outside service (analytics, a video embed, a booking tool) must be added there first or the browser blocks it. It is off in `npm run dev`: test new services with a build.
+- Every font in `layout.tsx` is sent to every visitor. Fraunces is italic only. Martian Mono's stand-in while it loads is "Martian stand-in" in `globals.css`.
+- Files in `public/kay` and `public/work` are kept by browsers for a week: give a changed file a new name.
+- The contact form's hidden `_gotcha` field is a spam trap. Leave it empty and hidden.
+- `.github/workflows/check.yml` lints, builds and audits every pull request. Dependabot groups small updates into one pull request a month.
+
 ## Next up
 
 1. Finish the kreative side, with real footage and photos, and swap it in for "Kreativity in progress".

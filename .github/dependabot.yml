@@ -1,0 +1,19 @@
+# One pull request a month with the small updates together. Big version jumps are left for a person.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    target-branch: redesign/two-sides
+    schedule:
+      interval: monthly
+    groups:
+      small-updates:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: redesign/two-sides
+    schedule:
+      interval: monthly
