@@ -9,6 +9,7 @@ const mono = localFont({
   src: "./fonts/martian-mono-latin-standard-normal.woff2",
   variable: "--font-martian",
   weight: "100 800",
+  adjustFontFallback: false, // its stand-in is in globals.css
   display: "swap",
 });
 
@@ -19,11 +20,12 @@ const sans = localFont({
   display: "swap",
 });
 
+// Italic only: that is the kreative voice, and every font listed here is sent to every visitor.
+// The upright is in ./fonts if a page ever needs it.
 const serif = localFont({
-  src: [
-    { path: "./fonts/fraunces-latin-soft-normal.woff2", style: "normal", weight: "100 900" },
-    { path: "./fonts/fraunces-latin-soft-italic.woff2", style: "italic", weight: "100 900" },
-  ],
+  src: "./fonts/fraunces-latin-soft-italic.woff2",
+  style: "italic",
+  weight: "100 900",
   variable: "--font-fraunces",
   display: "swap",
 });

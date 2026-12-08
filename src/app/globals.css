@@ -1,8 +1,20 @@
 @import "tailwindcss";
 @source not "../../public"; /* the old site's built files are in there */
 
+/* Until Martian Mono arrives, the phone or computer's own monospace font, stretched to the same
+   letter width and line height. Next's automatic stand-in is Arial, whose capitals ran so wide
+   that headings wrapped onto an extra line and then jumped back. */
+@font-face {
+  font-family: "Martian stand-in";
+  src: local("Courier New"), local("CourierNewPSMT"), local("Menlo"), local("Droid Sans Mono"), local("Liberation Mono"), local("DejaVu Sans Mono");
+  size-adjust: 116.67%;
+  ascent-override: 85.71%;
+  descent-override: 17.14%;
+  line-gap-override: 0%;
+}
+
 @theme {
-  --font-mono: var(--font-martian), ui-monospace, monospace;
+  --font-mono: var(--font-martian), "Martian stand-in", ui-monospace, monospace;
   --font-sans: var(--font-instrument), system-ui, sans-serif;
   --font-serif: var(--font-fraunces), Georgia, serif;
 
