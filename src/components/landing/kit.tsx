@@ -1,0 +1,92 @@
+"use client";
+
+import ScrambleText from "@/components/ScrambleText";
+import { person, type Side } from "@/lib/content";
+
+export const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+export const easeInOut = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+export const smooth = (a: number, b: number, v: number) => {
+  const t = clamp((v - a) / (b - a), 0, 1);
+  return t * t * (3 - 2 * t);
+};
+
+/** A soft round sprite for warm "bokeh" particles. Drawn once, stamped thousands of times. */
+export function glowSprite(color: string, size = 16) {
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  const g = c.getContext("2d");
+  if (!g) return c;
+  const r = size / 2;
+  const grad = g.createRadialGradient(r, r, 0, r, r, r);
+  grad.addColorStop(0, color);
+  grad.addColorStop(0.35, color);
+  grad.addColorStop(1, "transparent");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, size, size);
+  return c;
+}
+
+/** Sizes a canvas to its CSS box at device pixel ratio (capped at 2 for mobile data and battery). */
+export function fitCanvas(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const W = canvas.clientWidth;
+  const H = canvas.clientHeight;
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { W, H };
+}
+
+/** What the headline's word is showing: a side's name, or "..." while the K, the hinge, shows. */
+export type Word = Side | "k";
+
+export function KayThe({ word, hidden }: { word: Word; hidden?: boolean }) {
+  const serif = word === "kreative"; // the "..." sits in the mono line, like ENGINEER
+  return (
+    <div
+      className="pointer-events-none absolute inset-x-0 bottom-[15svh] px-4 text-center text-cream transition-opacity duration-500 md:bottom-[8vh]"
+      style={{ opacity: hidden ? 0 : 1 }}
+    >
+      {/* "Kay the" is part of the name, so it sits in full cream and reads before the word. */}
+      <h1>
+        {/* the headline changes with the turn, so screen readers and search get both names */}
+        <span className="sr-only">Kay the Engineer, Kay the kreative</span>
+        <span aria-hidden className="block font-mono text-[clamp(15px,1.55vw,22px)] font-medium uppercase leading-none tracking-[0.32em]">
+          Kay the
+        </span>
+        <span
+          aria-hidden
+          className={
+            !serif
+              ? "mt-3 block font-mono text-[clamp(36px,6vw,92px)] font-medium uppercase leading-none tracking-[-0.06em]"
+              : "mt-2 block font-serif text-[clamp(44px,7vw,108px)] italic leading-[0.9] tracking-[-0.02em] [font-variation-settings:'SOFT'_100]"
+          }
+        >
+          <ScrambleText
+            text={word === "engineer" ? "Engineer" : word === "kreative" ? "kreative" : "..."}
+            charset={serif ? "letters" : "code"}
+            duration={620}
+          />
+        </span>
+      </h1>
+    </div>
+  );
+}
+
+export function Chrome({ hint }: { hint: { desktop: string; mobile: string } }) {
+  return (
+    <>
+      <header className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between p-4 md:p-6">
+        {/* Both names, one per side. CV and email live inside each side, not on the landing. */}
+        <p className="font-mono text-[11px] tracking-[0.2em] text-cream">{person.name.toUpperCase()}</p>
+        <p className="-mt-1 font-serif text-[17px] italic leading-none text-cream [font-variation-settings:'SOFT'_100] md:text-lg">
+          kaythekreative
+        </p>
+      </header>
+      <p className="pointer-events-none absolute inset-x-0 bottom-[7svh] text-center font-mono text-[10px] tracking-[0.25em] text-cream/45 md:bottom-4">
+        <span className="hidden md:inline">{hint.desktop}</span>
+        <span className="md:hidden">{hint.mobile}</span>
+      </p>
+    </>
+  );
+}

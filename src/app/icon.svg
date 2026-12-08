@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- The landing K on a split tile: engineer stem in cyan, kreative arms in gold.
+       AnimatedFavicon.tsx draws the same thing on a canvas and animates it. -->
+  <defs>
+    <clipPath id="eng"><rect width="32" height="64"/></clipPath>
+    <clipPath id="kre"><rect x="32" width="32" height="64"/></clipPath>
+    <g id="k" fill="none" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" transform="translate(7.8 8) scale(2)">
+      <path d="M6.5 2.5v19"/>
+      <path d="M7.5 13.2 18 3"/>
+      <path d="M10.6 10.4 18.2 21"/>
+    </g>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#170c08"/>
+  <path d="M14 0H32V64H14A14 14 0 0 1 0 50V14A14 14 0 0 1 14 0Z" fill="#0b0d0f"/>
+  <use href="#k" stroke="#6fd3ff" clip-path="url(#eng)"/>
+  <use href="#k" stroke="#f2b562" clip-path="url(#kre)"/>
+</svg>

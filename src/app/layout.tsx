@@ -1,50 +1,79 @@
-import type { Metadata } from "next";
-import { Sora, Inter } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
+import AnimatedFavicon from "@/components/site/AnimatedFavicon";
+import TurnOver from "@/components/site/TurnOver";
+import { person, site, socials } from "@/lib/content";
 
-// const geistSans = Geist({
-//   variable: "--font-geist-sans",
-//   subsets: ["latin"],
-// });
-
-// const geistMono = Geist_Mono({
-//   variable: "--font-geist-mono",
-//   subsets: ["latin"],
-// });
-
-const sora = Sora({
-  variable: "--font-sora",
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
+const mono = localFont({
+  src: "./fonts/martian-mono-latin-standard-normal.woff2",
+  variable: "--font-martian",
+  weight: "100 800",
+  display: "swap",
 });
 
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
+const sans = localFont({
+  src: "./fonts/instrument-sans-latin-standard-normal.woff2",
+  variable: "--font-instrument",
+  weight: "400 700",
+  display: "swap",
 });
+
+const serif = localFont({
+  src: [
+    { path: "./fonts/fraunces-latin-soft-normal.woff2", style: "normal", weight: "100 900" },
+    { path: "./fonts/fraunces-latin-soft-italic.woff2", style: "italic", weight: "100 900" },
+  ],
+  variable: "--font-fraunces",
+  display: "swap",
+});
+
+const description =
+  "Kayode Kolawole builds things that work and kreates things that move. Software engineer for fintech, websites and AI assistants. Photographer and filmmaker as kaythekreative.";
 
 export const metadata: Metadata = {
-  title: "Kayode Kolawole Portfolio",
-  description: "My Developer Portfolio",
-  icons: {
-    icon: "/my-portfolio-icon.png",
+  metadataBase: new URL(site),
+  alternates: { canonical: "./" }, // each page is its own address, whatever link it was reached by
+  title: {
+    default: "Kay the Engineer, Kay the kreative · Kayode Kolawole",
+    template: "%s · Kayode Kolawole",
   },
+  description,
+  // Preview deploys (like next.kaythekreative.dev) stay out of search.
+  robots: process.env.VERCEL_ENV === "preview" ? { index: false, follow: false } : undefined,
+  openGraph: {
+    type: "website",
+    title: "Kay the Engineer, Kay the kreative",
+    description,
+    siteName: "Kayode Kolawole",
+  },
+  twitter: { card: "summary_large_image", title: "Kay the Engineer, Kay the kreative", description },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+// Who the site is about, said so that search engines can tie the two names together
+const about = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: person.name,
+  alternateName: ["Kay", "kaythekreative", "Kay the kreative", "Kay the Engineer"],
+  url: site,
+  jobTitle: ["Software engineer", "Photographer and filmmaker"],
+  sameAs: [...socials.engineer, ...socials.kreative].filter((s) => s.href.startsWith("https://") && !s.placeholder).map((s) => s.href),
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0b0d0f",
+  colorScheme: "dark",
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${sora.variable} ${inter.variable}`}>
-      <body
-        className={
-          "bg-[url('/patterns/topography.svg')] bg-repeat bg-fixed antialiased bg-[--color-background] text-[--color-foreground]"
-        }
-      >
+    <html lang="en" className={`${mono.variable} ${sans.variable} ${serif.variable}`}>
+      <body>
         {children}
+        <TurnOver />
+        <AnimatedFavicon />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(about) }} />
       </body>
     </html>
   );
