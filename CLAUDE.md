@@ -1,8 +1,8 @@
 # kaythekreative.dev: Kay the Engineer / Kay the kreative
 
-Personal site for Kayode "Kay" Kolawole. One person, two sides: a software engineer (KayTheEngineer) and a photographer and filmmaker (kaythekreative). Target launch: **31 December 2026**.
+Personal site for Kayode "Kay" Kolawole. One person, two sides: a software engineer (KayTheEngineer) and a photographer and filmmaker (kaythekreative). **Live on kaythekreative.dev since 8 December 2026**, with the kreative side showing "Kreativity in progress". Kay is taking a break from it: the kreative side is paused, not dropped (see "Paused: the kreative side").
 
-**Name and domain: kaythekreative.dev** (decided December 2026, available). The name is the kreative side and the `.dev` is the engineer side, so the URL itself is both. The project, package and repo all use this name.
+**Name and domain: kaythekreative.dev** (decided December 2026, registered and live). The name is the kreative side and the `.dev` is the engineer side, so the URL itself is both. The project, package and repo all use this name.
 
 ## The concept
 
@@ -31,7 +31,7 @@ Personal site for Kayode "Kay" Kolawole. One person, two sides: a software engin
 ## Reference pieces Kay loves (recreate the feel, never copy assets)
 
 1. **Spotify Wrapped "Your listening place" story.** A slow, handheld camera move through a real candlelit place. Song cards with glowing gradient rims sit pinned in the 3D scene and drift past at different depths as the camera moves. Big title at the top ("A table for two, five minutes early"). A "Because you listened to **x** and **y**. Intimate." caption at the bottom, with a "Share this story" pill and a "Next" arrow.
-   - Used for: the kreative hero (`KreativeScene.tsx`) and the planned **Kay Wrapped 2026** year-in-review.
+   - Used for: the kreative side's "Your kreative place" (on `redesign/kreative`) and the planned **Kay Wrapped 2026** year-in-review.
 2. **igloo.inc footer socials.** A particle sculpture on a pedestal that dissolves and re-forms into each social logo. The label sits in a corner-bracket frame, scrambling into the next name, with the neighbours faded either side.
    - Used for: `SocialMorph.tsx`. The K is the "mascot" shape.
 
@@ -43,7 +43,9 @@ src/app/engineer/page.tsx     drawing sheets on a fixed grid: cover (Kay's name 
                               Kay small with his stats down a dimension line beside him, title block), work (equal cards, ending on a
                               blank sheet), experience (callouts on a dimension line) with
                               tools and education folded shut until clicked, hire (schedule table), contact (request for build)
-src/app/kreative/page.tsx     scene, intro, gallery, booking offers, contact
+src/app/kreative/page.tsx     "Kreativity in progress" (components/kreative/InProgress.tsx) until the real side is finished
+src/app/robots.ts, sitemap.ts for search engines. The sitemap lists the three pages, never /old
+public/old/                   the old portfolio, a static export served at /old (see "The old site")
 src/app/opengraph-image.tsx   social preview image
 src/lib/content.ts            ALL copy and data. Edit here first.
 src/lib/shapes.ts             particle shapes (Lucide outlines, the K, and marks: code, camera)
@@ -78,7 +80,7 @@ src/components/site/          SideNav, ParticleK (the nav's K), SectionNav (slid
 
 Search the code for `PLACEHOLDER`.
 
-- Kreative hero footage: set `SCENE_VIDEO` in `KreativeScene.tsx` to a 10 to 20 second slow camera-move clip.
+- Kreative footage (on `redesign/kreative`): set `SCENE_VIDEO` in `KreativeScene.tsx` to a 10 to 20 second slow camera-move clip.
 - A 3:4 photo of Kay for the landing's kreative world: set `landingPeek.kreative.photo` (e.g. `/kay.jpg` in `public`).
 - Gallery photos (`gallery` in `content.ts`), YouTube or TikTok handle, House of Shalie stack, kreative offer proof lines, intro wording.
 - Placeholder lines: "Golden hour, somewhere in Banjul" and "Booking shoots for 2027".
@@ -86,19 +88,29 @@ Search the code for `PLACEHOLDER`.
 - The about card's words (`engineerAbout.body` in `content.ts`) are a first draft from Kay's details on the site. Kay to rewrite.
 - A relative measure for GTQR (for example a percentage improvement), if Kay wants one on the GTQR card.
 
+## Paused: the kreative side
+
+All of it is on the `redesign/kreative` branch, not on the live site:
+
+- `/kreative/final` is the one being built: the viewfinder hero (Kay and the sax on a plain ground, "Kreative with a K." at the top), then "Your kreative place" with the floating pills and a tracking bar (Photography, Films, Brand videos). A pill opens that kind's own page. The booking and contact sections after it are stand-ins.
+- `/kreative` (the first version) and `/kreative/shoot-day` (the second) are there to compare against.
+- Still to settle: whether films and brand videos keep the photography page's layout.
+
+## The old site
+
+`/old` is the portfolio that was here before, reachable only by typing it: nothing links to it, it is not in the sitemap, and it is marked noindex (a meta tag and a header in `next.config.ts`). Keep it that way. It is a build, not source: the source is commit `23fa097`, built with `output: "export"` and `basePath: "/old"`. Its CV button uses the same `/resume.pdf`.
+
 ## Next up
 
-1. **Kay Wrapped 2026:** a tap-through, story-style year in review in the Spotify style.
-2. Real footage and photos on the kreative side.
-3. Domain: register **kaythekreative.dev** and point it at the deployment.
-4. Polish, mobile QA, performance pass, launch.
+1. Finish the kreative side, with real footage and photos, and swap it in for "Kreativity in progress".
+2. **Kay Wrapped 2026:** a tap-through, story-style year in review in the Spotify style.
 
-## Branches (decided 6 December 2026)
+## Branches
 
-- `main` serves the old site on kaythekreative.dev until launch. Don't merge into it until Kay says go live (the launch PR).
-- `redesign/two-sides` is the staging line, shown at https://next.kaythekreative.dev.
+- `main` is the live site: whatever merges into it goes straight to kaythekreative.dev. Ask Kay before merging.
+- `redesign/two-sides` is the staging line, shown at https://next.kaythekreative.dev (behind the Vercel login).
 - Each piece of work gets its own branch off `redesign/two-sides` and merges back into it, so the preview keeps up.
-  Next: `redesign/nav-landing-touches` (the nav, the landing and other general touches), then the kreative page.
+- `redesign/kreative` holds the paused kreative side. Bring `main` into it before carrying on.
 
 ## Commands
 

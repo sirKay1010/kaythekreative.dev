@@ -3,6 +3,8 @@
 
 export type Side = "engineer" | "kreative";
 
+export const site = "https://kaythekreative.dev";
+
 export const person = {
   name: "Kayode Kolawole",
   short: "Kay",
@@ -187,7 +189,7 @@ export const projects: Project[] = [
     role: "Design and build",
     summary:
       "Portfolio website for a creative director. Currently behind a hand-drawn 'under construction' house with a hidden back door.",
-    stack: ["PLACEHOLDER stack"],
+    stack: [], // waiting on Kay: what it is built with. Left out until then
     details: [
       "Designed and built the portfolio for a creative director",
       "For now, a hand-drawn 'under construction' house with a hidden back door",
@@ -322,6 +324,16 @@ export const kreativeOffers: Offer[] = [
     proof: "Both sides, one invoice",
   },
 ];
+
+// The screen at /kreative until the kreative side is ready
+export const kreativeInProgress = {
+  title: "Kreativity in progress.",
+  body: "The photo and film side is still being shot, cut and coloured. The camera's rolling, and you can book me while it does.",
+  book: "Book a shoot",
+  instagram: "See what I'm shooting ↗",
+  meanwhile: "The engineer side is open.",
+  turn: "Turn it over",
+};
 
 // PLACEHOLDER: replace with Kay's own work. Ratios drive the gallery layout.
 export const gallery = Array.from({ length: 12 }, (_, i) => ({

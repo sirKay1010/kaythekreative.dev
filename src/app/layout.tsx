@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import AnimatedFavicon from "@/components/site/AnimatedFavicon";
 import TurnOver from "@/components/site/TurnOver";
+import { person, site, socials } from "@/lib/content";
 
 const mono = localFont({
   src: "./fonts/martian-mono-latin-standard-normal.woff2",
@@ -27,23 +28,18 @@ const serif = localFont({
   display: "swap",
 });
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : "http://localhost:3000");
-
 const description =
   "Kayode Kolawole builds things that work and kreates things that move. Software engineer for fintech, websites and AI assistants. Photographer and filmmaker as kaythekreative.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(site),
+  alternates: { canonical: "./" }, // each page is its own address, whatever link it was reached by
   title: {
     default: "Kay the Engineer, Kay the kreative · Kayode Kolawole",
     template: "%s · Kayode Kolawole",
   },
   description,
-  // Preview deploys (like next.kaythekreative.dev on the redesign branch) stay out of search.
+  // Preview deploys (like next.kaythekreative.dev) stay out of search.
   robots: process.env.VERCEL_ENV === "preview" ? { index: false, follow: false } : undefined,
   openGraph: {
     type: "website",
@@ -52,6 +48,17 @@ export const metadata: Metadata = {
     siteName: "Kayode Kolawole",
   },
   twitter: { card: "summary_large_image", title: "Kay the Engineer, Kay the kreative", description },
+};
+
+// Who the site is about, said so that search engines can tie the two names together
+const about = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: person.name,
+  alternateName: ["Kay", "kaythekreative", "Kay the kreative", "Kay the Engineer"],
+  url: site,
+  jobTitle: ["Software engineer", "Photographer and filmmaker"],
+  sameAs: [...socials.engineer, ...socials.kreative].filter((s) => s.href.startsWith("https://") && !s.placeholder).map((s) => s.href),
 };
 
 export const viewport: Viewport = {
@@ -66,6 +73,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {children}
         <TurnOver />
         <AnimatedFavicon />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(about) }} />
       </body>
     </html>
   );
