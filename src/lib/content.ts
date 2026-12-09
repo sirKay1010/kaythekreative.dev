@@ -3,6 +3,8 @@
 
 export type Side = "engineer" | "kreative";
 
+export const site = "https://kaythekreative.dev";
+
 export const person = {
   name: "Kayode Kolawole",
   short: "Kay",
@@ -165,15 +167,16 @@ export const projects: Project[] = [
   {
     slug: "orderup",
     title: "OrderUp",
-    kind: "Startup website",
+    kind: "Startup product",
     year: "2026",
-    role: "Design and build",
+    role: "Design and build, end to end",
     summary:
-      "Pre-launch site for a food-ordering startup coming to The Gambia, with an illustrated, animated hero, a customer waitlist and a seller sign-up flow.",
+      "Food-ordering startup coming to The Gambia. Built end to end, from research to deployment: web apps and pre-launch site.",
     stack: ["Astro", "TypeScript"],
     details: [
-      "Designed and built the pre-launch site",
-      "An illustrated, animated hero",
+      "Engineered the product end to end, from product research to deployment",
+      "Designed and built the web apps",
+      "Designed and built the pre-launch site, with an illustrated, animated hero",
       "A customer waitlist and a seller sign-up flow",
     ],
     href: "https://orderuphq.com",
@@ -187,7 +190,7 @@ export const projects: Project[] = [
     role: "Design and build",
     summary:
       "Portfolio website for a creative director. Currently behind a hand-drawn 'under construction' house with a hidden back door.",
-    stack: ["PLACEHOLDER stack"],
+    stack: ["Astro", "TypeScript", "Tailwind CSS", "Sanity", "GSAP"],
     details: [
       "Designed and built the portfolio for a creative director",
       "For now, a hand-drawn 'under construction' house with a hidden back door",
@@ -262,7 +265,7 @@ export const experience: Role[] = [
   },
   {
     when: "Jan 2025 to Jan 2026",
-    title: "Frontend Engineer",
+    title: "Software Developer",
     org: "KoladTech",
     note: "Blazor and Firebase web apps with auth, access control and real-time features.",
   },
@@ -322,6 +325,16 @@ export const kreativeOffers: Offer[] = [
     proof: "Both sides, one invoice",
   },
 ];
+
+// The screen at /kreative until the kreative side is ready
+export const kreativeInProgress = {
+  title: "Kreativity in progress.",
+  body: "The photo and film side is still being shot, cut and coloured. The camera's rolling, and you can book me while it does.",
+  book: "Book a shoot",
+  instagram: "See what I'm shooting ↗",
+  meanwhile: "The engineer side is open.",
+  turn: "Turn it over",
+};
 
 // PLACEHOLDER: replace with Kay's own work. Ratios drive the gallery layout.
 export const gallery = Array.from({ length: 12 }, (_, i) => ({
@@ -652,4 +665,34 @@ export const landingPeek = {
     reach: "The Gambia · open to travel",
     end: "I kreate things that move.",
   },
+};
+
+// The landing's pause: it stops the motion that runs by itself (the mark turning, its sway, the
+// light and the grain). Phones show only the icon, so the word is read out with "the motion".
+export const landingStill = {
+  pause: "Pause",
+  play: "Play",
+  said: " the motion",
+};
+
+// ---------- The pages that aren't pages ----------
+
+// An address that isn't on the site, and a page that broke. Both stand on the landing's seam.
+export const notFoundPage = {
+  title: "Page not found",
+  line: "This page fell through the seam.",
+  sub: "It isn't on either side. Pick one, or go back to the start.",
+};
+
+export const errorPage = {
+  title: "Something came apart",
+  line: "Something came apart.",
+  sub: "That one's on me, not you. Try again, or pick a side.",
+  retry: "Try again",
+};
+
+export const seamLinks = {
+  engineer: "Kay the Engineer",
+  kreative: "Kay the kreative",
+  start: "Back to the start",
 };

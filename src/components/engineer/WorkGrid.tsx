@@ -72,7 +72,7 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
               <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-eng-dim">{p.kind}</p>
               <h3 className="mt-2 text-2xl tracking-tight md:text-[28px]">{p.title}</h3>
               <p className="mt-3 line-clamp-3 text-[15px] leading-relaxed text-eng-ink/85">{p.summary}</p>
-              <ul className="mt-4 flex flex-wrap gap-1.5">
+              <ul className="mt-4 flex flex-wrap gap-1.5 empty:hidden">
                 {p.stack.slice(0, 4).map((t) => (
                   <li key={t} className="border border-eng-line px-2 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-eng-ink/75">
                     {t}
@@ -161,7 +161,7 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
                 <h3 className="mt-2 text-3xl tracking-tight md:text-4xl">{p.title}</h3>
                 <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.16em] text-eng-accent">{p.role}</p>
                 <p className="mt-4 leading-relaxed text-eng-ink/90">{p.summary}</p>
-                <ul className="mt-5 flex flex-wrap gap-1.5">
+                <ul className="mt-5 flex flex-wrap gap-1.5 empty:hidden">
                   {p.stack.map((t) => (
                     <li key={t} className="border border-eng-line px-2 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-eng-ink/80">
                       {t}

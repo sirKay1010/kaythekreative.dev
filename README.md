@@ -14,7 +14,7 @@ The landing is a split screen, with a blueprint on the left and ember on the rig
 | --- | --- | --- |
 | `/` | Both | The landing: pick a side |
 | `/engineer` | Kay the Engineer | Work, freelance and contract hire, experience, tools, contact |
-| `/kreative` | Kay the kreative | Scene, gallery, booking offers, contact |
+| `/kreative` | Kay the kreative | Kreativity in progress: the photo and film side is still being made |
 
 ## Stack
 

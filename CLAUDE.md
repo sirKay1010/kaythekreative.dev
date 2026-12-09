@@ -1,8 +1,8 @@
 # kaythekreative.dev: Kay the Engineer / Kay the kreative
 
-Personal site for Kayode "Kay" Kolawole. One person, two sides: a software engineer (KayTheEngineer) and a photographer and filmmaker (kaythekreative). Target launch: **31 December 2026**.
+Personal site for Kayode "Kay" Kolawole. One person, two sides: a software engineer (KayTheEngineer) and a photographer and filmmaker (kaythekreative). **Live on kaythekreative.dev since 8 December 2026**, with the kreative side showing "Kreativity in progress". Kay is taking a break from it: the kreative side is paused, not dropped (see "Paused: the kreative side").
 
-**Name and domain: kaythekreative.dev** (decided December 2026, available). The name is the kreative side and the `.dev` is the engineer side, so the URL itself is both. The project, package and repo all use this name.
+**Name and domain: kaythekreative.dev** (decided December 2026, registered and live). The name is the kreative side and the `.dev` is the engineer side, so the URL itself is both. The project, package and repo all use this name.
 
 ## The concept
 
@@ -31,7 +31,7 @@ Personal site for Kayode "Kay" Kolawole. One person, two sides: a software engin
 ## Reference pieces Kay loves (recreate the feel, never copy assets)
 
 1. **Spotify Wrapped "Your listening place" story.** A slow, handheld camera move through a real candlelit place. Song cards with glowing gradient rims sit pinned in the 3D scene and drift past at different depths as the camera moves. Big title at the top ("A table for two, five minutes early"). A "Because you listened to **x** and **y**. Intimate." caption at the bottom, with a "Share this story" pill and a "Next" arrow.
-   - Used for: the kreative hero (`KreativeScene.tsx`) and the planned **Kay Wrapped 2026** year-in-review.
+   - Used for: the kreative side's "Your kreative place" (on `redesign/kreative`) and the planned **Kay Wrapped 2026** year-in-review.
 2. **igloo.inc footer socials.** A particle sculpture on a pedestal that dissolves and re-forms into each social logo. The label sits in a corner-bracket frame, scrambling into the next name, with the neighbours faded either side.
    - Used for: `SocialMorph.tsx`. The K is the "mascot" shape.
 
@@ -43,17 +43,23 @@ src/app/engineer/page.tsx     drawing sheets on a fixed grid: cover (Kay's name 
                               Kay small with his stats down a dimension line beside him, title block), work (equal cards, ending on a
                               blank sheet), experience (callouts on a dimension line) with
                               tools and education folded shut until clicked, hire (schedule table), contact (request for build)
-src/app/kreative/page.tsx     scene, intro, gallery, booking offers, contact
-src/app/kreative/shoot-day/   DRAFT of the kreative side as a shoot day, beside the current /kreative so Kay can compare (noindex).
-                              Story hero, viewfinder intro, contact sheet, clapperboards, call sheet. Copy in `shootDay` (content.ts)
-src/app/kreative/final/       THE ONE BEING BUILT: the kreative side from the best of /kreative and /kreative/shoot-day, section by
+src/app/kreative/page.tsx     "Kreativity in progress" (components/kreative/InProgress.tsx) until the real side is finished. Its red
+                              REC dot is Kay's hidden way in to /kreative/final (see "Paused: the kreative side")
+src/app/kreative/final/       THE ONE BEING BUILT: the kreative side from the best of /kreative/first and /kreative/shoot-day, section by
                               section as Kay specifies. Becomes /kreative when done, and the other two go. Settled: the hero, a
                               viewfinder with Kay on a plain ground; then the work as a story, "Your kreative place" first, whose tracking bar switches
                               between Photography, Films and Brand videos. A pill opens that kind of work's own page
                               (final/[work]: /photography, /films, /brand-videos) on its set (?set=portraits). Photography is
-                              Kay's "Selected frames" from the first /kreative; films and brand videos use the same wall in their
+                              Kay's "Selected frames" from the first version; films and brand videos use the same wall in their
                               own shapes until Kay says otherwise. Data in `kreativeWork`, where they live in `kreativeHome`.
                               Below the story, the shoot day's clapperboards and call sheet stand in until Kay gets to them
+src/app/kreative/first/       the first version of the kreative side (scene, intro, gallery, booking offers, contact), kept to compare
+src/app/kreative/shoot-day/   DRAFT of the kreative side as a shoot day, the second version, kept to compare.
+                              Story hero, viewfinder intro, contact sheet, clapperboards, call sheet. Copy in `shootDay` (content.ts)
+src/app/robots.ts, sitemap.ts for search engines. The sitemap lists the three pages, never /old or the hidden kreative pages
+src/app/not-found.tsx, error.tsx  an address that isn't on the site (404 torn down the seam) and a page that broke
+                              (the K torn and pulled apart). Both stand on the landing's seam (components/site/Seam.tsx)
+public/old/                   the old portfolio, a static export served at /old (see "The old site")
 src/app/opengraph-image.tsx   social preview image
 src/lib/content.ts            ALL copy and data. Edit here first.
 src/lib/shapes.ts             particle shapes (Lucide outlines, the K, and marks: code, camera)
@@ -83,7 +89,7 @@ src/components/kreative/shoot/   the shoot day: StoryScene (places tapped throug
                               drawn placeholder), Slates (offers as clapperboards), CallSheet (the booking form; golden hour for
                               Banjul worked out in src/lib/goldenHour.ts)
 src/components/site/          SideNav, ParticleK (the nav's K), SectionNav (sliding marker), ContactForm (Formspree), SiteFooter,
-                              TurnLink and TurnOver (the particle flip to the other side)
+                              TurnLink and TurnOver (the particle flip to the other side), Seam (the 404 and error pages' ground)
 ```
 
 ## Design system
@@ -93,36 +99,62 @@ src/components/site/          SideNav, ParticleK (the nav's K), SectionNav (slid
 - **Shared:** cream `#f3ede4` for the K. Instrument Sans for body text.
 - Fonts are self-hosted in `src/app/fonts` via `next/font/local`.
 - Keep custom CSS classes inside `@layer components` in `globals.css`, or they override Tailwind utilities.
-- Respect `prefers-reduced-motion` everywhere. Keep pages light: many visitors are on mobile data in West Africa.
+- Respect `prefers-reduced-motion` everywhere. The landing also has a pause beside its hint (`getStill` in `kit.tsx`, remembered between visits): it stops the mark turning by itself, its sway, the light leaks, the grain and the timecode. Anything new there that loops by itself should stop with it (`[data-still]` in `globals.css`). Keep pages light: many visitors are on mobile data in West Africa.
 
 ## Placeholders waiting on Kay
 
 Search the code for `PLACEHOLDER`.
 
-- Kreative hero footage: set `SCENE_VIDEO` in `KreativeScene.tsx` to a 10 to 20 second slow camera-move clip.
+- Kreative footage (the first version, /kreative/first): set `SCENE_VIDEO` in `KreativeScene.tsx` to a 10 to 20 second slow camera-move clip.
 - A 3:4 photo of Kay for the landing's kreative world: set `landingPeek.kreative.photo` (e.g. `/kay.jpg` in `public`).
 - Shoot-day draft: 12 frames (3:2) in `shootDay.rolls`, a clip per scene in `shootDay.scenes`, past clients for the slates.
 - The work (`kreativeWork` in `content.ts`): photos in any shape, films (16:9) and brand videos (9:16) with a poster each, and a
   clip for each of the three places. The sets and titles are stand-ins too.
-- Gallery photos (`gallery` in `content.ts`), YouTube or TikTok handle, House of Shalie stack, kreative offer proof lines, intro wording.
+- Gallery photos (`gallery` in `content.ts`), YouTube or TikTok handle, kreative offer proof lines, intro wording.
 - Placeholder lines: "Golden hour, somewhere in Banjul" and "Booking shoots for 2027".
-- `public/resume.pdf` is the old 2025 CV and includes a phone number. Replace it with the new CV.
 - The about card's words (`engineerAbout.body` in `content.ts`) are a first draft from Kay's details on the site. Kay to rewrite.
 - A relative measure for GTQR (for example a percentage improvement), if Kay wants one on the GTQR card.
 
+## Paused: the kreative side
+
+It is on the live site, but hidden. The public `/kreative` is "Kreativity in progress"; the side being built sits behind it:
+
+- **The way in:** click or tap the red REC dot on `/kreative` (top left of the viewfinder) and `/kreative/final` loads. It is Kay's
+  own door, so keep it hidden: the dot looks and points like the rest of the viewfinder, it is not a link in the page (no address
+  for crawlers or link previews), it is out of the tab order and hidden from screen readers, and it does not fetch the pages
+  ahead. Its tap area is a little bigger than the dot, so a thumb can find it.
+- `/kreative/final` is the one being built: the viewfinder hero (Kay and the sax on a plain ground, "Kreative with a K." at the
+  top), then "Your kreative place" with the floating pills and a tracking bar (Photography, Films, Brand videos). A pill opens
+  that kind's own page. The booking and contact sections after it are stand-ins.
+- `/kreative/first` (the first version) and `/kreative/shoot-day` (the second) are there to compare against. Reach them by typing.
+- All of them are noindex (a meta tag and a header in `next.config.ts`) and out of the sitemap. Keep it that way until Kay swaps
+  the finished side in for "Kreativity in progress".
+- Still to settle: whether films and brand videos keep the photography page's layout.
+
+## The old site
+
+`/old` is the portfolio that was here before, reachable only by typing it: nothing links to it, it is not in the sitemap, and it is marked noindex (a meta tag and a header in `next.config.ts`). Keep it that way. It is a build, not source: the source is commit `23fa097`, built with `output: "export"` and `basePath: "/old"`. Its CV button uses the same `/resume.pdf`.
+
+## Security and speed
+
+- `next.config.ts` sets the security headers. Its content security policy only allows the site itself and Formspree, so any new outside service (analytics, a video embed, a booking tool) must be added there first or the browser blocks it. It is off in `npm run dev`: test new services with a build.
+- Every font in `layout.tsx` is sent to every visitor. Fraunces is italic only. Martian Mono's stand-in while it loads is "Martian stand-in" in `globals.css`.
+- Files in `public/kay` and `public/work` are kept by browsers for a week: give a changed file a new name.
+- The contact form's hidden `_gotcha` field is a spam trap. Leave it empty and hidden.
+- `.github/workflows/check.yml` lints, builds and audits every pull request, on the Node version in `.nvmrc` (22). Dependabot groups small updates into one pull request a month.
+
 ## Next up
 
-1. **Kay Wrapped 2026:** a tap-through, story-style year in review in the Spotify style.
-2. Real footage and photos on the kreative side.
-3. Domain: register **kaythekreative.dev** and point it at the deployment.
-4. Polish, mobile QA, performance pass, launch.
+1. Finish the kreative side, with real footage and photos, and swap it in for "Kreativity in progress".
+2. **Kay Wrapped 2026:** a tap-through, story-style year in review in the Spotify style.
 
-## Branches (decided 6 December 2026)
+## Branches
 
-- `main` serves the old site on kaythekreative.dev until launch. Don't merge into it until Kay says go live (the launch PR).
-- `redesign/two-sides` is the staging line, shown at https://next.kaythekreative.dev.
+- `main` is the live site: whatever merges into it goes straight to kaythekreative.dev. Ask Kay before merging.
+- `redesign/two-sides` is the staging line, shown at https://next.kaythekreative.dev (behind the Vercel login).
 - Each piece of work gets its own branch off `redesign/two-sides` and merges back into it, so the preview keeps up.
-  `redesign/nav-landing-touches` is merged. Now: `redesign/kreative` (the kreative page).
+- `redesign/kreative` holds the kreative side being built. Bring `main` into it before carrying on. What merges from it into
+  `main` goes live, but stays hidden behind the red dot until Kay swaps it in.
 
 ## Commands
 

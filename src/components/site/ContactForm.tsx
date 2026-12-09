@@ -32,7 +32,7 @@ export default function ContactForm({ side }: { side: Side }) {
 
   if (state === "sent") {
     return (
-      <p className={eng ? "border border-eng-accent/50 p-6 font-mono text-sm text-eng-accent" : "rounded-2xl border border-kre-gold/40 p-6 font-serif text-xl italic text-kre-gold"}>
+      <p role="status" className={eng ? "border border-eng-accent/50 p-6 font-mono text-sm text-eng-accent" : "rounded-2xl border border-kre-gold/40 p-6 font-serif text-xl italic text-kre-gold"}>
         {c.sent}
       </p>
     );
@@ -43,18 +43,20 @@ export default function ContactForm({ side }: { side: Side }) {
       <div className="grid gap-5 sm:grid-cols-2">
         <label>
           <span className={label}>Name</span>
-          <input required name="name" autoComplete="name" className={field} />
+          <input required name="name" maxLength={100} autoComplete="name" className={field} />
         </label>
         <label>
           <span className={label}>Email</span>
-          <input required type="email" name="email" autoComplete="email" className={field} />
+          <input required type="email" name="email" maxLength={200} autoComplete="email" className={field} />
         </label>
       </div>
       <label>
         <span className={label}>{c.ask}</span>
-        <textarea required name="message" rows={5} placeholder={c.placeholder} className={`${field} resize-y`} />
+        <textarea required name="message" rows={5} maxLength={5000} placeholder={c.placeholder} className={`${field} resize-y`} />
       </label>
       <input type="hidden" name="side" value={side} />
+      {/* a trap for bots: people never see it, and Formspree drops any message that fills it in */}
+      <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
       <div className="flex flex-wrap items-center gap-4">
         <button
           type="submit"

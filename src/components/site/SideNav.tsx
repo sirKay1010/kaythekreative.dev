@@ -19,7 +19,8 @@ const LINKS: Record<Side, { href: string; label: string }[]> = {
 };
 
 // home: for a side with more than one page, the page its sections are on (e.g. "/kreative")
-export default function SideNav({ side, home }: { side: Side; home?: string }) {
+// sections: false for a page that is one screen, with nothing to jump to
+export default function SideNav({ side, home, sections = true }: { side: Side; home?: string; sections?: boolean }) {
   const eng = side === "engineer";
   const other: Side = eng ? "kreative" : "engineer";
   return (
@@ -37,7 +38,7 @@ export default function SideNav({ side, home }: { side: Side; home?: string }) {
           </span>
         </Link>
         <nav className="flex items-center gap-5 md:gap-7">
-          <SectionNav side={side} links={LINKS[side]} home={home} />
+          {sections && <SectionNav side={side} links={LINKS[side]} home={home} />}
           <TurnLink
             to={other}
             className={`group flex items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs transition max-[379px]:px-3 ${

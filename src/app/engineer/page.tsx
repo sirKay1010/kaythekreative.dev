@@ -64,7 +64,7 @@ function Sheet({ id, n, label, className = "", children }: { id: string; n: stri
         <span aria-hidden className="sheet-edge h-[2px] flex-1 bg-eng-accent/25" />
         <p aria-hidden className="flex items-baseline gap-2 border border-eng-mark/50 bg-eng-bg px-3 py-1 text-eng-mark">
           <span className="text-xl font-medium tracking-[-0.04em] md:text-2xl">{n}</span>
-          <span className="text-[11px] tracking-[0.16em] text-eng-mark/60 md:text-[13px]">/ {SHEETS}</span>
+          <span className="text-[11px] tracking-[0.16em] text-eng-mark/80 md:text-[13px]">/ {SHEETS}</span>
         </p>
       </div>
       {children}
@@ -115,6 +115,7 @@ export default function EngineerPage() {
       <SheetTransition />
       <CursorTrail />
 
+      <main>
       {/* ---------- 01 COVER ---------- */}
       <section
         id="top"
@@ -351,6 +352,7 @@ export default function EngineerPage() {
         </div>
       </Sheet>
 
+      </main>
       <SiteFooter side="engineer" />
     </div>
   );
