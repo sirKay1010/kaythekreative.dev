@@ -45,6 +45,8 @@ src/app/engineer/page.tsx     drawing sheets on a fixed grid: cover (Kay's name 
                               tools and education folded shut until clicked, hire (schedule table), contact (request for build)
 src/app/kreative/page.tsx     "Kreativity in progress" (components/kreative/InProgress.tsx) until the real side is finished
 src/app/robots.ts, sitemap.ts for search engines. The sitemap lists the three pages, never /old
+src/app/not-found.tsx, error.tsx  an address that isn't on the site (404 torn down the seam) and a page that broke
+                              (the K torn and pulled apart). Both stand on the landing's seam (components/site/Seam.tsx)
 public/old/                   the old portfolio, a static export served at /old (see "The old site")
 src/app/opengraph-image.tsx   social preview image
 src/lib/content.ts            ALL copy and data. Edit here first.
@@ -64,7 +66,7 @@ src/components/engineer/      GtqrMock, WorkGrid (project cards and detail view)
 public/kay/                   the portrait's points (4 bytes each: x, y, depth, brightness), 20 KB phones, 40 KB desktop.
                               Rebuilt from the photo by scripts/portrait/build.sh (python3 + numpy, sharp); the photo is not in the repo
 src/components/site/          SideNav, ParticleK (the nav's K), SectionNav (sliding marker), ContactForm (Formspree), SiteFooter,
-                              TurnLink and TurnOver (the particle flip to the other side)
+                              TurnLink and TurnOver (the particle flip to the other side), Seam (the 404 and error pages' ground)
 ```
 
 ## Design system
@@ -74,7 +76,7 @@ src/components/site/          SideNav, ParticleK (the nav's K), SectionNav (slid
 - **Shared:** cream `#f3ede4` for the K. Instrument Sans for body text.
 - Fonts are self-hosted in `src/app/fonts` via `next/font/local`.
 - Keep custom CSS classes inside `@layer components` in `globals.css`, or they override Tailwind utilities.
-- Respect `prefers-reduced-motion` everywhere. Keep pages light: many visitors are on mobile data in West Africa.
+- Respect `prefers-reduced-motion` everywhere. The landing also has a pause beside its hint (`getStill` in `kit.tsx`, remembered between visits): it stops the mark turning by itself, its sway, the light leaks, the grain and the timecode. Anything new there that loops by itself should stop with it (`[data-still]` in `globals.css`). Keep pages light: many visitors are on mobile data in West Africa.
 
 ## Placeholders waiting on Kay
 
@@ -105,7 +107,7 @@ All of it is on the `redesign/kreative` branch, not on the live site:
 - Every font in `layout.tsx` is sent to every visitor. Fraunces is italic only. Martian Mono's stand-in while it loads is "Martian stand-in" in `globals.css`.
 - Files in `public/kay` and `public/work` are kept by browsers for a week: give a changed file a new name.
 - The contact form's hidden `_gotcha` field is a spam trap. Leave it empty and hidden.
-- `.github/workflows/check.yml` lints, builds and audits every pull request. Dependabot groups small updates into one pull request a month.
+- `.github/workflows/check.yml` lints, builds and audits every pull request, on the Node version in `.nvmrc` (22). Dependabot groups small updates into one pull request a month.
 
 ## Next up
 
