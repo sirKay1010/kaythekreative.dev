@@ -1,7 +1,7 @@
 "use client";
 
 import ScrambleText from "@/components/ScrambleText";
-import { person, type Side } from "@/lib/content";
+import { landingStill, person, type Side } from "@/lib/content";
 
 export const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 export const easeInOut = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
@@ -36,6 +36,39 @@ export function fitCanvas(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   return { W, H };
 }
+
+/*
+ * Holding still: a visitor can stop the motion that runs by itself (the mark turning on its own,
+ * its sway, the light leaks, the grain), and it stays stopped on their next visit. Where storage
+ * is blocked it holds for this visit.
+ */
+const STILL_KEY = "kay:still";
+const STILL_EVENT = "kay:still";
+let still: boolean | null = null;
+export const getStill = () => {
+  if (still === null) {
+    try {
+      still = localStorage.getItem(STILL_KEY) === "1";
+    } catch {
+      still = false;
+    }
+  }
+  return still;
+};
+export const setStill = (on: boolean) => {
+  still = on;
+  try {
+    if (on) localStorage.setItem(STILL_KEY, "1");
+    else localStorage.removeItem(STILL_KEY);
+  } catch {
+    // storage blocked: it holds for this visit
+  }
+  window.dispatchEvent(new Event(STILL_EVENT));
+};
+export const subscribeStill = (cb: () => void) => {
+  window.addEventListener(STILL_EVENT, cb);
+  return () => window.removeEventListener(STILL_EVENT, cb);
+};
 
 /** What the headline's word is showing: a side's name, or "..." while the K, the hinge, shows. */
 export type Word = Side | "k";
@@ -73,7 +106,7 @@ export function KayThe({ word, hidden }: { word: Word; hidden?: boolean }) {
   );
 }
 
-export function Chrome({ hint }: { hint: { desktop: string; mobile: string } }) {
+export function Chrome({ hint, still }: { hint: { desktop: string; mobile: string }; still: boolean }) {
   return (
     <>
       <header className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between p-4 md:p-6">
@@ -83,10 +116,29 @@ export function Chrome({ hint }: { hint: { desktop: string; mobile: string } }) 
           kaythekreative
         </p>
       </header>
-      <p className="pointer-events-none absolute inset-x-0 bottom-[7svh] text-center font-mono text-[10px] tracking-[0.25em] text-cream/45 md:bottom-4">
-        <span className="hidden md:inline">{hint.desktop}</span>
-        <span className="md:hidden">{hint.mobile}</span>
-      </p>
+      {/* The hint, and the pause beside it, like the transport on a player. With reduced motion
+          nothing moves by itself, so there is nothing to pause. */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-[7svh] flex items-center justify-center font-mono text-[10px] tracking-[0.25em] text-cream/45 md:bottom-4">
+        <p>
+          <span className="hidden md:inline">{hint.desktop}</span>
+          <span className="md:hidden">{hint.mobile}</span>
+        </p>
+        <span aria-hidden className="ml-3 motion-reduce:hidden max-md:hidden">
+          ·
+        </span>
+        <button
+          type="button"
+          onClick={() => setStill(!still)}
+          onPointerDown={(e) => e.stopPropagation()}
+          className="pointer-events-auto -my-2 ml-1 inline-flex max-md:ml-0.5 items-center gap-2 px-2 py-2 uppercase transition-colors hover:text-cream focus-visible:text-cream motion-reduce:hidden"
+        >
+          <svg viewBox="0 0 8 8" aria-hidden className="size-2 shrink-0 fill-current">
+            {still ? <path d="M1.5 0.5L7.5 4L1.5 7.5Z" /> : <path d="M1 0.5h2v7H1zM5 0.5h2v7H5z" />}
+          </svg>
+          <span className="max-md:sr-only">{still ? landingStill.play : landingStill.pause}</span>
+          <span className="sr-only">{landingStill.said}</span>
+        </button>
+      </div>
     </>
   );
 }

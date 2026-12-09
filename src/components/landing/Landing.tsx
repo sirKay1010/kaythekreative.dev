@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { marks, samplePaths, shapePaths, shapeStroke } from "@/lib/shapes";
 import type { Side } from "@/lib/content";
 import ScrambleText from "@/components/ScrambleText";
-import { Chrome, KayThe, clamp, easeInOut, fitCanvas, glowSprite, smooth, type Word } from "./kit";
+import { Chrome, KayThe, clamp, easeInOut, fitCanvas, getStill, glowSprite, smooth, subscribeStill, type Word } from "./kit";
 import { getTiltMode, listenTilt, requestTiltPermission, type TiltMode } from "./tilt";
 import { EngineerWorld, KreativeWorld } from "./Peek";
 
@@ -28,6 +28,8 @@ import { EngineerWorld, KreativeWorld } from "./Peek";
  * them (Peek.tsx). Leaning further keeps panning, out to three times as far. On desktop the
  * cursor leans: toward a side turns the mark, and on toward the edge goes further out.
  * A small gauge at the top shows the lean, as a phone on phones and a mouse on desktop.
+ * The pause by the hint holds it all still: the mark settles on the nearest face and only turns
+ * when it is leaned, and the sway, light, grain and timecode stop (kit.tsx, getStill).
  */
 
 const ENG = ["#eaf7ff", "#9fdcff", "#4b7a93"];
@@ -95,6 +97,7 @@ const timecode = (ms: number) => {
 
 const noSubscribe = () => () => {};
 const tiltOffOnServer = (): TiltMode => "off";
+const stillOffOnServer = () => false;
 
 function idleTarget(t: number) {
   let m = t % IDLE_TOTAL;
@@ -136,6 +139,7 @@ export default function Landing() {
     entering: null as Side | null,
     enterT0: 0,
     reduced: false,
+    still: false, // paused: nothing moves unless it is leaned
     word: "k" as Word,
     // phone tilt: latest reading, smoothed value, and whether real readings have arrived
     tiltLive: false,
@@ -152,6 +156,14 @@ export default function Landing() {
   const [tiltLive, setTiltLive] = useState(false);
   const [pillFaded, setPillFaded] = useState(false);
   const tiltEnabled = tiltMode === "auto" || tiltGranted;
+  const still = useSyncExternalStore(subscribeStill, getStill, stillOffOnServer);
+
+  // pausing settles the mark on the nearest face (</>, the K or the camera) and holds it there
+  useEffect(() => {
+    const st = s.current;
+    if (still && !st.still) st.target = st.f < 0.25 ? 0 : st.f > 0.75 ? 1 : 0.5;
+    st.still = still;
+  }, [still]);
 
   useEffect(() => {
     if (!tiltEnabled) return;
@@ -199,6 +211,7 @@ export default function Landing() {
     if (!canvas || !el || !ctx) return;
     const st = s.current;
     st.reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    st.still = getStill();
     router.prefetch("/engineer");
     router.prefetch("/kreative");
 
@@ -257,6 +270,11 @@ export default function Landing() {
     const slosh = { x: 0, y: 0, vx: 0, vy: 0 };
     let raf = 0;
     const t0 = performance.now();
+    // the motion that runs by itself (sway and shimmer) fades out when paused, and the
+    // timecode only runs while it is playing
+    let alive = st.reduced || st.still ? 0 : 1;
+    let film = 0;
+    let lastNow = t0;
     // CSS vars and readouts are only written when they change, to spare style work on phones
     const written: Record<string, string> = {};
     const setVar = (k: string, v: string) => {
@@ -295,10 +313,15 @@ export default function Landing() {
         st.extraTarget = (REACH - 1) * clamp((Math.abs(t) - TILT_FULL) / (TILT_FAR - TILT_FULL), 0, 1);
         // tipping the phone toward or away from you angles the mark, like an object in your hand
         st.tiltTarget = clamp(-st.tiltY / 40, -1, 1) * 0.45;
-      } else if (idle) {
+      } else if (idle && !st.still) {
         st.extraTarget = 0;
         if (!st.reduced) target = idleTarget(now - t0);
       }
+      const aim = st.reduced || st.still ? 0 : 1;
+      alive += (aim - alive) * 0.05;
+      if (Math.abs(aim - alive) < 0.002) alive = aim; // it lands, rather than easing forever
+      if (!st.still) film += now - lastNow;
+      lastNow = now;
       const ease = st.reduced ? 1 : st.dragging ? 0.25 : st.tiltLive ? 0.12 : 0.065;
       st.f += (target - st.f) * ease;
       st.extra += (st.extraTarget - st.extra) * (st.reduced ? 1 : st.dragging ? 0.25 : PAN_EASE);
@@ -342,7 +365,7 @@ export default function Landing() {
       if (tvEng > 0.3) {
         setText(readoutRef.current, st.tiltLive ? `${Math.abs(st.tiltX).toFixed(1)}°` : "1:1");
         if (tvEng > 2.5) setText(clockRef.current, new Date().toISOString().slice(11, 16)); // The Gambia runs on GMT
-      } else if (tvKre > 0.3) setText(timecodeRef.current, timecode(now - t0));
+      } else if (tvKre > 0.3) setText(timecodeRef.current, timecode(film));
 
       // the little phone at the top leans as the real one does, and the arc fills toward a side
       {
@@ -373,7 +396,7 @@ export default function Landing() {
       const seamX = (split / 100) * W;
 
       // the turn, plus a little handheld sway
-      const sway = st.reduced ? 0 : Math.sin((now - t0) / 2300) * 0.12;
+      const sway = Math.sin((now - t0) / 2300) * 0.12 * alive;
       const a = f * Math.PI + sway;
       const ca = Math.cos(a), sa = Math.sin(a);
       const ct = Math.cos(tilt), stl = Math.sin(tilt);
@@ -409,9 +432,9 @@ export default function Landing() {
         let x = x1 + (bx[i] - x1) * e2 + swirl[i * 3] * burst;
         let y = y1 + (by[i] - y1) * e2 + swirl[i * 3 + 1] * burst;
         const z = z1 + (bz[i] - z1) * e2 + swirl[i * 3 + 2] * burst;
-        if (!st.reduced) {
-          x += Math.sin(now / 900 + seed[i]) * 0.004;
-          y += Math.cos(now / 1100 + seed[i]) * 0.004;
+        if (alive > 0.001) {
+          x += Math.sin(now / 900 + seed[i]) * 0.004 * alive;
+          y += Math.cos(now / 1100 + seed[i]) * 0.004 * alive;
         }
 
         // rotate about Y (the turn), then X (cursor tilt)
@@ -565,6 +588,7 @@ export default function Landing() {
   return (
     <main
       ref={root}
+      data-still={still || undefined}
       className="fixed inset-0 overflow-hidden select-none touch-pan-y"
       style={{ ["--split" as string]: "50%", ["--pan" as string]: "0px", ["--grid-x" as string]: "0px", ["--peek" as string]: `${PEEK * 100}vw` }}
       onPointerMove={onPointerMove}
@@ -728,6 +752,7 @@ export default function Landing() {
           desktop: "← TURN IT OVER · CLICK A SIDE →",
           mobile: tiltLive ? "← TILT TO TURN · TAP A SIDE →" : "← SWIPE TO TURN · TAP A SIDE →",
         }}
+        still={still}
       />
     </main>
   );
