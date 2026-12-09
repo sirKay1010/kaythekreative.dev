@@ -383,7 +383,7 @@ export const landingPeek = {
     offers: "Brand content · Portraits · Events",
     handle: "@sir.kayy__",
     exif: "f/1.8 · 1/125 · ISO 400", // viewfinder flavour, not a claim about gear
-    reach: "The Gambia · open to travel",
+    reach: "Africa-based · open to travel", // the kreative side is African and Africa-based, never one country or city
     end: "I kreate things that move.",
   },
 };

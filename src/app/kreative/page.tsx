@@ -10,7 +10,7 @@ import InProgress from "@/components/kreative/InProgress";
 export const metadata: Metadata = {
   title: "Kay the kreative",
   description:
-    "kaythekreative: photography and film by Kayode Kolawole, based in The Gambia and open to travel. Kreativity in progress, and open for bookings.",
+    "kaythekreative: photography and film by Kayode Kolawole. African, based in Africa and open to travel. Kreativity in progress, and open for bookings.",
 };
 
 export default function KreativePage() {

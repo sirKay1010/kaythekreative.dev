@@ -20,6 +20,7 @@ Personal site for Kayode "Kay" Kolawole. One person, two sides: a software engin
 
 - Both halves get equal weight. The engineer side leans toward **freelance and contract work**. Visitors on either side should be able to reach out for that side's work.
 - Kay is remote and open to travel. He currently works at GTBank (GTCO) Gambia.
+- **The kreative side says Kay is African and Africa-based, without making Africa the focus.** It never names one country or city as where Kay is (Kay only came to The Gambia in 2026, made work in Nigeria for years before, and will create wherever he is). This is for the kreative side only: the engineer side and the landing's engineer pieces keep The Gambia.
 - GTQR at GTBank is Kay's full-time job, not contract work: keep it out of the contract offers (it stays in Selected work and Experience).
 - **GTQR is confidential.** Never show real screens. Use the blurred, invented mock (`GtqrMock.tsx`). No raw figures for GTQR anywhere (no merchant counts, test counts or totals): results only as relative measures, such as a percentage improvement, and only ones Kay has given. Check with Kay before adding any more detail.
 - The engineer hero's numbers are general (products, years, teams, countries), never about one product.
