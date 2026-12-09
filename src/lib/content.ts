@@ -387,3 +387,33 @@ export const landingPeek = {
     end: "I kreate things that move.",
   },
 };
+
+// The landing's pause: it stops the motion that runs by itself (the mark turning, its sway, the
+// light and the grain). Phones show only the icon, so the word is read out with "the motion".
+export const landingStill = {
+  pause: "Pause",
+  play: "Play",
+  said: " the motion",
+};
+
+// ---------- The pages that aren't pages ----------
+
+// An address that isn't on the site, and a page that broke. Both stand on the landing's seam.
+export const notFoundPage = {
+  title: "Page not found",
+  line: "This page fell through the seam.",
+  sub: "It isn't on either side. Pick one, or go back to the start.",
+};
+
+export const errorPage = {
+  title: "Something came apart",
+  line: "Something came apart.",
+  sub: "That one's on me, not you. Try again, or pick a side.",
+  retry: "Try again",
+};
+
+export const seamLinks = {
+  engineer: "Kay the Engineer",
+  kreative: "Kay the kreative",
+  start: "Back to the start",
+};
