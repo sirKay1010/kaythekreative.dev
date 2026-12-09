@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, type MouseEvent } from "react";
+import { useRouter } from "next/navigation";
 import TurnLink from "@/components/site/TurnLink";
-import { kreativeInProgress as copy, landingPeek, person, socials } from "@/lib/content";
+import { kreativeHome, kreativeInProgress as copy, landingPeek, person, socials } from "@/lib/content";
 
 /*
  * The kreative side while it is being made: the camera is rolling, but it hasn't settled on its
@@ -10,6 +11,10 @@ import { kreativeInProgress as copy, landingPeek, person, socials } from "@/lib/
  * coming up sharp as the others go soft, and never rests. Tap a word to pull focus there. The
  * words that matter (what this is, how to book) are always sharp. It sleeps while the tab is
  * hidden; with reduced motion everything stands still and in focus.
+ *
+ * The red REC light is Kay's own way in to the side being built (kreativeHome). It looks like the
+ * rest of the viewfinder: no link in the page, no pointer, nothing fetched ahead, out of the tab
+ * order and hidden from screen readers. Its tap area reaches a little past the dot, for a thumb.
  */
 
 const WORDS = copy.title.split(" ");
@@ -26,6 +31,7 @@ export default function InProgress() {
   const square = useRef<HTMLDivElement>(null);
   const code = useRef<HTMLSpanElement>(null);
   const aim = useRef<(i: number) => void>(() => {});
+  const router = useRouter();
 
   useEffect(() => {
     const el = root.current;
@@ -115,7 +121,9 @@ export default function InProgress() {
           <span className={`${corner} bottom-0 left-0 border-b-2 border-l-2`} />
           <span className={`${corner} bottom-0 right-0 border-b-2 border-r-2`} />
           <span className="absolute left-4 top-4 flex items-center gap-2 md:left-6 md:top-6">
-            <span className="wip-rec size-2.5 rounded-full bg-[#ff3b2e]" />
+            <span onClick={() => router.push(kreativeHome)} className="pointer-events-auto relative z-10 -m-3.5 p-3.5">
+              <span className="wip-rec block size-2.5 rounded-full bg-[#ff3b2e]" />
+            </span>
             REC
             <span ref={code} className="ml-1 tabular-nums">00:00:00:00</span>
           </span>

@@ -1,3 +1,4 @@
+import "../wip.css";
 import SideNav from "@/components/site/SideNav";
 import { kreativeHome } from "@/lib/content";
 

@@ -1,3 +1,4 @@
+import "../wip.css";
 import type { Metadata } from "next";
 import SideNav from "@/components/site/SideNav";
 import SiteFooter from "@/components/site/SiteFooter";
