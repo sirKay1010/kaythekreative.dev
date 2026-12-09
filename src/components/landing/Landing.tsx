@@ -364,7 +364,7 @@ export default function Landing() {
       setVar("--tv-kre", tvKre.toFixed(3));
       if (tvEng > 0.3) {
         setText(readoutRef.current, st.tiltLive ? `${Math.abs(st.tiltX).toFixed(1)}°` : "1:1");
-        if (tvEng > 2.5) setText(clockRef.current, new Date().toISOString().slice(11, 16)); // UTC: tied to no one place
+        if (tvEng > 2.5) setText(clockRef.current, new Date().toISOString().slice(11, 16)); // The Gambia runs on GMT
       } else if (tvKre > 0.3) setText(timecodeRef.current, timecode(film));
 
       // the little phone at the top leans as the real one does, and the arc fills toward a side
