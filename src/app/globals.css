@@ -138,6 +138,15 @@ body {
     animation: drift var(--dur, 18s) ease-in-out infinite alternate;
   }
 
+  /* The landing's pause (data-still): the light, the grain and the blinking lights hold still.
+     Only what loops: the one-off fades still play, or they would stay hidden. */
+  [data-still] .leak,
+  [data-still] .grain::after,
+  [data-still] .animate-pulse,
+  [data-still] [class*="animate-[rock"] {
+    animation-play-state: paused !important;
+  }
+
   /* Spotify-style glowing chip rim */
   .chip-rim {
     position: relative;
