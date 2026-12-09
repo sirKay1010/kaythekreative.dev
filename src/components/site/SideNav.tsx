@@ -18,12 +18,14 @@ const LINKS: Record<Side, { href: string; label: string }[]> = {
   ],
 };
 
+// home: for a side with more than one page, the page its sections are on (e.g. "/kreative")
 // sections: false for a page that is one screen, with nothing to jump to
-export default function SideNav({ side, sections = true }: { side: Side; sections?: boolean }) {
+export default function SideNav({ side, home, sections = true }: { side: Side; home?: string; sections?: boolean }) {
   const eng = side === "engineer";
   const other: Side = eng ? "kreative" : "engineer";
   return (
     <header
+      style={{ viewTransitionName: "site-nav" }}
       className={`fixed inset-x-0 top-0 z-40 border-b backdrop-blur-md ${
         eng ? "border-eng-line bg-eng-bg/70 text-eng-ink" : "border-kre-ink/10 bg-kre-bg/60 text-kre-ink"
       }`}
@@ -36,7 +38,7 @@ export default function SideNav({ side, sections = true }: { side: Side; section
           </span>
         </Link>
         <nav className="flex items-center gap-5 md:gap-7">
-          {sections && <SectionNav side={side} links={LINKS[side]} />}
+          {sections && <SectionNav side={side} links={LINKS[side]} home={home} />}
           <TurnLink
             to={other}
             className={`group flex items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs transition max-[379px]:px-3 ${

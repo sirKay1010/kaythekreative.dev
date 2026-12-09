@@ -42,6 +42,8 @@ const nextConfig: NextConfig = {
     // not on PDFs, where it can stop the browser's own viewer, and not in dev, which needs eval
     ...(process.env.NODE_ENV === "production" ? [{ source: "/((?!.*\\.pdf$).*)", headers: [{ key: "Content-Security-Policy", value: csp }] }] : []),
     { source: "/old/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+    // the kreative side being built, behind /kreative's red REC light (see CLAUDE.md): /kreative itself stays public
+    { source: "/kreative/:path+", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
     // Files in public are checked again on every visit unless told otherwise. A changed file
     // here needs a new name to show up at once.
     { source: "/kay/:path*", headers: week },
