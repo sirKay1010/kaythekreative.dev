@@ -133,9 +133,16 @@ export function EngineerWorld({ readoutRef, clockRef }: { readoutRef: Ref<HTMLSp
           <path d="M12 2v20M2 12h20" />
         </svg>
         <span>
-          <span className="block text-[11px] tracking-[0.08em] text-cream">{p.coords}</span>
+          <span className="flex items-center gap-1.5 text-[11px] tracking-[0.08em] text-cream">
+            {p.span[0]}
+            {/* a dimension line, like the ones on the engineer's drawings */}
+            <svg viewBox="0 0 26 8" aria-label="to" className="h-2 w-[22px] text-eng-accent" fill="none" stroke="currentColor" strokeWidth="1">
+              <path d="M1 1v6M25 1v6M1 4h24M4.5 2 1.5 4l3 2M21.5 2l3 2-3 2" />
+            </svg>
+            {p.span[1]}
+          </span>
           <span className="mt-1.5 block text-[8px] uppercase tracking-[0.16em] text-eng-accent">
-            {p.place} · <span ref={clockRef}>00:00</span> GMT
+            {p.place} · <span ref={clockRef}>00:00</span> UTC
           </span>
         </span>
       </Bit>

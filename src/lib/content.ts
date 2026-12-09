@@ -9,7 +9,8 @@ export const person = {
   name: "Kayode Kolawole",
   short: "Kay",
   email: "sirkay1001@gmail.com",
-  location: "The Gambia",
+  // African and Africa-based, never one country or city: Kay creates wherever Kay is
+  location: "Africa",
   availability: "Available for contract work, remote or on-site",
   cv: "/resume.pdf",
 };
@@ -80,7 +81,7 @@ export const engineerOffers: Offer[] = [
 export const engineerHero = {
   name: "Kayode Kolawole",
   tag: "/ENG",
-  line: `Software engineer · ${person.location} · Remote ✅`,
+  line: "Software engineer · Africa-based · Remote ✅",
   verbs: ["build", "create", "code"],
   intro:
     "Software engineer who blends creativity with code to build modern, meaningful applications. Right now exploring and bringing AI into the mix.",
@@ -121,7 +122,7 @@ export const engineerAbout = {
   ],
   facts: [
     ["Goes by", "Kay"],
-    ["Based", "The Gambia · Remote ✅"],
+    ["Based", "African, based in Africa · Remote ✅"],
     ["Now", "Software Engineer, GTBank Gambia"],
     ["Studied", "B.Eng. Computer Engineering, University of Ilorin"],
     ["Off the clock", "Photographer and filmmaker"],
@@ -370,8 +371,9 @@ export const landingPeek = {
     stat: { value: "5+", label: "years building for production" }, // since 2021
     open: "Available for contract work",
     reach: "Remote · open to travel",
-    coords: "13.4° N · 16.6° W", // roughly Greater Banjul
-    place: "The Gambia",
+    // Africa top to bottom, Tunisia's tip to Cape Agulhas, with a dimension line between: the continent, not one place
+    span: ["37° N", "35° S"],
+    place: "Africa-based",
     titleBlock: { title: "Kay the Engineer", drawn: "K. Kolawole", sheet: "01 of 02" },
     end: taglines.engineer,
   },
@@ -383,7 +385,7 @@ export const landingPeek = {
     offers: "Brand content · Portraits · Events",
     handle: "@sir.kayy__",
     exif: "f/1.8 · 1/125 · ISO 400", // viewfinder flavour, not a claim about gear
-    reach: "The Gambia · open to travel",
+    reach: "Africa-based · open to travel",
     end: "I kreate things that move.",
   },
 };
