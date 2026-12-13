@@ -5,9 +5,10 @@ import { useEffect, useRef, type MouseEvent } from "react";
 import { kreativeHero as hero, landingPeek } from "@/lib/content";
 
 /*
- * The kreative hero: the whole screen is the viewfinder. The title is at the top, Kay in the
- * middle and the words below, on a plain dark ground (the light, the places and the pills belong
- * to the work, next).
+ * The kreative hero, seen through the viewfinder: a frame set inside the page (after the shoot
+ * day's), with the thirds, the camera's marks, and a low sun behind Kay. The title is at the top,
+ * Kay in the middle and the words below. The sun follows Kay at every size: it sits with him, and
+ * a mat the colour of the page covers whatever of it falls outside the frame.
  *
  * The focus is real. It looks about, finds Kay, and everything comes up sharp. Now and then it
  * tries the sax, then comes back. Tap a word of the title, the paragraph or the empty dark to
@@ -27,6 +28,8 @@ const REST_MS = 7000; // how long it stays on Kay before it does
 type Target = { on: "kay" } | { on: "sax"; own?: boolean } | { on: "word"; i: number } | { on: "body" } | { on: "dark"; x: number; y: number };
 
 const KAY: Target = { on: "kay" };
+// the viewfinder's frame, inside the page: the mat and the camera's marks both sit on it
+const FRAME = "absolute inset-x-2.5 bottom-2.5 top-[4.25rem] md:inset-x-6 md:bottom-6 md:top-[4.75rem]";
 const pad = (n: number) => String(n).padStart(2, "0");
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -194,37 +197,48 @@ export default function FocusHero() {
   };
 
   const corner = "absolute size-7 border-kre-ink/80 md:size-11";
+  const line = "absolute bg-kre-ink/[0.09]";
 
   return (
-    <section ref={root} onClick={onTap} className="relative h-svh min-h-[600px] cursor-crosshair overflow-hidden bg-kre-bg text-kre-ink">
+    <section ref={root} onClick={onTap} className="grain relative h-svh min-h-[600px] cursor-crosshair overflow-hidden bg-[#0f0705] text-kre-ink">
+      {/* ---------- the frame: a mat the colour of the page all round it, the thirds inside ---------- */}
+      <div aria-hidden className={`${FRAME} pointer-events-none z-[5] rounded-lg border border-kre-ink/[0.07] shadow-[0_0_0_100vmax_var(--color-kre-bg)]`}>
+        <span className={`${line} inset-y-0 left-1/3 w-px`} />
+        <span className={`${line} inset-y-0 left-2/3 w-px`} />
+        <span className={`${line} inset-x-0 top-1/3 h-px`} />
+        <span className={`${line} inset-x-0 top-2/3 h-px`} />
+      </div>
+
       {/* ---------- the camera's own marks ---------- */}
       <div aria-hidden className="pointer-events-none absolute inset-0 z-20 font-mono text-[10px] text-kre-ink/85 md:text-[11px]">
-        <div className="absolute inset-x-4 bottom-4 top-[4.5rem] md:inset-x-8 md:bottom-7 md:top-[5.25rem]">
-          <span className={`${corner} left-0 top-0 border-l-2 border-t-2`} />
-          <span className={`${corner} right-0 top-0 border-r-2 border-t-2`} />
-          <span className={`${corner} bottom-0 left-0 border-b-2 border-l-2`} />
-          <span className={`${corner} bottom-0 right-0 border-b-2 border-r-2`} />
-          <span className="absolute left-4 top-4 flex items-center gap-2 md:left-6 md:top-6">
-            <span className="vf-rec size-2.5 rounded-full bg-[#ff3b2e]" />
-            REC
-            <span ref={code} className="ml-1 tabular-nums">00:00:12:08</span>
-          </span>
-          <span className="absolute right-5 top-4 flex items-center gap-3 md:right-7 md:top-6">
-            <span className="hidden sm:inline">4K 24p</span>
-            <span className="relative flex h-3 w-6 items-center rounded-[2px] border border-kre-ink/80 p-[2px] after:absolute after:-right-[4px] after:h-1.5 after:w-[3px] after:bg-kre-ink/80">
-              <span className="h-full w-3/4 bg-kre-ink/80" />
+        <div className={FRAME}>
+          <div className="absolute inset-3 md:inset-5">
+            <span className={`${corner} left-0 top-0 border-l-2 border-t-2`} />
+            <span className={`${corner} right-0 top-0 border-r-2 border-t-2`} />
+            <span className={`${corner} bottom-0 left-0 border-b-2 border-l-2`} />
+            <span className={`${corner} bottom-0 right-0 border-b-2 border-r-2`} />
+            <span className="absolute left-4 top-4 flex items-center gap-2 md:left-6 md:top-6">
+              <span className="vf-rec size-2.5 rounded-full bg-[#ff3b2e]" />
+              REC
+              <span ref={code} className="ml-1 tabular-nums">00:00:12:08</span>
             </span>
-          </span>
-          <span className="absolute bottom-6 left-6 hidden items-end gap-6 lg:flex">
-            {landingPeek.kreative.exif}
-            {/* the exposure meter, its needle never quite still */}
-            <svg viewBox="0 0 120 18" className="h-[18px] w-[120px] overflow-visible">
-              {Array.from({ length: 13 }, (_, i) => (
-                <rect key={i} x={i * 9.6 + 1.8} y={i % 3 === 0 ? 0 : 3} width="1.4" height={i % 3 === 0 ? 8 : 5} fill="#f5e8da" opacity={i === 6 ? 1 : 0.65} />
-              ))}
-              <path className="vf-needle" d="M60 11l3.6 6h-7.2z" fill="#f2b562" />
-            </svg>
-          </span>
+            <span className="absolute right-5 top-4 flex items-center gap-3 md:right-7 md:top-6">
+              <span className="hidden sm:inline">4K 24p</span>
+              <span className="relative flex h-3 w-6 items-center rounded-[2px] border border-kre-ink/80 p-[2px] after:absolute after:-right-[4px] after:h-1.5 after:w-[3px] after:bg-kre-ink/80">
+                <span className="h-full w-3/4 bg-kre-ink/80" />
+              </span>
+            </span>
+            <span className="absolute bottom-6 left-6 hidden items-end gap-6 lg:flex">
+              {landingPeek.kreative.exif}
+              {/* the exposure meter, its needle never quite still */}
+              <svg viewBox="0 0 120 18" className="h-[18px] w-[120px] overflow-visible">
+                {Array.from({ length: 13 }, (_, i) => (
+                  <rect key={i} x={i * 9.6 + 1.8} y={i % 3 === 0 ? 0 : 3} width="1.4" height={i % 3 === 0 ? 8 : 5} fill="#f5e8da" opacity={i === 6 ? 1 : 0.65} />
+                ))}
+                <path className="vf-needle" d="M60 11l3.6 6h-7.2z" fill="#f2b562" />
+              </svg>
+            </span>
+          </div>
         </div>
         <div ref={square} data-state="idle" className="focus-square absolute left-0 top-0">
           <span className="absolute left-0 top-0 size-3.5 border-l-2 border-t-2 border-current" />
@@ -236,7 +250,7 @@ export default function FocusHero() {
       </div>
 
       {/* ---------- the title, Kay, the words ---------- */}
-      <div className="relative flex h-full flex-col items-center px-8 pb-16 pt-[7.25rem] text-center md:pb-24 md:pt-32 lg:pb-[4.25rem] lg:pt-[6.75rem] [@media(max-height:740px)]:pt-[6.5rem]">
+      <div className="relative flex h-full flex-col items-center px-8 pb-[4.5rem] pt-[7.75rem] text-center md:pb-28 md:pt-[8.75rem] lg:pb-[5.25rem] lg:pt-[7.5rem] [@media(max-height:740px)]:pt-[7rem]">
         <h1 className="focus-title relative z-10 font-serif italic leading-[0.88] tracking-[-0.02em] [font-variation-settings:'SOFT'_100]">
           {WORDS.map((w, i) => (
             <span key={i}>
@@ -254,6 +268,8 @@ export default function FocusHero() {
         </h1>
         {/* Kay takes whatever height is left, and fades out behind the words */}
         <div className="relative min-h-0 w-full flex-1">
+          {/* the low sun, behind Kay's head and shoulders */}
+          <div aria-hidden className="focus-sun absolute left-1/2 -translate-x-1/2" />
           <div className="focus-kay absolute left-1/2 -translate-x-1/2" style={{ aspectRatio: `${photo.w}/${photo.h}` }}>
             <Image ref={figure} src={photo.src} alt={photo.alt} fill preload sizes="(min-width: 768px) 420px, 320px" className="select-none transition-[filter] duration-300" draggable={false} />
           </div>
@@ -270,7 +286,7 @@ export default function FocusHero() {
           </a>
         </div>
       </div>
-      <ul className="pointer-events-none absolute inset-x-0 bottom-7 flex justify-center gap-x-4 font-mono text-[10px] text-kre-ink/85 md:bottom-12 lg:inset-x-auto lg:bottom-[3.25rem] lg:right-14 lg:gap-x-5 lg:text-[11px]">
+      <ul className="pointer-events-none absolute inset-x-0 bottom-9 z-10 flex justify-center gap-x-4 font-mono text-[10px] text-kre-ink/85 md:bottom-16 lg:inset-x-auto lg:bottom-[4.25rem] lg:right-[4.5rem] lg:gap-x-5 lg:text-[11px]">
         {hero.readout.map((r) => (
           <li key={r} className="whitespace-nowrap">{r}</li>
         ))}

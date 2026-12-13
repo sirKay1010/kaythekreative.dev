@@ -7,7 +7,7 @@ import WorkWall, { WorkWallFromAddress } from "@/components/kreative/final/WorkW
 import { kreativeHome, kreativeWork, socials } from "@/lib/content";
 
 /*
- * One kind of work on its own page: /photography, /films or /brand-videos. Reached from the
+ * One kind of work on its own page: /photography or /filmmaking. Reached from the
  * pills in the story, with the same tracking bar along the top.
  */
 
@@ -32,7 +32,7 @@ export default async function WorkPage({ params }: Props) {
   const instagram = socials.kreative.find((s) => s.shape === "instagram");
   return (
     <>
-      <div className="px-4 pt-[3.75rem] md:px-8">
+      <div className="px-4 pt-[4.5rem] md:px-8">
         <WorkBar at={at} />
       </div>
       <main className="mx-auto max-w-7xl px-4 pb-24 pt-12 md:px-8 md:pt-16">
