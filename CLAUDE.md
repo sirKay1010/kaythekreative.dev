@@ -31,7 +31,7 @@ Personal site for Kayode "Kay" Kolawole. One person, two sides: a software engin
 ## Reference pieces Kay loves (recreate the feel, never copy assets)
 
 1. **Spotify Wrapped "Your listening place" story.** A slow, handheld camera move through a real candlelit place. Song cards with glowing gradient rims sit pinned in the 3D scene and drift past at different depths as the camera moves. Big title at the top ("A table for two, five minutes early"). A "Because you listened to **x** and **y**. Intimate." caption at the bottom, with a "Share this story" pill and a "Next" arrow.
-   - Used for: the kreative side's "Your kreative place" (on `redesign/kreative`) and the planned **Kay Wrapped 2026** year-in-review.
+   - Used for: the kreative side's "My kreative place" (on `redesign/kreative`) and the planned **Kay Wrapped 2026** year-in-review.
 2. **igloo.inc footer socials.** A particle sculpture on a pedestal that dissolves and re-forms into each social logo. The label sits in a corner-bracket frame, scrambling into the next name, with the neighbours faded either side.
    - Used for: `SocialMorph.tsx`. The K is the "mascot" shape.
 
@@ -47,12 +47,19 @@ src/app/kreative/page.tsx     "Kreativity in progress" (components/kreative/InPr
                               REC dot is Kay's hidden way in to /kreative/final (see "Paused: the kreative side")
 src/app/kreative/final/       THE ONE BEING BUILT: the kreative side from the best of /kreative/first and /kreative/shoot-day, section by
                               section as Kay specifies. Becomes /kreative when done, and the other two go. Settled: the hero, a
-                              viewfinder with Kay on a plain ground; then the work as a story, "Your kreative place" first, whose tracking bar switches
-                              between Photography, Films and Brand videos. A pill opens that kind of work's own page
-                              (final/[work]: /photography, /films, /brand-videos) on its set (?set=portraits). Photography is
-                              Kay's "Selected frames" from the first version; films and brand videos use the same wall in their
-                              own shapes until Kay says otherwise. Data in `kreativeWork`, where they live in `kreativeHome`.
-                              Below the story, the shoot day's clapperboards and call sheet stand in until Kay gets to them
+                              viewfinder framed inside the page with a low sun behind Kay; then the work as a story, "My kreative place", whose tracking bar switches
+                              between two kinds of work, Photography and Filmmaking (December 2026: Kay cut it from three, and
+                              the purple Films place went with it). Photography's pills are its albums; Filmmaking's are Films,
+                              Reels and Brand ads. A pill opens that kind of work's own page (final/[work]: /photography,
+                              /filmmaking) on its set (?set=portraits). Photography is Kay's "Selected frames" from the first
+                              version; filmmaking uses the same wall, two across when it shows only wide films, until Kay says
+                              otherwise. Data in `kreativeWork`, where they live in `kreativeHome`. The story places the pills
+                              itself (three lanes, two to a lane, so up to six), so sets can be added and renamed in the data.
+                              "My kreative place" (`kreativePlace`) is the name of this section, where the work lives: it sits
+                              centred above the tabs (in WorkBar, so on the work pages too) and stays put while the places change. The
+                              titles are Kay's: "Golden Hour" and "Rolling".
+                              Below the story, "What I'm booked for" from the first version (Kay's pick: simple, made a little
+                              livelier), then the shoot day's call sheet, standing in until Kay gets to it
 src/app/kreative/first/       the first version of the kreative side (scene, intro, gallery, booking offers, contact), kept to compare
 src/app/kreative/shoot-day/   DRAFT of the kreative side as a shoot day, the second version, kept to compare.
                               Story hero, viewfinder intro, contact sheet, clapperboards, call sheet. Copy in `shootDay` (content.ts)
@@ -77,13 +84,21 @@ src/components/engineer/      GtqrMock, WorkGrid (project cards and detail view)
                               about 16° so the photo's missing back never shows)
 public/kay/                   the portrait's points (4 bytes each: x, y, depth, brightness), 20 KB phones, 40 KB desktop.
                               Rebuilt from the photo by scripts/portrait/build.sh (python3 + numpy, sharp); the photo is not in the repo
-src/components/kreative/final/   FocusHero: the whole screen is the viewfinder on a plain dark ground: "Kreative with a K." at the top, Kay
-                              with the sax in the middle (public/kay/kay-sax.webp, cut out of Kay's photo, its tones as shot; Kay's
-                              choice for now), the words below, and real focus between them (tap to choose). Only the ground was to
-                              go plain: keep Kay and the order. Copy and focus points in `kreativeHero`.
-                              WorkStory (the story; low light, pills stop under the pointer), WorkBar (the tracking bar, shared with
-                              the work pages), WorkWall (the wall, its sets as pills, a shot lifting off it to open). The pills glide
-                              from the story to the page with React's ViewTransition (styles at the end of globals.css)
+src/components/kreative/final/   FocusHero: the viewfinder, a frame inside the page as on the shoot day (December 2026: Kay found the
+                              plain full-screen ground too plain), with the thirds, the camera's marks and a low sun (`.focus-sun`)
+                              behind Kay that follows him at every size; a mat the page's colour covers what falls outside the frame.
+                              "Kreative with a K." at the top, Kay with the sax in the middle (public/kay/kay-sax.webp, cut out of
+                              Kay's photo, its tones as shot; Kay's choice for now), the words below, and real focus between them
+                              (tap to choose). Keep Kay and the order. Copy and focus points in `kreativeHero`.
+                              Booked ("What I'm booked for", `kreativeOffers`): the first version's four cards; a card's letter is
+                              soft until the card is looked at (hover, or the middle of a phone's screen), then brackets lock on and
+                              it pulls sharp. The full Kay card carries a little of the engineer's blueprint.
+                              WorkStory (the story; low light, pills stop under the pointer and grow upward into a preview of their
+                              set: an album's first photos, a set's first video playing; mouse and keyboard only, loaded on opening),
+                              WorkBar (the tracking bar, shared with the work pages), WorkWall (the wall, its sets as pills, a shot
+                              lifting off it to open), pictures.tsx (shared: a shot or its stand-in, the play mark, and a pill's
+                              square, which shows its set's first picture once there is one). The pills glide from the story to the
+                              page with React's ViewTransition (styles in src/app/kreative/wip.css)
 src/components/kreative/shoot/   the shoot day: StoryScene (places tapped through like a Spotify story), Viewfinder (tap to focus),
                               ContactSheet (film strips, picks circled in grease pencil, the loupe), FramePicture (a frame, or its
                               drawn placeholder), Slates (offers as clapperboards), CallSheet (the booking form; golden hour for
@@ -108,8 +123,9 @@ Search the code for `PLACEHOLDER`.
 - Kreative footage (the first version, /kreative/first): set `SCENE_VIDEO` in `KreativeScene.tsx` to a 10 to 20 second slow camera-move clip.
 - A 3:4 photo of Kay for the landing's kreative world: set `landingPeek.kreative.photo` (e.g. `/kay.jpg` in `public`).
 - Shoot-day draft: 12 frames (3:2) in `shootDay.rolls`, a clip per scene in `shootDay.scenes`, past clients for the slates.
-- The work (`kreativeWork` in `content.ts`): photos in any shape, films (16:9) and brand videos (9:16) with a poster each, and a
-  clip for each of the three places. The sets and titles are stand-ins too.
+- The work (`kreativeWork` in `content.ts`): photos in any shape, and films (16:9), reels (9:16) and brand ads with a poster
+  each, and a clip for each of the two places. The album names, the sets' lines, the shot titles and the filmmaking place's
+  caption, button and page heading ("Selected cuts") are stand-ins too. The album and set names are to be editable from the file management Kay has planned.
 - Gallery photos (`gallery` in `content.ts`), YouTube or TikTok handle, kreative offer proof lines, intro wording.
 - Placeholder lines: "Golden hour, somewhere in Banjul" and "Booking shoots for 2027".
 - The about card's words (`engineerAbout.body` in `content.ts`) are a first draft from Kay's details on the site. Kay to rewrite.
@@ -123,13 +139,14 @@ It is on the live site, but hidden. The public `/kreative` is "Kreativity in pro
   own door, so keep it hidden: the dot looks and points like the rest of the viewfinder, it is not a link in the page (no address
   for crawlers or link previews), it is out of the tab order and hidden from screen readers, and it does not fetch the pages
   ahead. Its tap area is a little bigger than the dot, so a thumb can find it.
-- `/kreative/final` is the one being built: the viewfinder hero (Kay and the sax on a plain ground, "Kreative with a K." at the
-  top), then "Your kreative place" with the floating pills and a tracking bar (Photography, Films, Brand videos). A pill opens
-  that kind's own page. The booking and contact sections after it are stand-ins.
+- `/kreative/final` is the one being built: the viewfinder hero (Kay and the sax in a framed viewfinder with a low sun
+  behind him, "Kreative with a K." at the top), then "My kreative place" with the floating pills and a tracking bar
+  (Photography, Filmmaking). A pill opens that kind's own page. Then "What I'm booked for"; the call sheet after it is a
+  stand-in.
 - `/kreative/first` (the first version) and `/kreative/shoot-day` (the second) are there to compare against. Reach them by typing.
 - All of them are noindex (a meta tag and a header in `next.config.ts`) and out of the sitemap. Keep it that way until Kay swaps
   the finished side in for "Kreativity in progress".
-- Still to settle: whether films and brand videos keep the photography page's layout.
+- Still to settle: whether filmmaking keeps the photography page's layout.
 
 ## The old site
 

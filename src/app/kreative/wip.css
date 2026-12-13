@@ -93,6 +93,14 @@
     height: 144%;
     mask-image: linear-gradient(#000 56%, transparent 75%);
   }
+  /* the low sun behind Kay (after the shoot day's): centred a little under his face, which is at
+     about a quarter of the way down this space */
+  .focus-sun {
+    top: -52%;
+    height: 164%;
+    aspect-ratio: 4 / 3;
+    background: radial-gradient(closest-side, #ffcf8f 0%, #f08a4a 13%, #c2552a 25%, #8a3218 37%, rgb(92 32 16 / 0.55) 58%, rgb(40 15 8 / 0.25) 80%, transparent 100%);
+  }
   @media (min-width: 640px) {
     .focus-title { font-size: clamp(56px, min(8.2vw, 14svh), 140px); }
   }
@@ -109,21 +117,45 @@
   .focus-square:is([data-on="kay"], [data-on="sax"]) .focus-label { top: 0; left: 100%; margin: 0 0 0 8px; }
 
   /* the pills in the work story: they stop under the pointer, and stand where they can be seen
-     when reached with the keyboard or with reduced motion */
-  .story-pill { left: 50%; top: calc(var(--y) * 1%); translate: -50% 0; animation: float-across var(--t) linear var(--d) infinite; }
+     when reached with the keyboard or with reduced motion. Each hangs from its lane by its bottom
+     edge (a closed pill is 4rem tall), so opening its preview (data-peek) grows it upward */
+  .story-pill { left: 50%; top: calc(var(--y) * 1% + 4rem); translate: -50% -100%; transform-origin: 50% 100%; z-index: var(--z); animation: float-across var(--t) linear var(--d) infinite; }
   .story-pill:hover,
+  .story-pill[data-peek],
   #work:not([data-live]) .story-pill { animation-play-state: paused; }
-  .story-pill-face { transition: scale 0.3s var(--ease-out-soft); }
+  .story-pill[data-peek] { z-index: 10; }
+  .story-pill-face { transform-origin: 50% 100%; transition: scale 0.3s var(--ease-out-soft); }
+  .story-peek { height: 0; transition: height 0.45s var(--ease-out-soft); }
+  .story-pill[data-peek] .story-peek { height: calc(120px + 0.625rem); }
   .story-pill .chip-rim::after { transition: opacity 0.3s; }
   .story-pill a:is(:hover, :focus-visible) .story-pill-face { scale: 1.06; }
   .story-pill a:is(:hover, :focus-visible) .chip-rim::after { opacity: 0.85; }
   /* short screens: less room between the title and the caption */
   @media (max-height: 720px) {
-    .story-pill { top: calc(50% + (var(--y) - 49) * 0.78%); scale: 0.88; }
+    .story-pill { top: calc(50% + (var(--y) - 49) * 0.78% + 4rem); scale: 0.88; }
   }
   .story-pill:has(:focus-visible) { left: var(--rest); animation: none; }
+  /* reduced motion: they stand together in the middle (WorkStory lays them out) */
   @media (prefers-reduced-motion: reduce) {
-    .story-pill { left: var(--rest); animation: none; }
+    .story-pill { translate: none; animation: none; }
+  }
+
+  /* what Kay is booked for: a card's letter is out of focus until the card is looked at (under the
+     pointer, or crossing the middle of a phone's screen), when brackets close in on the card */
+  .book-letter { filter: blur(6px); opacity: 0.5; transition: filter 0.5s var(--ease-out-soft), opacity 0.5s; }
+  .book-corner { opacity: 0.25; transition: translate 0.45s var(--ease-out-soft), opacity 0.3s, color 0.2s; }
+  .book-card:is(:hover, [data-focus]) .book-letter { filter: none; opacity: 1; }
+  .book-card:is(:hover, [data-focus]) .book-corner { translate: calc(var(--x) * 8px) calc(var(--y) * 8px); opacity: 1; color: var(--color-kre-gold); }
+  /* the full Kay, both sides: the engineer's blueprint, fading into the ember */
+  .book-both {
+    background-image: linear-gradient(rgb(111 211 255 / 0.14) 1px, transparent 1px), linear-gradient(90deg, rgb(111 211 255 / 0.14) 1px, transparent 1px);
+    background-size: 24px 24px;
+    background-position: -1px -1px;
+    mask-image: linear-gradient(105deg, #000 0%, rgb(0 0 0 / 0.5) 30%, transparent 62%);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .book-letter { filter: none; opacity: 1; }
+    .book-corner { transition: none; }
   }
 
   /* clapperboards. The hinged stick rests open and claps shut: lifted a little first, then down

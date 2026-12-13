@@ -1,10 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { addTransitionType, startTransition, useEffect, useLayoutEffect, useRef, useState, ViewTransition, type KeyboardEvent, type MouseEvent } from "react";
 import type { Shot, Work } from "@/lib/content";
-import { pillTone } from "./WorkStory";
+import { aspect, coverOf, Picture, pillTone, Play, Thumb } from "./pictures";
 
 /*
  * The wall of one kind of work, after "Selected frames" on the first /kreative: everything at its
@@ -16,27 +15,11 @@ import { pillTone } from "./WorkStory";
  * The set is in the address (?set=portraits), so a pill can open it and a link can be shared.
  */
 
-// PLACEHOLDER tones until real pictures arrive
-const TONES = [
-  ["#5a2414", "#e0904f"],
-  ["#2b1a2e", "#c0566e"],
-  ["#3a2a18", "#f2b562"],
-  ["#1d1a16", "#9a7a5c"],
-  ["#43160f", "#ff7a4d"],
-  ["#1a2024", "#6d8a96"],
-];
-
-// how many across, by what hangs on it: photos every shape, films wide, brand videos tall
-const COLUMNS: Record<string, string> = {
-  photography: "columns-2 md:columns-3 lg:columns-4",
-  films: "columns-1 md:columns-2",
-  "brand-videos": "columns-2 md:columns-3 lg:columns-4",
-};
-const SIZES: Record<string, string> = {
-  photography: "(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw",
-  films: "(min-width: 768px) 50vw, 100vw",
-  "brand-videos": "(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw",
-};
+// how many across, by what hangs on it: all wide (the films) two across at most, so they stay
+// big enough to watch; any other mix, up to four
+const WIDE = { columns: "columns-1 md:columns-2", sizes: "(min-width: 768px) 50vw, 100vw" };
+const MIXED = { columns: "columns-2 md:columns-3 lg:columns-4", sizes: "(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw" };
+const wide = (s: Shot) => aspect(s) > 1.2;
 
 // with the set from the address, once there is one to read
 export function WorkWallFromAddress({ work }: { work: Work }) {
@@ -47,7 +30,8 @@ export function WorkWallFromAddress({ work }: { work: Work }) {
 export default function WorkWall({ work, set }: { work: Work; set: string | null }) {
   const [open, setOpen] = useState<string | null>(null);
   const shots = set ? work.shots.filter((s) => s.set === set) : work.shots;
-  const moving = work.slug !== "photography";
+  const { moving } = work;
+  const hang = shots.length && shots.every(wide) ? WIDE : MIXED;
   const setName = (s: Shot) => work.sets.find((x) => x.id === s.set)?.title;
 
   const show = (id: string | null) =>
@@ -78,7 +62,7 @@ export default function WorkWall({ work, set }: { work: Work; set: string | null
                     on ? "chip-rim text-[#ffb59a]" : "bg-kre-raise text-kre-ink/75 hover:text-kre-ink"
                   }`}
                 >
-                  <span className="size-8 rounded-md" style={{ background: pillTone(work.light, j) }} />
+                  <Thumb cover={coverOf(work, s.id)} tone={pillTone(work.light, j)} className="size-8" />
                   {s.title}
                 </span>
               </button>
@@ -92,7 +76,7 @@ export default function WorkWall({ work, set }: { work: Work; set: string | null
         )}
       </div>
 
-      <ul className={`gap-3 md:gap-4 ${COLUMNS[work.slug]}`}>
+      <ul className={`gap-3 md:gap-4 ${hang.columns}`}>
         {shots.map((s) => (
           <li key={s.id} className="mb-3 break-inside-avoid md:mb-4">
             <button
@@ -106,7 +90,7 @@ export default function WorkWall({ work, set }: { work: Work; set: string | null
                 <ViewTransition name={`shot-${s.id}`} share="glide" update={{ lift: "none", default: "glide" }} enter="develop" default="none">
                   <span className="absolute inset-0 block overflow-hidden rounded-xl">
                     <span className="absolute inset-0 block transition duration-700 group-hover:scale-[1.04]">
-                      <Picture shot={s} sizes={SIZES[work.slug]} />
+                      <Picture shot={s} sizes={hang.sizes} />
                     </span>
                     {moving && <Play />}
                     <span className="pointer-events-none absolute inset-x-3 bottom-3 flex translate-y-2 opacity-0 transition duration-500 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
@@ -130,18 +114,6 @@ export default function WorkWall({ work, set }: { work: Work; set: string | null
     </>
   );
 }
-
-function Picture({ shot, sizes }: { shot: Shot; sizes: string }) {
-  if (shot.src) return <Image src={shot.src} alt={shot.title} fill sizes={sizes} className="object-cover" />;
-  const [dark, light] = TONES[shot.tone];
-  return <span className="grain block size-full after:[animation:none]" style={{ background: `radial-gradient(120% 90% at 30% 20%, ${light}, ${dark} 70%)` }} />;
-}
-
-const Play = () => (
-  <svg viewBox="0 0 16 16" aria-hidden className="absolute right-3.5 top-3.5 size-5 fill-kre-ink/90 drop-shadow-[0_1px_6px_rgb(0_0_0/0.5)]">
-    <path d="M4 2.5v11l9-5.5z" />
-  </svg>
-);
 
 type LiftedProps = { shot: Shot; set?: string; moving: boolean; onStep: (d: number) => void; onClose: () => void };
 

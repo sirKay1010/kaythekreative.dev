@@ -1,26 +1,51 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, ViewTransition, type MouseEvent, type PointerEvent } from "react";
-import { kreativeHome, kreativeWork as work } from "@/lib/content";
+import { useEffect, useRef, useState, ViewTransition, type FocusEvent, type MouseEvent, type PointerEvent } from "react";
+import { kreativeHome, kreativeWork as work, type Shot } from "@/lib/content";
+import { aspect, coverOf, Picture, pillTone, Play, Thumb } from "./pictures";
 import WorkBar, { lastSeen } from "./WorkBar";
 
 /*
- * The work as a story (after Spotify Wrapped's "Your listening place"): Photography, Films and
- * Brand videos, each a place with its own light, and its sets drifting through as pills. The
- * tracking bar along the top switches between them. Click a pill and its page opens on that
- * set, the pills gliding out of the scene into a row at the top of it.
+ * The work as a story (after Spotify Wrapped's "Your listening place"): Photography and
+ * Filmmaking, each a place with its own light, and its sets (photography's albums; films, reels
+ * and brand ads) drifting through as pills. The tracking bar along the top switches between
+ * them. Click a pill and its page opens on that set, the pills gliding out of the scene into a
+ * row at the top of it.
  *
  * It plays on by itself; tap the right to go on, the left to go back, hold to keep it there, or
  * pause it. It waits while it is off screen and while the pointer is on a pill, which stops
- * too. With reduced motion it only moves when tapped. The light is kept low, so the pills are
- * the brightest thing here.
+ * too. With reduced motion it only moves when tapped, and the pills stand together in the
+ * middle. The light is kept low, so the pills are the brightest thing here.
+ *
+ * The pills are placed here, not in the content, so a set can be added or renamed freely: three
+ * lanes, nearer ones bigger and faster, and a second pill in a lane half a lap behind the first.
+ * Point at a pill (or reach it with the keyboard) and it stops and grows upward into a preview of
+ * its set: the album's first photos, or the set's first video playing with the next ones beside
+ * it. Nothing in a preview loads until it opens. Phones go straight to the page.
  */
 
 const PLACE_MS = 9000;
 const HOLD_MS = 260; // pressed longer than this, it was a hold, not a tap
 const DARK = "#170c08";
-const REST = [28, 70, 46]; // where the pills stand when they can't drift, % across
+const LANES = [49, 59, 69]; // % down, clear of the title above and the caption below
+const DEPTH = [0.9, 0.75, 0.6]; // nearer lanes: bigger and faster
+const REST = [28, 70, 46]; // where a lane's first pill stops while it has the keyboard, % across
+const MOST = 6; // two to a lane; the page has every set
+const PEEK_RATIO = 1.7; // a preview's shape, about a pill's width over its height
+
+// what a pill shows when it opens: its set's first shots, as many as sit side by side in it
+const peekOf = (shots: Shot[]) => {
+  const out: Shot[] = [];
+  let across = 0;
+  for (const s of shots) {
+    if (out.length && across + aspect(s) > PEEK_RATIO * 1.15) continue;
+    out.push(s);
+    across += aspect(s);
+    if (out.length === 3) break;
+  }
+  return out;
+};
 
 // PLACEHOLDER footage: [left %, top %, size px, which of the place's lights, opacity, blur px]
 const BOKEH: [number, number, number, number, number, number][] = [
@@ -43,6 +68,8 @@ export default function WorkStory() {
   const fills = useRef<(HTMLSpanElement | null)[]>([]);
   const [at, setAt] = useState(lastSeen.at);
   const [paused, setPaused] = useState(false);
+  const [peek, setPeek] = useState<string | null>(null); // the pill open on its preview
+  const [shown, setShown] = useState<string | null>(null); // what that preview holds, kept while it closes
   // the clock lives outside React, so the bar fills without re-rendering
   const run = useRef({ p: 0, held: false, downT: 0 });
 
@@ -110,17 +137,37 @@ export default function WorkStory() {
     onPointerLeave: () => hold(false),
     onPointerCancel: () => hold(false),
   };
+  const open = (id: string) => {
+    setPeek(id);
+    setShown(id);
+  };
+  const close = (id: string) => setPeek((p) => (p === id ? null : p));
+  // only a mouse or the keyboard opens a preview: a tap goes straight to the page
+  const set = (e: { currentTarget: HTMLElement }) => e.currentTarget.dataset.set ?? "";
   const onPill = {
-    onPointerEnter: (e: PointerEvent) => hold(e.pointerType === "mouse"),
-    onPointerLeave: () => hold(false),
-    onFocus: () => hold(true),
-    onBlur: () => hold(false),
+    onPointerEnter: (e: PointerEvent<HTMLElement>) => {
+      hold(e.pointerType === "mouse");
+      if (e.pointerType === "mouse") open(set(e));
+    },
+    onPointerLeave: (e: PointerEvent<HTMLElement>) => {
+      hold(false);
+      close(set(e));
+    },
+    onFocus: (e: FocusEvent<HTMLElement>) => {
+      hold(true);
+      if (e.currentTarget.matches(":focus-visible")) open(set(e));
+    },
+    onBlur: (e: FocusEvent<HTMLElement>) => {
+      hold(false);
+      close(set(e));
+    },
   };
 
   const here = work[at];
+  const pills = here.sets.slice(0, MOST);
 
   return (
-    <section ref={root} id="work" aria-label="The work" className="grain relative h-svh min-h-[640px] overflow-hidden bg-kre-bg text-kre-ink">
+    <section ref={root} id="work" aria-labelledby="kreative-place" className="grain relative h-svh min-h-[640px] overflow-hidden bg-kre-bg text-kre-ink">
       {/* ---------- the places ---------- */}
       {work.map((w, i) => (
         <div key={w.slug} aria-hidden className="absolute inset-0 transition-opacity duration-[900ms]" style={{ opacity: i === at ? 1 : 0 }}>
@@ -160,34 +207,42 @@ export default function WorkStory() {
       />
 
       {/* ---------- the pills, at their own depths ---------- */}
-      <div key={here.slug} className="pointer-events-none absolute inset-0 z-20 [animation:fade-in_0.9s]">
-        {here.sets.map((s, j) => (
-          <div
-            key={s.id}
-            className="story-pill absolute"
-            style={{
-              ["--y" as string]: s.y * 100,
-              ["--rest" as string]: `${REST[j % REST.length]}%`,
-              ["--s" as string]: String(0.7 + s.depth * 0.45),
-              ...drift(s.depth, j),
-            }}
-          >
-            <Link
-              href={`${kreativeHome}/${here.slug}?set=${s.id}`}
-              {...onPill}
-              className="pointer-events-auto -m-3 block touch-manipulation rounded-3xl p-3"
-            >
+      <div
+        key={here.slug}
+        className="pointer-events-none absolute inset-0 z-[25] [animation:fade-in_0.9s] motion-reduce:inset-x-4 motion-reduce:top-[47%] motion-reduce:bottom-[22%] motion-reduce:flex motion-reduce:flex-wrap motion-reduce:content-center motion-reduce:justify-center motion-reduce:gap-x-4 motion-reduce:gap-y-3"
+      >
+        {pills.map((s, j) => (
+          <div key={s.id} data-peek={peek === s.id || undefined} className="story-pill absolute motion-reduce:static" style={place(j, pills.length)}>
+            <Link href={`${kreativeHome}/${here.slug}?set=${s.id}`} data-set={s.id} {...onPill} className="pointer-events-auto -m-3 block touch-manipulation rounded-3xl p-3">
               <ViewTransition name={`pill-${s.id}`} share="glide" default="none">
                 <span className="story-pill-face isolate block">
-                  <span className="chip-rim flex items-center gap-3 whitespace-nowrap py-2.5 pl-2.5 pr-4">
-                    <span className="size-11 rounded-md" style={{ background: pillTone(here.light, j) }} />
-                    <span>
-                      <span className="block text-sm font-semibold text-[#ffb59a]">{s.title}</span>
-                      <span className="block text-xs text-kre-ink/60">{s.sub}</span>
+                  <span className="chip-rim block">
+                    <span aria-hidden className="story-peek block overflow-hidden motion-reduce:hidden">
+                      {shown === s.id && (
+                        <span className="flex h-[120px] gap-1.5 px-2.5 pt-2.5">
+                          {peekOf(here.shots.filter((sh) => sh.set === s.id)).map((sh, k) => (
+                            <span key={sh.id} className="relative overflow-hidden rounded-md" style={{ flex: `${aspect(sh)} 1 0` }}>
+                              {k === 0 && sh.video && peek === s.id ? (
+                                <video src={sh.video} poster={sh.src ?? undefined} autoPlay muted loop playsInline className="absolute inset-0 size-full object-cover" />
+                              ) : (
+                                <Picture shot={sh} sizes="160px" />
+                              )}
+                              {here.moving && k === 0 && !sh.video && <Play className="left-2 top-2 size-4" />}
+                            </span>
+                          ))}
+                        </span>
+                      )}
                     </span>
-                    <svg viewBox="0 0 8 12" aria-hidden className="ml-1 h-3 w-2 fill-none stroke-kre-ink/60" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M1.5 1.5 6 6l-4.5 4.5" />
-                    </svg>
+                    <span className="flex items-center gap-3 whitespace-nowrap py-2.5 pl-2.5 pr-4">
+                      <Thumb cover={coverOf(here, s.id)} tone={pillTone(here.light, j)} className="size-11 max-sm:motion-reduce:size-8" />
+                      <span>
+                        <span className="block text-sm font-semibold text-[#ffb59a]">{s.title}</span>
+                        <span className="block text-xs text-kre-ink/60 max-sm:motion-reduce:hidden">{s.sub}</span>
+                      </span>
+                      <svg viewBox="0 0 8 12" aria-hidden className="ml-1 h-3 w-2 fill-none stroke-kre-ink/60" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M1.5 1.5 6 6l-4.5 4.5" />
+                      </svg>
+                    </span>
                   </span>
                 </span>
               </ViewTransition>
@@ -196,14 +251,12 @@ export default function WorkStory() {
         ))}
       </div>
 
-      {/* ---------- the tracking bar ---------- */}
-      <div className="absolute inset-x-4 top-[3.75rem] z-30 md:inset-x-8">
-        <WorkBar at={at} onPick={pick} fills={fills} />
-      </div>
-
-      {/* ---------- the story's words ---------- */}
-      <div className="pointer-events-none relative z-20 flex h-full flex-col items-center justify-between px-6 pb-10 pt-36 text-center [@media(max-height:720px)]:pt-28">
-        <div className="relative w-full flex-1">
+      {/* ---------- the place's name and the tracking bar, then the story's words ---------- */}
+      <div className="pointer-events-none relative z-20 flex h-full flex-col items-center justify-between px-6 pb-10 pt-[4.5rem] text-center">
+        <div className="pointer-events-auto -mx-2 self-stretch text-left md:mx-2">
+          <WorkBar at={at} onPick={pick} fills={fills} />
+        </div>
+        <div className="relative mt-6 w-full flex-1 md:mt-8">
           {work.map((w, i) => {
             const on = i === at;
             return (
@@ -212,10 +265,9 @@ export default function WorkStory() {
                 aria-hidden={!on}
                 className={`absolute inset-x-0 top-0 transition-[opacity,translate,filter] duration-700 ${on ? "translate-y-0 opacity-100 blur-0" : "translate-y-3 opacity-0 blur-[6px]"}`}
               >
-                <p className="text-sm text-[#ff9b7a]">{w.kicker}</p>
-                <h2 className="mx-auto mt-2 max-w-[15ch] text-balance font-serif text-[clamp(38px,min(6vw,9.6svh),88px)] italic leading-[0.95] text-[#ffb59a] [font-variation-settings:'SOFT'_100]">
+                <h3 className="mx-auto max-w-[15ch] text-balance font-serif text-[clamp(38px,min(6vw,9.6svh),88px)] italic leading-[0.95] text-[#ffb59a] [font-variation-settings:'SOFT'_100]">
                   {w.title}
-                </h2>
+                </h3>
               </div>
             );
           })}
@@ -259,12 +311,21 @@ export default function WorkStory() {
   );
 }
 
-// nearer pills pass faster. They set off spread across the screen, so all three are there to be
-// clicked for most of a place's time
-const drift = (depth: number, j: number) => {
-  const t = 42 - depth * 12;
-  return { ["--t" as string]: `${t}s`, ["--d" as string]: `${(-t * (0.22 + j * 0.2)).toFixed(1)}s` };
+// pill j of n: its lane, its size, and how far along it sets off. Nearer lanes pass faster. The
+// lanes set off spread across the screen, so there are pills to click for most of a place's
+// time, and a lane's second pill is half a lap behind its first, so the two never meet
+const place = (j: number, n: number) => {
+  const lane = j % LANES.length;
+  const lap = Math.floor(j / LANES.length);
+  const laps = Math.ceil((n - lane) / LANES.length); // pills in this lane
+  const t = 42 - DEPTH[lane] * 12;
+  const along = (0.22 + lane * 0.2 + lap / laps) % 1;
+  return {
+    ["--y" as string]: LANES[lane],
+    ["--rest" as string]: `${lap ? 100 - REST[lane] : REST[lane]}%`,
+    ["--s" as string]: String(0.7 + DEPTH[lane] * 0.45),
+    ["--t" as string]: `${t}s`,
+    ["--d" as string]: `${(-t * along).toFixed(1)}s`,
+    ["--z" as string]: LANES.length - lane, // where lanes cross (short screens), the nearer passes in front
+  };
 };
-
-// a pill's little picture, in its place's light
-export const pillTone = (light: string[], j: number) => `linear-gradient(135deg, ${light[j % 3]}, ${["#c46a3c", "#8a2c4e", "#d9a05b"][j % 3]} 60%, #2a1610)`;
