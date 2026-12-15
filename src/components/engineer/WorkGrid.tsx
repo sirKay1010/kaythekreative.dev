@@ -105,7 +105,7 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
         ))}
 
         {/* the blank sheet at the end of the set, held for the next build */}
-        <li className="group relative flex flex-col border border-dashed border-eng-accent/35 bg-eng-bg/80 transition duration-300 hover:-translate-y-1 hover:border-eng-mark/70">
+        <li className="group relative flex flex-col border border-dashed border-eng-accent/35 bg-eng-bg/80 transition duration-300 hover:-translate-y-1 hover:border-eng-mark-ink/70">
           <Corners />
           <div className="relative">
             <div className="relative grid aspect-[16/10] place-items-center overflow-hidden border-b border-dashed border-eng-line">
@@ -113,9 +113,9 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
               <svg aria-hidden className="absolute inset-0 size-full text-eng-line" preserveAspectRatio="none" viewBox="0 0 160 100">
                 <path d="M0 0 160 100M160 0 0 100" stroke="currentColor" strokeWidth="0.6" vectorEffect="non-scaling-stroke" />
               </svg>
-              <span className="relative bg-eng-bg px-3 py-1.5 type-label text-eng-mark">{workReserved.stamp}</span>
+              <span className="relative bg-eng-bg px-3 py-1.5 type-label text-eng-mark-ink">{workReserved.stamp}</span>
             </div>
-            <span className="absolute left-3 top-3 bg-eng-bg/90 px-2 py-1 font-mono text-[10px] tracking-[0.16em] text-eng-mark">
+            <span className="absolute left-3 top-3 bg-eng-bg/90 px-2 py-1 font-mono text-[10px] tracking-[0.16em] text-eng-mark-ink">
               {String(projects.length + 1).padStart(2, "0")}
             </span>
           </div>
@@ -124,7 +124,7 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
             <h3 className="mt-2 type-eng-h2">{workReserved.title}</h3>
             <p className="mt-3 type-body text-eng-ink/85">{workReserved.body}</p>
             <div className="mt-auto pt-6 type-label">
-              <a href="#contact" className="text-eng-mark after:absolute after:inset-0 after:content-[''] hover:text-eng-ink">
+              <a href="#contact" className="text-eng-mark-ink after:absolute after:inset-0 after:content-[''] hover:text-eng-ink">
                 {workReserved.cta}
               </a>
             </div>

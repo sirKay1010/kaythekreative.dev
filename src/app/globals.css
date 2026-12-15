@@ -33,6 +33,7 @@
   --color-eng-accent: #6fd3ff; /* cyan: lines, links, the drawing */
   /* the checker's highlighter: gold, as a band under graphite words (Mark.tsx, calls to act) */
   --color-eng-mark: #f2b562;
+  --color-eng-mark-ink: #f2b562; /* gold as text or a line: deep gold in light mode, where gold is for bands only */
 
   /* Photo and film: ember and candlelight */
   --color-kre-bg: #170c08; /* ember */
@@ -68,14 +69,15 @@
 [data-theme="light"] {
   color-scheme: light;
   --color-eng-bg: #edf0f2; /* cool paper */
-  --color-eng-raise: #e3e8ec;
+  --color-eng-raise: #f7f9fa; /* on paper a card lifts lighter, so the deep accents keep 4.5:1 */
   --color-eng-ink: #0b0d0f; /* ink */
   --color-eng-dim: #5f6770;
   --color-eng-line: rgb(11 13 15 / 0.1);
   --color-eng-line-fine: rgb(11 13 15 / 0.045);
   --color-eng-accent: #0071a3; /* deep cyan */
+  --color-eng-mark-ink: #995c09; /* deep gold */
   --color-kre-bg: #f3ede4; /* cream paper */
-  --color-kre-raise: #ebe2d4;
+  --color-kre-raise: #f9f5ee;
   --color-kre-ink: #0b0d0f;
   --color-kre-dim: #5f6770;
   --color-kre-gold: #995c09; /* deep gold */
@@ -93,6 +95,7 @@
   --color-eng-line: rgb(243 237 228 / 0.08);
   --color-eng-line-fine: rgb(243 237 228 / 0.035);
   --color-eng-accent: #6fd3ff;
+  --color-eng-mark-ink: #f2b562;
   --color-kre-bg: #170c08;
   --color-kre-raise: #22130d;
   --color-kre-ink: #f3ede4;

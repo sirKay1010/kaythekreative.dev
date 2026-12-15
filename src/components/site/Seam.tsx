@@ -13,7 +13,7 @@ export default function Seam({ children }: { children: ReactNode }) {
   return (
     <main className="relative grid min-h-svh grid-cols-2 overflow-hidden text-cream">
       <Link href="/engineer" className="blueprint group flex items-end p-3 pb-6 outline-offset-[-6px] md:p-8">
-        <span className="bg-eng-bg px-2.5 py-1.5 type-label text-eng-accent transition-colors group-hover:text-eng-mark md:text-[11px]">
+        <span className="bg-eng-bg px-2.5 py-1.5 type-label text-eng-accent transition-colors group-hover:text-eng-mark-ink md:text-[11px]">
           ←{"\u00a0"}{seamLinks.engineer}
         </span>
       </Link>
@@ -94,5 +94,5 @@ export function SeamPlate({ line, sub, children }: { line: ReactNode; sub: strin
 }
 
 export const seamAction =
-  "border border-eng-mark/60 bg-eng-mark px-3.5 py-2 uppercase text-graphite transition-colors hover:bg-eng-mark/85";
+  "border border-eng-mark-ink/60 bg-eng-mark px-3.5 py-2 uppercase text-graphite transition-colors hover:bg-eng-mark/85";
 export const seamQuiet = "py-2 text-cream/70 underline decoration-cream/30 underline-offset-4 transition-colors hover:text-cream";

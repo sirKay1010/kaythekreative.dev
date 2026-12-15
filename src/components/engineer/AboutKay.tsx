@@ -140,12 +140,12 @@ export default function AboutKay() {
         {/* the detail callout: a dashed ring round the head, a leader, and the circled letter */}
         <span
           aria-hidden
-          className="pointer-events-none absolute left-[22%] top-[5%] size-[58%] rounded-full border border-dashed border-eng-mark/35 transition-colors duration-300 group-hover:border-eng-mark group-focus-visible:border-eng-mark"
+          className="pointer-events-none absolute left-[22%] top-[5%] size-[58%] rounded-full border border-dashed border-eng-mark-ink/35 transition-colors duration-300 group-hover:border-eng-mark-ink group-focus-visible:border-eng-mark-ink"
         />
         <span aria-hidden className="pointer-events-none absolute right-[4%] top-[9%] h-px w-[16%] origin-right -rotate-[28deg] bg-eng-mark/60" />
         <span
           aria-hidden
-          className="pointer-events-none absolute -right-2 top-0 grid size-7 place-items-center rounded-full border border-eng-mark bg-eng-bg font-mono text-[11px] text-eng-mark transition-colors duration-300 group-hover:bg-eng-mark group-hover:text-graphite"
+          className="pointer-events-none absolute -right-2 top-0 grid size-7 place-items-center rounded-full border border-eng-mark-ink bg-eng-bg font-mono text-[11px] text-eng-mark-ink transition-colors duration-300 group-hover:bg-eng-mark group-hover:text-graphite"
         >
           {copy.tag}
         </span>
@@ -153,7 +153,7 @@ export default function AboutKay() {
           <span className="hidden bg-eng-bg px-2 py-1 sm:inline">
             <span className="text-eng-accent">{copy.fig}</span>
           </span>
-          <span className="bg-eng-bg px-2 py-1 text-eng-mark transition-colors group-hover:text-eng-ink">{copy.open} ↗</span>
+          <span className="bg-eng-bg px-2 py-1 text-eng-mark-ink transition-colors group-hover:text-eng-ink">{copy.open} ↗</span>
         </span>
       </button>
 
@@ -182,7 +182,7 @@ export default function AboutKay() {
             <span aria-hidden className="brackets pointer-events-none absolute inset-0 text-eng-accent [--b:14px]" />
             <header className="flex items-center justify-between gap-4 border-b border-eng-line px-5 py-3 type-label text-eng-dim">
               <span>
-                <span className="text-eng-mark">{about.detail}</span> · {about.heading}
+                <span className="text-eng-mark-ink">{about.detail}</span> · {about.heading}
                 <span className="hidden sm:inline"> · {about.scale}</span>
               </span>
               <button type="button" onClick={close} className="whitespace-nowrap text-eng-ink hover:text-eng-accent">
@@ -249,7 +249,7 @@ export default function AboutKay() {
                     href={person.cv}
                     target="_blank"
                     rel="noopener"
-                    className="border border-eng-mark px-5 py-3 font-mono text-xs uppercase tracking-[0.2em] transition hover:bg-eng-mark/10"
+                    className="border border-eng-mark-ink px-5 py-3 font-mono text-xs uppercase tracking-[0.2em] transition hover:bg-eng-mark/10"
                   >
                     Download CV
                   </a>

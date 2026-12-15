@@ -62,9 +62,9 @@ function Sheet({ id, n, label, className = "", children }: { id: string; n: stri
           Sheet {n} <span className="text-eng-dim">· {label}</span>
         </p>
         <span aria-hidden className="sheet-edge h-[2px] flex-1 bg-eng-accent/25" />
-        <p aria-hidden className="flex items-baseline gap-2 border border-eng-mark/50 bg-eng-bg px-3 py-1 text-eng-mark">
+        <p aria-hidden className="flex items-baseline gap-2 border border-eng-mark-ink/50 bg-eng-bg px-3 py-1 text-eng-mark-ink">
           <span className="text-xl font-medium tracking-[-0.04em] md:text-2xl">{n}</span>
-          <span className="text-[11px] tracking-[0.16em] text-eng-mark/80 md:text-[13px]">/ {SHEETS}</span>
+          <span className="text-[11px] tracking-[0.16em] text-eng-mark-ink/80 md:text-[13px]">/ {SHEETS}</span>
         </p>
       </div>
       {children}
@@ -93,10 +93,10 @@ function Fold({ title, count, children }: { title: string; count: string; childr
           <span className="text-eng-accent">{title}</span>
           <span className="text-eng-dim">{count}</span>
         </span>
-        <span aria-hidden className="ml-auto flex items-center gap-3 text-eng-mark">
+        <span aria-hidden className="ml-auto flex items-center gap-3 text-eng-mark-ink">
           <span className="hidden sm:inline sm:group-open:hidden">Unfold</span>
           <span className="hidden sm:group-open:inline">Fold</span>
-          <span className="grid size-7 place-items-center border border-eng-mark/60 text-base leading-none">
+          <span className="grid size-7 place-items-center border border-eng-mark-ink/60 text-base leading-none">
             <span className="transition-transform duration-300 group-open:rotate-45">+</span>
           </span>
         </span>
@@ -160,7 +160,7 @@ export default function EngineerPage() {
               href={person.cv}
               target="_blank"
               rel="noopener"
-              className="border border-eng-mark bg-eng-bg px-6 py-3.5 font-mono text-xs uppercase tracking-[0.2em] transition hover:bg-eng-mark/10"
+              className="border border-eng-mark-ink bg-eng-bg px-6 py-3.5 font-mono text-xs uppercase tracking-[0.2em] transition hover:bg-eng-mark/10"
             >
               Download CV
             </a>
@@ -236,9 +236,9 @@ export default function EngineerPage() {
                   className={`absolute top-[38px] h-px bg-eng-mark/55 ${right ? "left-[12px] w-7 lg:left-[calc(50%+5px)] lg:w-[51px]" : "left-[12px] w-7 lg:left-auto lg:right-[calc(50%+5px)] lg:w-[51px]"}`}
                 />
                 <div className={right ? "lg:col-start-2 lg:pl-14" : "lg:pr-14"}>
-                  <div className="border border-eng-mark/40 bg-eng-bg transition-colors hover:border-eng-mark">
+                  <div className="border border-eng-mark-ink/40 bg-eng-bg transition-colors hover:border-eng-mark-ink">
                     {/* the dates in the middle, the role's number at the end away from the line */}
-                    <p className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 border-b border-eng-mark/20 px-5 py-3 font-mono uppercase">
+                    <p className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 border-b border-eng-mark-ink/20 px-5 py-3 font-mono uppercase">
                       <span
                         className={`col-start-3 row-start-1 justify-self-end text-[10px] tracking-[0.18em] text-eng-dim ${right ? "" : "lg:col-start-1 lg:justify-self-start"}`}
                       >
@@ -311,7 +311,7 @@ export default function EngineerPage() {
             </div>
             {engineerOffers.map((o) => (
               <article key={o.code} className="group grid border-b border-eng-line transition last:border-b-0 hover:bg-eng-raise md:grid-cols-[84px_1fr_190px]">
-                <p className="px-5 pt-6 font-mono text-4xl font-medium tracking-[-0.06em] text-transparent transition-colors [-webkit-text-stroke:1px_color-mix(in_srgb,var(--color-eng-accent)_70%,transparent)] group-hover:text-eng-mark group-hover:[-webkit-text-stroke:1px_var(--color-eng-mark)] md:border-r md:border-eng-line md:py-7">
+                <p className="px-5 pt-6 font-mono text-4xl font-medium tracking-[-0.06em] text-transparent transition-colors [-webkit-text-stroke:1px_color-mix(in_srgb,var(--color-eng-accent)_70%,transparent)] group-hover:text-eng-mark-ink group-hover:[-webkit-text-stroke:1px_var(--color-eng-mark)] md:border-r md:border-eng-line md:py-7">
                   {o.code}
                 </p>
                 <div className="px-5 py-4 md:border-r md:border-eng-line md:py-7">

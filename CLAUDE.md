@@ -1,6 +1,6 @@
-# kaythekreative.dev: Kay the Engineer / Kay the kreative
+# kaythekreative.dev: The Kreative Engineer / Kreative with a K
 
-Personal site for Kayode "Kay" Kolawole. One person, two sides: a software engineer (KayTheEngineer) and a photographer and filmmaker (kaythekreative). **Live on kaythekreative.dev since 8 December 2026**, with the kreative side showing "Kreativity in progress". Kay is taking a break from it: the kreative side is paused, not dropped (see "Paused: the kreative side").
+Personal site for Kayode "Kay" Kolawole. One person, two sides: a software engineer and a photographer and filmmaker, both under one brand, kaythekreative (see "The brand"). **Live on kaythekreative.dev since 8 December 2026**, with the kreative side showing "Kreativity in progress". Kay is taking a break from it: the kreative side is paused, not dropped (see "Paused: the kreative side").
 
 **Name and domain: kaythekreative.dev** (decided December 2026, registered and live). The name is the kreative side and the `.dev` is the engineer side, so the URL itself is both. The project, package and repo all use this name.
 
@@ -9,12 +9,13 @@ Personal site for Kayode "Kay" Kolawole. One person, two sides: a software engin
 **Same Kay, turned over. Pick a side.** (This echoes a line on the OrderUp site, which Kay built: "the same object, turned over. Pick your side.")
 
 - The landing (`/`) is a split screen: blueprint (engineer) on the left, ember (kreative) on the right, so first-time visitors see two sides at a glance.
-- One particle mark floats in the centre and turns over as you lean (igloo-style dissolve and re-form): `</>` on the engineer side, a camera on the kreative side. Halfway through the turn, edge on to the seam, the particles stand up as the K. The K is the hinge, not the hero (Kay is unsure about its weight; keep it small and brief). Particles left of the seam render as cyan pixels, right of it as warm bokeh. The seam slides toward whichever side is showing.
+- One particle mark floats in the centre and turns over as you lean (igloo-style dissolve and re-form): `</>` on the engineer side, a camera on the kreative side. Halfway through the turn, edge on to the seam, the particles stand up as the framed K, the logo, coloured by its own parts (cyan left, gold right, the rec red dot). The K is the hinge, not the hero (Kay is unsure about its weight; keep it small and brief). Particles left of the seam render as cyan pixels, right of it as warm bokeh. The seam slides toward whichever side is showing.
 - Cursor: left third `</>`, middle the K, right third camera. Mobile: tilt the phone to turn (swipe if motion is off), then tap. Left alone it loops K, `</>`, K, camera. Clicking a side lets the mark go, outer edge first, each particle curling off and shrinking as it glides away, and routes to `/engineer` or `/kreative` as the last of it clears.
 - The screen is a window onto a wider world, on phones and desktop alike (on desktop the cursor leans: toward a side turns the mark, on toward the edge goes further out): leaning pans it, the mark steps aside, and leaning further keeps panning, slowly, out to three times as far. Pieces of each side sit out in that world at different depths (closer ones bigger and faster, distant ones smaller, slower and dimmer) and fade in as the view reaches them, then back out on the way back (engineer: code, a CV stat, availability, a live GMT clock, a drawing title block; kreative: REC timecode, a photo of Kay, taglines, Instagram). Copy in `landingPeek`, placement in `Peek.tsx`. A tiny gauge at the top centre shows the lean, as a phone leaning with the real one on phones and a mouse on desktop. The photo is a PLACEHOLDER silhouette until `landingPeek.kreative.photo` is set.
-- Headline: "KAY THE" (mono, full cream) on its own line above the decoding word, ENGINEER (Martian Mono) or *kreative* (Fraunces italic). At the K it scrambles to "..." (mono), and the name decodes again on whichever side the mark turns to. Top left is Kay's name, top right is "kaythekreative". No CV or email links on the landing: those live inside each side.
-- Both sides carry a "turn it over" switch to the other side. Every turn-over link (the nav pill, the footer's "Now meet Kay the...", the about card) is a `TurnLink`, and plays the particle flip (`TurnOver`, in the root layout) from where it was clicked: the particles stream into this side's mark, turn over through the K while the ground turns behind a sliding seam (cyan pixels left of it, warm light right of it), and glide off to show the other page. Reduced motion just goes to the page.
-- The nav's K (top left of each side) is the K in particles (`ParticleK`), swaying and breathing; pointing at it loosens the particles for a moment.
+- Headline: "KAY THE" (mono, full cream) on its own line above the decoding word, ENGINEER (Martian Mono) or *kreative* (Fraunces italic). At the K it scrambles to "..." (mono), and the name decodes again on whichever side the mark turns to. These are retired names, kept until Kay picks a new headline from the sketches at `/sketches/headline` (local only). Top left is Kay's name, top right the two-colour kaythekreative wordmark. No CV or email links on the landing: those live inside each side.
+- Both sides carry a "turn it over" switch to the other side. Every turn-over link (the nav pill, the footer's "Now meet the...", the about card) is a `TurnLink`, and plays the particle flip (`TurnOver`, in the root layout) from where it was clicked: the particles stream into this side's mark, turn over through the K while the ground turns behind a sliding seam (cyan pixels left of it, warm light right of it), and glide off to show the other page. Reduced motion just goes to the page.
+- The nav (top left of each side) has the logo, then Kay and the side's plain label (Software engineer, Photographer and filmmaker), and the light or dark switch.
+- At the foot of each side, under the socials: the kit's frame-lands loop for that side, then the main line, its pairs changing together.
 
 ## Kay's decisions (don't relitigate without asking)
 
@@ -33,13 +34,13 @@ Personal site for Kayode "Kay" Kolawole. One person, two sides: a software engin
 1. **Spotify Wrapped "Your listening place" story.** A slow, handheld camera move through a real candlelit place. Song cards with glowing gradient rims sit pinned in the 3D scene and drift past at different depths as the camera moves. Big title at the top ("A table for two, five minutes early"). A "Because you listened to **x** and **y**. Intimate." caption at the bottom, with a "Share this story" pill and a "Next" arrow.
    - Used for: the kreative side's "My kreative place" (on `redesign/kreative`) and the planned **Kay Wrapped 2026** year-in-review.
 2. **igloo.inc footer socials.** A particle sculpture on a pedestal that dissolves and re-forms into each social logo. The label sits in a corner-bracket frame, scrambling into the next name, with the neighbours faded either side.
-   - Used for: `SocialMorph.tsx`. The K is the "mascot" shape.
+   - Used for: `SocialMorph.tsx`. The framed K, the logo, is the "mascot" shape.
 
 ## Structure
 
 ```
 src/app/page.tsx              landing → components/landing/Landing.tsx
-src/app/engineer/page.tsx     drawing sheets on a fixed grid: cover (Kay's name typing out as Kay forms in particles, a cycling verb,
+src/app/engineer/page.tsx     drawing sheets on a fixed grid: cover ("Kay" typing out (Kay may bring back "Kayode Kolawole": engineerHero.name) as Kay forms in particles, a cycling verb,
                               Kay small with his stats down a dimension line beside him, title block), work (equal cards, ending on a
                               blank sheet), experience (callouts on a dimension line) with
                               tools and education folded shut until clicked, hire (schedule table), contact (request for build)
@@ -65,19 +66,23 @@ src/app/kreative/shoot-day/   DRAFT of the kreative side as a shoot day, the sec
                               Story hero, viewfinder intro, contact sheet, clapperboards, call sheet. Copy in `shootDay` (content.ts)
 src/app/robots.ts, sitemap.ts for search engines. The sitemap lists the three pages, never /old or the hidden kreative pages
 src/app/not-found.tsx, error.tsx  an address that isn't on the site (404 torn down the seam) and a page that broke
-                              (the K torn and pulled apart). Both stand on the landing's seam (components/site/Seam.tsx)
+                              (the logo torn and pulled apart). Both stand on the landing's seam (components/site/Seam.tsx)
+src/app/sketches/headline/    LOCAL ONLY (a 404 in the live build): sketches A, B and C for the landing's new headline
+src/app/icon.svg, icon1.png, apple-icon.png, manifest.ts   the kit's icons and the web app manifest
+public/brand/                 the logo kit's files the site uses, with the kit's own names. The whole kit is Kay's (see "The brand")
 public/old/                   the old portfolio, a static export served at /old (see "The old site")
-src/app/opengraph-image.tsx   social preview image
+src/app/opengraph-image.tsx   social preview image: the kit's both-sides frame-lands lockup over the two grounds
 src/lib/content.ts            ALL copy and data. Edit here first.
-src/lib/shapes.ts             particle shapes (Lucide outlines, the K, and marks: code, camera)
-src/lib/kGeometry.ts          the solid geometric K path (social preview image)
+src/lib/shapes.ts             particle shapes (Lucide outlines, marks: code, camera) and sampleLogo (the logo's own paths, in parts)
+src/lib/brand.ts              the brand's colours as hex, dark and light, for canvases and the preview image
+src/lib/theme.ts              isLight() and the canvases' particle tones in both modes
 src/components/landing/       Landing.tsx (canvas rAF loop, no re-renders), kit.tsx (headline, chrome, helpers),
                               tilt.ts (phone tilt against gravity), Peek.tsx (the pieces of each side's world)
 src/components/SocialMorph.tsx   "Find me elsewhere": the socials as particle sculptures on a turntable (socialTable.ts), the one
                                  in focus big in the middle, its neighbours small either side; next brings one forward
 src/components/ScrambleText.tsx  decode text effect
 src/components/engineer/      GtqrMock, WorkGrid (project cards and detail view), SheetTransition (sheet change), CursorTrail,
-                              TypedLine (the hero's name line), VerbCycle (build, create, code), Mark (the mustard highlighter),
+                              TypedLine (the hero's name line), VerbCycle (build, create, code), Mark (the gold highlighter),
                               AboutKay (Kay small in the hero with a detail callout A; click and the particles fly out to form him
                               at full size in the about card, Detail A; /engineer#about opens it), portrait.ts (the particle engine both use),
                               ParticlePortrait (the small figure: Kay's face in cyan pixels; turns on one axis toward the cursor, kept to
@@ -100,18 +105,33 @@ src/components/kreative/final/   FocusHero: the viewfinder, a frame inside the p
                               square, which shows its set's first picture once there is one). The pills glide from the story to the
                               page with React's ViewTransition (styles in src/app/kreative/wip.css)
 src/components/kreative/shoot/   the shoot day: StoryScene (places tapped through like a Spotify story), Viewfinder (tap to focus),
-                              ContactSheet (film strips, picks circled in grease pencil, the loupe), FramePicture (a frame, or its
+                              ContactSheet (film strips, picks circled in rec red, the loupe), FramePicture (a frame, or its
                               drawn placeholder), Slates (offers as clapperboards), CallSheet (the booking form; golden hour for
                               Banjul worked out in src/lib/goldenHour.ts)
-src/components/site/          SideNav, ParticleK (the nav's K), SectionNav (sliding marker), ContactForm (Formspree), SiteFooter,
-                              TurnLink and TurnOver (the particle flip to the other side), Seam (the 404 and error pages' ground)
+src/components/site/          Logo (every use of the kit: the logo, the wordmark, the frame-lands loops), SideNav, SectionNav
+                              (sliding marker), ContactForm (Formspree), SiteFooter, FrameLands and MainLine (the footer's sign-off),
+                              ThemeSwitch (light or dark), TurnLink and TurnOver (the particle flip to the other side), Seam (the 404
+                              and error pages' ground)
 ```
+
+## The brand
+
+Kay's brand brief and logo kit (December 2026) are the source; see the memory note on where they live. In short:
+
+- **kaythekreative** is the brand on both sides. The sides' lines: **The Kreative Engineer** and **Kreative with a K**. Plain labels: Software engineer, Photographer and filmmaker. Kay is the person; Kayode Kolawole only where formal (the © line, the about card's "on paper"). Retired: Kay the Engineer, KayTheEngineer, Kay the kreative.
+- **The logo** is the framed K, always framed, never redrawn: use the kit's files through `<Logo variant="..."/>`. The small cut from 32 to 47px, the large from 48px, nothing under 32px. Never beside a separate copy of the name: use a frame-lands version instead. Clear space: a quarter of the frame's height.
+- **The main line:** "I build things that work and frame things that matter." (`taglines.landing`, `mainLine`). Its pairs (things/things, products/memories, websites/moments, apps/stories) change every 2.5s; reduced motion keeps the first, screen readers get the one sentence.
+- **The place line:** "Africa-based, currently in The Gambia and open to remote work." (`person.place`)
+- Contact subjects: [Build] and [Kreate].
+- Retired colours (gone from the site, /old aside): mustard `#d4a935`, the off-whites `#e9edf1` and `#f5e8da`, coral `#ff7a4d`, the old REC red `#ff3b2e`, grease pencil `#f0432c`.
 
 ## Design system
 
-- **Engineer:** graphite `#0b0d0f`, blueprint grid (`.blueprint`), cyan accent `#6fd3ff`, Martian Mono for display and labels. Highlighter mustard `#d4a935` (`eng-mark`; it began as a neon `#ffe45c`, which read too bright, and Kay chose mustard over a softer yellow and saffron) brightens it: the checker's highlighter going over the drawing. Use it for one highlighted phrase per sheet (`Mark`), the calls to act, the sheet numbers and a few small marks. Cyan stays the drawing itself. Motifs: drawing title block, dimension lines, sheet numbers, snapping crosshair. Readability: text never sits straight on the grid. It sits on solid plates sized to it (cards, a schedule table, callouts, chips, the form), so the grid stays visible around the words; big headings get a soft clearing. Each sheet reads its own way: avoid one repeated block treatment.
-- **Kreative:** ember `#170c08`, film grain (`.grain`), coral `#ff7a4d` and gold `#f2b562`, Fraunces italic with the SOFT axis. Motifs: light leaks, viewfinder, REC timecode, glowing chips (`.chip-rim`). In the shoot-day draft, red grease pencil `#f0432c` (`kre-pencil`) does for this side what the mustard highlighter does for the engineer: it marks Kay's picks, and the stamp.
-- **Shared:** cream `#f3ede4` for the K. Instrument Sans for body text.
+- **Engineer:** graphite `#0b0d0f`, blueprint grid (`.blueprint`), cyan accent `#6fd3ff`, Martian Mono for display and labels. The highlighter, gold `#f2b562` (`eng-mark`; the brand retired the mustard `#d4a935` for the gold the two sides share), brightens it: the checker's highlighter going over the drawing. Use it for one highlighted phrase per sheet (`Mark`), the calls to act, the sheet numbers and a few small marks. Cyan stays the drawing itself. Motifs: drawing title block, dimension lines, sheet numbers, snapping crosshair. Readability: text never sits straight on the grid. It sits on solid plates sized to it (cards, a schedule table, callouts, chips, the form), so the grid stays visible around the words; big headings get a soft clearing. Each sheet reads its own way: avoid one repeated block treatment.
+- **Kreative:** ember `#170c08`, film grain (`.grain`), gold `#f2b562`, Fraunces italic with the SOFT axis at 100 (set once in `@theme`, so every `font-serif` has it). Motifs: light leaks, viewfinder, REC timecode, glowing chips (`.chip-rim`). Rec red `#ff5e3e` (`rec`) is for marks only (the REC dot, the logo's dot, warm light), never text. Kay likes a little cyan on this side, kept faint: the left corners of the viewfinders and the booking cards (square, cyan; the right ones round, gold, as in the logo), the thirds, the chips' rims, the full Kay card's blueprint.
+- **Shared:** cream `#f3ede4` for the main text on dark. Instrument Sans for body text. Graphite `#0b0d0f` (`graphite`) is for words on the gold band, in both modes.
+- **Type roles** (`@utility` in `globals.css`, from the brief): `type-label` (mono 11px, 0.18em), `type-body` (17/27), `type-eng-h1` (40/48), `type-eng-h2` (24/32), `type-eng-display` (the big cover and contact headings), `type-kre-h1` (64/66), `type-kre-h2` (36/42). Use them before a size of your own.
+- **Light mode:** dark is the default; the switch in the nav and beside the landing's pause remembers light (`localStorage` "theme", `data-theme="light"` on `<html>`, put back before the first paint). Engineering on cool paper `#edf0f2`, photo and film on cream `#f3ede4`, text ink `#0b0d0f`, faded text grey `#5f6770`, accents deep cyan `#0071a3` and deep gold `#995c09`; gold stays for bands only, rec red for marks only. It is the same tokens with light values, so a new piece that uses the tokens works in both. A `.stay-dark` piece keeps the dark values (the viewfinders, My kreative place). Canvases ask `isLight()` each frame. The drafts (/kreative/first, /kreative/shoot-day) and /old have no light mode.
 - Fonts are self-hosted in `src/app/fonts` via `next/font/local`.
 - Keep custom CSS classes inside `@layer components` in `globals.css`, or they override Tailwind utilities. The hidden kreative pages' own classes are in `src/app/kreative/wip.css` (same layer), loaded only by those pages so the public ones stay light.
 - Respect `prefers-reduced-motion` everywhere. The landing also has a pause beside its hint (`getStill` in `kit.tsx`, remembered between visits): it stops the mark turning by itself, its sway, the light leaks, the grain and the timecode. Anything new there that loops by itself should stop with it (`[data-still]` in `globals.css`). Keep pages light: many visitors are on mobile data in West Africa.

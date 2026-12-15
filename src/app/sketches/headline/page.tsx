@@ -9,7 +9,8 @@ import HeadlineC from "./HeadlineC";
  * for the live site. The current "KAY THE / ENGINEER / kreative" uses retired names. Each sketch keeps
  * its case and scale: a small mono line, then the big word or words.
  */
-export const metadata: Metadata = { title: "Headline sketches", robots: { index: false, follow: false } };
+export const metadata: Metadata =
+  process.env.NODE_ENV === "production" ? {} : { title: "Headline sketches", robots: { index: false, follow: false } };
 
 const top = "font-mono text-[clamp(15px,1.55vw,22px)] font-medium uppercase leading-none tracking-[0.32em]";
 const eng = "font-mono text-[clamp(26px,6vw,92px)] font-medium uppercase leading-none tracking-[-0.06em]";
