@@ -378,7 +378,7 @@ export default function Landing() {
             const r = (clamp(+g, -TILT_FAR, TILT_FAR) * Math.PI) / 180;
             const end = `${(32 + 18 * Math.sin(r)).toFixed(2)} ${(22 - 18 * Math.cos(r)).toFixed(2)}`;
             arc.setAttribute("d", Math.abs(+g) < 0.5 ? "" : `M32 4A18 18 0 0 ${r > 0 ? 1 : 0} ${end}`);
-            arc.setAttribute("stroke", r < 0 ? "#6fd3ff" : "#ff7a4d");
+            arc.style.stroke = r < 0 ? "var(--color-eng-accent)" : "var(--color-kre-gold)";
           }
         }
       }
@@ -646,14 +646,14 @@ export default function Landing() {
         <div className="grain absolute inset-y-0 right-0 w-screen overflow-hidden bg-kre-bg">
           {/* the kreative world pans like the engineer one; the vignette and grain stay put, like the lens */}
           <div aria-hidden className="absolute inset-0 will-change-transform" style={{ transform: "translate3d(var(--pan), 0, 0)" }}>
-            <span className="leak" style={{ left: "55%", top: "8%", width: "36vw", height: "36vw", background: "#ff7a4d", ["--dur" as string]: "17s" }} />
-            <span className="leak" style={{ left: "72%", top: "50%", width: "28vw", height: "28vw", background: "#f2b562", ["--dur" as string]: "21s", ["--dx" as string]: "-10vw" }} />
+            <span className="leak" style={{ left: "55%", top: "8%", width: "36vw", height: "36vw", background: "var(--color-rec)", ["--dur" as string]: "17s" }} />
+            <span className="leak" style={{ left: "72%", top: "50%", width: "28vw", height: "28vw", background: "var(--color-kre-gold)", ["--dur" as string]: "21s", ["--dx" as string]: "-10vw" }} />
             {/* further out: soft, still glows (no blur filter, so they cost nothing to pan) */}
             <div
               className="absolute inset-y-0 left-full w-[200vw]"
               style={{
                 background:
-                  "radial-gradient(30vw 22vh at 14% 26%, rgb(255 122 77 / 0.2), transparent 70%), radial-gradient(28vw 20vh at 46% 68%, rgb(242 181 98 / 0.16), transparent 70%), radial-gradient(34vw 26vh at 82% 34%, rgb(255 122 77 / 0.15), transparent 70%)",
+                  "radial-gradient(30vw 22vh at 14% 26%, color-mix(in srgb, var(--color-rec) 20%, transparent), transparent 70%), radial-gradient(28vw 20vh at 46% 68%, color-mix(in srgb, var(--color-kre-gold) 16%, transparent), transparent 70%), radial-gradient(34vw 26vh at 82% 34%, color-mix(in srgb, var(--color-rec) 15%, transparent), transparent 70%)",
               }}
             />
           </div>
@@ -699,8 +699,8 @@ export default function Landing() {
         <svg viewBox="0 0 64 26" className="h-[26px] w-16 overflow-visible md:h-[32px] md:w-[79px]" fill="none" strokeLinecap="round">
           <path d="M18.21 10.43A18 18 0 0 1 45.79 10.43" stroke="rgb(243 237 228 / 0.2)" strokeWidth="1" />
           <path d="M28.25 6.96L27.28 3.08M35.75 6.96l.97-3.88" stroke="rgb(243 237 228 / 0.45)" strokeWidth="1" />
-          <circle cx="20.92" cy="7.82" r="1.4" fill="#6fd3ff" />
-          <circle cx="43.08" cy="7.82" r="1.4" fill="#ff7a4d" />
+          <circle cx="20.92" cy="7.82" r="1.4" className="fill-eng-accent" />
+          <circle cx="43.08" cy="7.82" r="1.4" className="fill-kre-gold" />
           <path ref={gaugeArcRef} d="" strokeWidth="1.5" />
           <g ref={gaugeNeedleRef} stroke="#f3ede4">
             <g className={tiltLive ? "" : "md:hidden"}>

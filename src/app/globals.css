@@ -18,27 +18,32 @@
   --font-sans: var(--font-instrument), system-ui, sans-serif;
   --font-serif: var(--font-fraunces), Georgia, serif;
 
-  /* KayTheEngineer: graphite and blueprint */
-  --color-eng-bg: #0b0d0f;
-  --color-eng-raise: #121519;
-  --color-eng-ink: #e9edf1;
-  --color-eng-dim: #8a939c;
-  --color-eng-line: rgb(233 237 241 / 0.08);
-  --color-eng-accent: #6fd3ff;
-  /* the checker's highlighter: the human marks on the drawing (Mark.tsx, calls to act), in
-     mustard rather than a neon yellow */
-  --color-eng-mark: #d4a935;
+  /* The brand's colours (the brief and logo kit, December 2026). Light mode swaps these values
+     (see [data-theme="light"] below), so components use the tokens and never a value of their own. */
 
-  /* kaythekreative: ember and candlelight */
-  --color-kre-bg: #170c08;
-  --color-kre-raise: #22130d;
-  --color-kre-ink: #f5e8da;
-  --color-kre-dim: #b39a86;
-  --color-kre-accent: #ff7a4d;
-  --color-kre-gold: #f2b562;
-  --color-kre-pencil: #f0432c; /* the grease pencil on the contact sheet, and the stamp */
+  /* Engineering: graphite and blueprint */
+  --color-eng-bg: #0b0d0f; /* graphite */
+  --color-eng-raise: #121519; /* cards and plates */
+  --color-eng-ink: #f3ede4; /* cream */
+  --color-eng-dim: #8a939c; /* grey: secondary text */
+  --color-eng-line: rgb(243 237 228 / 0.08);
+  --color-eng-line-fine: rgb(243 237 228 / 0.035);
+  --color-eng-accent: #6fd3ff; /* cyan: lines, links, the drawing */
+  /* the checker's highlighter: gold, as a band under graphite words (Mark.tsx, calls to act) */
+  --color-eng-mark: #f2b562;
 
-  --color-cream: #f3ede4;
+  /* Photo and film: ember and candlelight */
+  --color-kre-bg: #170c08; /* ember */
+  --color-kre-raise: #22130d; /* cards */
+  --color-kre-ink: #f3ede4; /* cream */
+  --color-kre-dim: #b39a86; /* grey: secondary text */
+  --color-kre-gold: #f2b562; /* gold: the side's accent, lines and links */
+
+  /* Rec red: the logo's recording dot, the REC light, and photo and film's marker. Markers are
+     rare: one thing at a time. */
+  --color-rec: #ff5e3e;
+
+  --color-cream: #f3ede4; /* names and main text, shared */
 
   --ease-hinge: cubic-bezier(0.76, 0, 0.24, 1);
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
@@ -85,7 +90,7 @@ body {
 }
 
 .kreative ::selection {
-  background: var(--color-kre-accent);
+  background: var(--color-kre-gold);
   color: var(--color-kre-bg);
 }
 
@@ -101,8 +106,8 @@ body {
     background-image:
       linear-gradient(var(--color-eng-line) 1px, transparent 1px),
       linear-gradient(90deg, var(--color-eng-line) 1px, transparent 1px),
-      linear-gradient(rgb(233 237 241 / 0.035) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(233 237 241 / 0.035) 1px, transparent 1px);
+      linear-gradient(var(--color-eng-line-fine) 1px, transparent 1px),
+      linear-gradient(90deg, var(--color-eng-line-fine) 1px, transparent 1px);
     background-size: 240px 240px, 240px 240px, 24px 24px, 24px 24px;
     background-position: -1px -1px;
   }
@@ -148,10 +153,10 @@ body {
     animation-play-state: paused !important;
   }
 
-  /* Spotify-style glowing chip rim */
+  /* Spotify-style glowing chip rim, in gold and rec red with a touch of cyan at its tail */
   .chip-rim {
     position: relative;
-    background: rgb(20 10 8 / 0.82);
+    background: color-mix(in srgb, var(--color-kre-bg) 82%, transparent);
     border-radius: 14px;
   }
   .chip-rim::before {
@@ -160,7 +165,7 @@ body {
     inset: -1.5px;
     border-radius: 15.5px;
     padding: 1.5px;
-    background: linear-gradient(120deg, #c98bff, #ff7a4d 45%, #b9f27c);
+    background: linear-gradient(120deg, var(--color-kre-gold), var(--color-rec) 55%, var(--color-eng-accent));
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
@@ -172,7 +177,7 @@ body {
     inset: 6px -6px -10px;
     z-index: -1;
     border-radius: 18px;
-    background: linear-gradient(120deg, #c98bff, #ff7a4d 45%, #b9f27c);
+    background: linear-gradient(120deg, var(--color-kre-gold), var(--color-rec) 55%, var(--color-eng-accent));
     filter: blur(16px);
     opacity: 0.45;
   }
@@ -310,20 +315,20 @@ body {
   /* Engineer: the Available light in the title block, beeping: a faint square pulse goes out
      from it every few seconds, like a status light on a panel. */
   .beep {
-    box-shadow: 0 0 6px rgb(212 169 53 / 0.6);
+    box-shadow: 0 0 6px color-mix(in srgb, var(--color-eng-mark) 60%, transparent);
     animation: beep 2.6s ease-out infinite;
   }
   @keyframes beep {
     0% {
       box-shadow:
-        0 0 0 0 rgb(212 169 53 / 0.4),
-        0 0 6px rgb(212 169 53 / 0.7);
+        0 0 0 0 color-mix(in srgb, var(--color-eng-mark) 40%, transparent),
+        0 0 6px color-mix(in srgb, var(--color-eng-mark) 70%, transparent);
     }
     55%,
     100% {
       box-shadow:
-        0 0 0 5px rgb(212 169 53 / 0),
-        0 0 6px rgb(212 169 53 / 0.5);
+        0 0 0 5px transparent,
+        0 0 6px color-mix(in srgb, var(--color-eng-mark) 50%, transparent);
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -429,12 +434,12 @@ body {
 }
 @keyframes edge-arrive {
   from {
-    background-color: rgb(111 211 255 / 0.9);
-    box-shadow: 0 0 16px rgb(111 211 255 / 0.5);
+    background-color: color-mix(in srgb, var(--color-eng-accent) 90%, transparent);
+    box-shadow: 0 0 16px color-mix(in srgb, var(--color-eng-accent) 50%, transparent);
   }
 }
 @keyframes tag-arrive {
-  from { text-shadow: 0 0 14px rgb(111 211 255 / 0.9); }
+  from { text-shadow: 0 0 14px color-mix(in srgb, var(--color-eng-accent) 90%, transparent); }
 }
 /* the cursor at the end of the engineer hero's name line (TypedLine.tsx) */
 @keyframes caret {

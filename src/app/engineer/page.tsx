@@ -59,7 +59,7 @@ function Sheet({ id, n, label, className = "", children }: { id: string; n: stri
       {/* the sheet's edge: its number, a trim line, and where it sits in the set, in yellow */}
       <div className="mb-10 flex items-center gap-3 font-mono uppercase md:gap-4">
         <p className="sheet-tag bg-eng-bg px-2.5 py-1.5 text-[11px] tracking-[0.22em] text-eng-accent md:text-[13px]">
-          Sheet {n} <span className="text-eng-ink/60">· {label}</span>
+          Sheet {n} <span className="text-eng-dim">· {label}</span>
         </p>
         <span aria-hidden className="sheet-edge h-[2px] flex-1 bg-eng-accent/25" />
         <p aria-hidden className="flex items-baseline gap-2 border border-eng-mark/50 bg-eng-bg px-3 py-1 text-eng-mark">
@@ -311,7 +311,7 @@ export default function EngineerPage() {
             </div>
             {engineerOffers.map((o) => (
               <article key={o.code} className="group grid border-b border-eng-line transition last:border-b-0 hover:bg-eng-raise md:grid-cols-[84px_1fr_190px]">
-                <p className="px-5 pt-6 font-mono text-4xl font-medium tracking-[-0.06em] text-transparent transition-colors [-webkit-text-stroke:1px_rgb(111_211_255/0.7)] group-hover:text-eng-mark group-hover:[-webkit-text-stroke:1px_var(--color-eng-mark)] md:border-r md:border-eng-line md:py-7">
+                <p className="px-5 pt-6 font-mono text-4xl font-medium tracking-[-0.06em] text-transparent transition-colors [-webkit-text-stroke:1px_color-mix(in_srgb,var(--color-eng-accent)_70%,transparent)] group-hover:text-eng-mark group-hover:[-webkit-text-stroke:1px_var(--color-eng-mark)] md:border-r md:border-eng-line md:py-7">
                   {o.code}
                 </p>
                 <div className="px-5 py-4 md:border-r md:border-eng-line md:py-7">

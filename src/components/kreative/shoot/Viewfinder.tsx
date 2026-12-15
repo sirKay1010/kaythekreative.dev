@@ -169,7 +169,7 @@ export default function Viewfinder() {
 
           <div className="absolute inset-x-10 top-9 flex items-center justify-between md:inset-x-16 md:top-12">
             <span className="flex items-center gap-2">
-              <span className="vf-rec size-2.5 rounded-full bg-[#ff3b2e]" />
+              <span className="vf-rec size-2.5 rounded-full bg-[#ff5e3e]" />
               Rec
               <span ref={code} className="ml-1 tabular-nums">00:00:12:08</span>
             </span>
@@ -205,7 +205,7 @@ export default function Viewfinder() {
           {/* the exposure meter, its needle never quite still */}
           <svg aria-hidden viewBox="0 0 120 18" className="hidden h-[18px] w-[120px] overflow-visible sm:block">
             {Array.from({ length: 13 }, (_, i) => (
-              <rect key={i} x={i * 9.6 + 1.8} y={i % 3 === 0 ? 0 : 3} width="1.4" height={i % 3 === 0 ? 8 : 5} fill="#f5e8da" opacity={i === 6 ? 1 : 0.65} />
+              <rect key={i} x={i * 9.6 + 1.8} y={i % 3 === 0 ? 0 : 3} width="1.4" height={i % 3 === 0 ? 8 : 5} fill="#f3ede4" opacity={i === 6 ? 1 : 0.65} />
             ))}
             <path className="vf-needle" d="M60 11l3.6 6h-7.2z" fill="#f2b562" />
           </svg>

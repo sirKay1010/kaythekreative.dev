@@ -196,8 +196,11 @@ export default function FocusHero() {
     aim.current(i >= 0 ? { on: "word", i } : over(body.current) ? { on: "body" } : inPicture() ?? { on: "dark", x: e.clientX - o.left, y: e.clientY - o.top });
   };
 
-  const corner = "absolute size-7 border-kre-ink/80 md:size-11";
-  const line = "absolute bg-kre-ink/[0.09]";
+  // the frame's marks are the logo's: square crop marks in cyan on the left, round brackets in gold on the right
+  const corner = "absolute size-7 md:size-11";
+  const left = "border-eng-accent/75";
+  const right = "border-kre-gold/85";
+  const line = "absolute bg-eng-accent/[0.1]"; // the thirds, a camera's grid in faint cyan
 
   return (
     <section ref={root} onClick={onTap} className="grain relative h-svh min-h-[600px] cursor-crosshair overflow-hidden bg-[#0f0705] text-kre-ink">
@@ -213,12 +216,12 @@ export default function FocusHero() {
       <div aria-hidden className="pointer-events-none absolute inset-0 z-20 font-mono text-[10px] text-kre-ink/85 md:text-[11px]">
         <div className={FRAME}>
           <div className="absolute inset-3 md:inset-5">
-            <span className={`${corner} left-0 top-0 border-l-2 border-t-2`} />
-            <span className={`${corner} right-0 top-0 border-r-2 border-t-2`} />
-            <span className={`${corner} bottom-0 left-0 border-b-2 border-l-2`} />
-            <span className={`${corner} bottom-0 right-0 border-b-2 border-r-2`} />
+            <span className={`${corner} ${left} left-0 top-0 border-l-2 border-t-2`} />
+            <span className={`${corner} ${right} right-0 top-0 rounded-tr-xl border-r-2 border-t-2`} />
+            <span className={`${corner} ${left} bottom-0 left-0 border-b-2 border-l-2`} />
+            <span className={`${corner} ${right} bottom-0 right-0 rounded-br-xl border-b-2 border-r-2`} />
             <span className="absolute left-4 top-4 flex items-center gap-2 md:left-6 md:top-6">
-              <span className="vf-rec size-2.5 rounded-full bg-[#ff3b2e]" />
+              <span className="vf-rec size-2.5 rounded-full bg-rec" />
               REC
               <span ref={code} className="ml-1 tabular-nums">00:00:12:08</span>
             </span>
@@ -233,7 +236,7 @@ export default function FocusHero() {
               {/* the exposure meter, its needle never quite still */}
               <svg viewBox="0 0 120 18" className="h-[18px] w-[120px] overflow-visible">
                 {Array.from({ length: 13 }, (_, i) => (
-                  <rect key={i} x={i * 9.6 + 1.8} y={i % 3 === 0 ? 0 : 3} width="1.4" height={i % 3 === 0 ? 8 : 5} fill="#f5e8da" opacity={i === 6 ? 1 : 0.65} />
+                  <rect key={i} x={i * 9.6 + 1.8} y={i % 3 === 0 ? 0 : 3} width="1.4" height={i % 3 === 0 ? 8 : 5} className="fill-kre-ink" opacity={i === 6 ? 1 : 0.65} />
                 ))}
                 <path className="vf-needle" d="M60 11l3.6 6h-7.2z" fill="#f2b562" />
               </svg>

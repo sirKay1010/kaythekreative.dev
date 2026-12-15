@@ -169,10 +169,10 @@ export function KreativeWorld({ timecodeRef }: { timecodeRef: Ref<HTMLSpanElemen
       {/* beside the mark: the viewfinder, recording */}
       <Bit side="kreative" spot={{ at: 1, c: 0.4, z: 1, y: 40, yd: 40, gone: 1.1, goneD: 1.6 }} className="brackets px-3 py-2.5 font-mono text-[8px] tracking-[0.14em] text-kre-gold/60">
         <span className="flex items-center gap-1.5 text-kre-ink/85">
-          <Dot className="bg-kre-accent shadow-[0_0_6px_#ff7a4d]" />
+          <Dot className="bg-rec shadow-[0_0_6px_var(--color-rec)]" />
           REC
         </span>
-        <span ref={timecodeRef} className="mt-1.5 block tabular-nums tracking-[0.04em] text-kre-ink/55">
+        <span ref={timecodeRef} className="mt-1.5 block tabular-nums tracking-[0.04em] text-kre-dim">
           00:00:00
         </span>
       </Bit>
@@ -203,7 +203,7 @@ export function KreativeWorld({ timecodeRef }: { timecodeRef: Ref<HTMLSpanElemen
 
       <Bit side="kreative" spot={{ at: 2.2, c: 1, z: 0.8, y: 27.5, yd: 29 }} className="text-center">
         <p className="font-serif text-[22px] italic leading-none text-kre-gold [font-variation-settings:'SOFT'_100]">{p.craft}</p>
-        <p className="mt-2 font-sans text-[11px] text-kre-ink/65">{p.offers}</p>
+        <p className="mt-2 font-sans text-[11px] text-kre-dim">{p.offers}</p>
       </Bit>
 
       <Bit side="kreative" spot={{ at: 1.9, c: 0.85, z: 0.8, y: 68, yd: 71 }}>

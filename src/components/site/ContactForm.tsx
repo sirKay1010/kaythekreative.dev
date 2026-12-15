@@ -26,8 +26,8 @@ export default function ContactForm({ side }: { side: Side }) {
   const { state, onSubmit } = useFormspree((data) => `${c.prefix} ${data.get("name") ?? ""}`);
 
   const field = eng
-    ? "w-full border border-eng-line bg-eng-raise/60 px-4 py-3.5 font-mono text-sm text-eng-ink placeholder:text-eng-dim/70 focus:border-eng-accent focus:outline-none"
-    : "w-full rounded-2xl border border-kre-ink/15 bg-kre-raise/70 px-4 py-3.5 text-base text-kre-ink placeholder:text-kre-dim/70 focus:border-kre-gold focus:outline-none";
+    ? "w-full border border-eng-line bg-eng-raise/60 px-4 py-3.5 font-mono text-sm text-eng-ink placeholder:text-eng-dim focus:border-eng-accent focus:outline-none"
+    : "w-full rounded-2xl border border-kre-ink/15 bg-kre-raise/70 px-4 py-3.5 text-base text-kre-ink placeholder:text-kre-dim focus:border-kre-gold focus:outline-none";
   const label = eng ? "mb-2 block font-mono text-[11px] uppercase tracking-[0.2em] text-eng-dim" : "mb-2 block text-sm text-kre-dim";
 
   if (state === "sent") {

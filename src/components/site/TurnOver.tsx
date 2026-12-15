@@ -264,7 +264,7 @@ export default function TurnOver() {
           className="absolute inset-0 bg-kre-bg"
           style={{
             clipPath: "inset(0 0 0 var(--turn-split, 50%))",
-            backgroundImage: "radial-gradient(120% 90% at 70% 40%, rgb(255 122 77 / 0.14), transparent 60%)",
+            backgroundImage: "radial-gradient(120% 90% at 70% 40%, color-mix(in srgb, var(--color-rec) 14%, transparent), transparent 60%)",
           }}
         />
         <div className="absolute inset-y-0 w-px bg-cream/25" style={{ left: "var(--turn-split, 50%)", opacity: "var(--turn-seam, 0)" }} />

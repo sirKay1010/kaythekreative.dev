@@ -43,7 +43,7 @@ export default function SideNav({ side, home, sections = true }: { side: Side; h
             to={other}
             className={`group flex items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs transition max-[379px]:px-3 ${
               eng
-                ? "border-kre-accent/50 font-serif italic text-kre-gold hover:bg-kre-accent hover:text-kre-bg"
+                ? "border-kre-gold/50 font-serif italic text-kre-gold hover:bg-kre-gold hover:text-kre-bg"
                 : "border-eng-accent/50 font-mono uppercase tracking-[0.15em] text-eng-accent max-[379px]:tracking-[0.04em] hover:bg-eng-accent hover:text-eng-bg"
             }`}
           >

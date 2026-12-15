@@ -14,10 +14,10 @@ import { kreativeOffers } from "@/lib/content";
 
 // each corner, and which way is in
 const CORNERS = [
-  ["left-3 top-3 border-l-2 border-t-2", 1, 1],
-  ["right-3 top-3 border-r-2 border-t-2", -1, 1],
-  ["bottom-3 left-3 border-b-2 border-l-2", 1, -1],
-  ["bottom-3 right-3 border-b-2 border-r-2", -1, -1],
+  ["book-corner-l left-3 top-3 border-l-2 border-t-2", 1, 1],
+  ["right-3 top-3 rounded-tr-lg border-r-2 border-t-2", -1, 1],
+  ["book-corner-l bottom-3 left-3 border-b-2 border-l-2", 1, -1],
+  ["bottom-3 right-3 rounded-br-lg border-b-2 border-r-2", -1, -1],
 ] as const;
 
 export default function Booked() {
@@ -42,7 +42,7 @@ export default function Booked() {
             <article
               key={o.code}
               className={`book-card relative overflow-hidden rounded-3xl border p-8 md:p-10 ${
-                full ? "border-kre-accent/50 bg-[radial-gradient(120%_120%_at_100%_0%,rgb(255_122_77/0.25),transparent_60%)]" : "border-kre-ink/10 bg-kre-raise/60"
+                full ? "border-kre-gold/50 bg-[radial-gradient(120%_120%_at_100%_0%,color-mix(in_srgb,var(--color-rec)_22%,transparent),transparent_60%)]" : "border-kre-ink/10 bg-kre-raise/60"
               }`}
             >
               {full && <span aria-hidden className="book-both absolute inset-0" />}

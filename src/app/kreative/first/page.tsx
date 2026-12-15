@@ -21,7 +21,7 @@ const TONES = [
   ["#2b1a2e", "#c0566e"],
   ["#3a2a18", "#f2b562"],
   ["#1d1a16", "#9a7a5c"],
-  ["#43160f", "#ff7a4d"],
+  ["#43160f", "#ff5e3e"],
   ["#1a2024", "#6d8a96"],
 ];
 
@@ -83,7 +83,7 @@ export default function KreativeFirstPage() {
               <article
                 key={o.code}
                 className={`relative overflow-hidden rounded-3xl border p-8 transition duration-500 hover:-translate-y-1 ${
-                  full ? "border-kre-accent/50 bg-[radial-gradient(120%_120%_at_100%_0%,rgb(255_122_77/0.25),transparent_60%)]" : "border-kre-ink/10 bg-kre-raise/60"
+                  full ? "border-kre-gold/50 bg-[radial-gradient(120%_120%_at_100%_0%,rgb(255_94_62/0.25),transparent_60%)]" : "border-kre-ink/10 bg-kre-raise/60"
                 }`}
               >
                 <p className="font-serif text-6xl italic text-kre-gold/80">{o.code}</p>
@@ -100,7 +100,7 @@ export default function KreativeFirstPage() {
       <section id="contact" className="mx-auto grid max-w-7xl scroll-mt-20 gap-12 px-5 py-24 md:px-8 lg:grid-cols-[1fr_1.3fr]">
         <div>
           <h2 className="font-serif text-[clamp(44px,6vw,88px)] italic leading-[0.9] [font-variation-settings:'SOFT'_100]">
-            Let&apos;s make <span className="text-kre-accent">something.</span>
+            Let&apos;s make <span className="text-kre-gold">something.</span>
           </h2>
           <p className="mt-6 max-w-md text-kre-ink/75">
             Shoots, short films and creative direction. Tell me the moment you want to keep.

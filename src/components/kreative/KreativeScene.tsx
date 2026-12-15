@@ -9,7 +9,7 @@ const CHIP_TONES = ["#c46a3c", "#8a2c4e", "#d9a05b"];
 // [left %, top %, size px, colour, opacity, blur px]
 const BOKEH: [number, number, number, string, number, number][] = [
   [8, 34, 70, "#ffb070", 0.5, 6],
-  [17, 58, 120, "#ff7a4d", 0.25, 14],
+  [17, 58, 120, "#ff5e3e", 0.25, 14],
   [27, 30, 44, "#ffd29a", 0.6, 3],
   [36, 66, 90, "#f2b562", 0.3, 10],
   [44, 40, 28, "#fff1d6", 0.7, 2],
@@ -19,7 +19,7 @@ const BOKEH: [number, number, number, string, number, number][] = [
   [73, 54, 110, "#ff9a5a", 0.28, 12],
   [81, 28, 60, "#f2b562", 0.4, 6],
   [88, 60, 40, "#fff1d6", 0.5, 4],
-  [93, 40, 96, "#ff7a4d", 0.22, 14],
+  [93, 40, 96, "#ff5e3e", 0.22, 14],
 ];
 
 export default function KreativeScene() {

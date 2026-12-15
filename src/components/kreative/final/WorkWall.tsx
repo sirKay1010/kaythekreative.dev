@@ -96,7 +96,7 @@ export default function WorkWall({ work, set }: { work: Work; set: string | null
                     <span className="pointer-events-none absolute inset-x-3 bottom-3 flex translate-y-2 opacity-0 transition duration-500 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
                       <span className="chip-rim inline-flex flex-col px-3 py-2 text-left">
                         <span className="text-sm font-semibold text-[#ffb59a]">{s.title}</span>
-                        <span className="text-xs text-kre-ink/60">
+                        <span className="text-xs text-kre-dim">
                           {setName(s)}
                           {!s.src && " · placeholder"}
                         </span>

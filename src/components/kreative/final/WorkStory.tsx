@@ -237,7 +237,7 @@ export default function WorkStory() {
                       <Thumb cover={coverOf(here, s.id)} tone={pillTone(here.light, j)} className="size-11 max-sm:motion-reduce:size-8" />
                       <span>
                         <span className="block text-sm font-semibold text-[#ffb59a]">{s.title}</span>
-                        <span className="block text-xs text-kre-ink/60 max-sm:motion-reduce:hidden">{s.sub}</span>
+                        <span className="block text-xs text-kre-dim max-sm:motion-reduce:hidden">{s.sub}</span>
                       </span>
                       <svg viewBox="0 0 8 12" aria-hidden className="ml-1 h-3 w-2 fill-none stroke-kre-ink/60" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M1.5 1.5 6 6l-4.5 4.5" />
@@ -306,7 +306,7 @@ export default function WorkStory() {
           {paused ? <path d="M4 2.5v11l9-5.5z" /> : <path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z" />}
         </svg>
       </button>
-      {!here.video && <p className="absolute bottom-3 right-4 z-20 font-mono text-[9px] uppercase tracking-[0.2em] text-kre-ink/40">Placeholder footage</p>}
+      {!here.video && <p className="absolute bottom-3 right-4 z-20 font-mono text-[9px] uppercase tracking-[0.2em] text-kre-dim">Placeholder footage</p>}
     </section>
   );
 }

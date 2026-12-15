@@ -118,7 +118,7 @@ export function Chrome({ hint, still }: { hint: { desktop: string; mobile: strin
       </header>
       {/* The hint, and the pause beside it, like the transport on a player. With reduced motion
           nothing moves by itself, so there is nothing to pause. */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-[7svh] flex items-center justify-center font-mono text-[10px] tracking-[0.25em] text-cream/45 md:bottom-4">
+      <div className="pointer-events-none absolute inset-x-0 bottom-[7svh] flex items-center justify-center font-mono text-[10px] tracking-[0.25em] text-cream/60 md:bottom-4">
         <p>
           <span className="hidden md:inline">{hint.desktop}</span>
           <span className="md:hidden">{hint.mobile}</span>

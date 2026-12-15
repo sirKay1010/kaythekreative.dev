@@ -222,7 +222,7 @@ export default function AboutKay() {
                 <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-eng-accent">{about.kicker}</p>
                 <h2 id="about-name" className="mt-3 text-3xl leading-tight tracking-tight md:text-4xl">
                   {about.name}
-                  <span className="block text-eng-ink/60">{about.aka}</span>
+                  <span className="block text-eng-dim">{about.aka}</span>
                 </h2>
                 {about.body.map((p) => (
                   <p key={p} className="mt-4 leading-relaxed text-eng-ink/90">
@@ -256,7 +256,7 @@ export default function AboutKay() {
                   <TurnLink
                     to="kreative"
                     onTurn={settle}
-                    className="flex items-center gap-2 rounded-full border border-kre-accent/50 px-4 py-2 font-serif text-sm italic text-kre-gold transition hover:bg-kre-accent hover:text-kre-bg"
+                    className="flex items-center gap-2 rounded-full border border-kre-gold/50 px-4 py-2 font-serif text-sm italic text-kre-gold transition hover:bg-kre-gold hover:text-kre-bg"
                   >
                     ↻ {about.turnOver}
                   </TurnLink>
