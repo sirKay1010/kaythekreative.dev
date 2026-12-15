@@ -23,6 +23,20 @@ export const taglines = {
   kreative: "Kreative with a K.",
 };
 
+// The main line, moving (MainLine.tsx): its two "things" change together, in pairs, in this order.
+// Screen readers and reduced motion get the first pair only: taglines.landing.
+export const mainLine = {
+  build: "I build",
+  work: "that work and frame",
+  matter: "that matter.",
+  pairs: [
+    ["things", "things"],
+    ["products", "memories"],
+    ["websites", "moments"],
+    ["apps", "stories"],
+  ] as const,
+};
+
 // Each side's line and plain label, under the brand's one name, kaythekreative
 export const sideNames = {
   engineer: { line: "The Kreative Engineer", label: "Software engineer" },
