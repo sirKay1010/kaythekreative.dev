@@ -101,6 +101,18 @@ body {
   outline-offset: 3px;
 }
 
+/* The logo kit's files for dark and light grounds (Logo.tsx): the theme shows one. Outside the
+   layers, so they win over the img's own display utility. */
+.on-light {
+  display: none;
+}
+[data-theme="light"] .on-light {
+  display: block;
+}
+[data-theme="light"] .on-dark {
+  display: none;
+}
+
 /* ---------- Type: the brand's roles, so no component sets its own sizes ----------
    Names (kaythekreative, kay.the.kreative) come from the logo kit's SVGs (Logo.tsx), never from type.
    Display is the few big titles (the engineer cover and contact, the kreative hero): the brief's

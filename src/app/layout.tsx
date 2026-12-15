@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
-import AnimatedFavicon from "@/components/site/AnimatedFavicon";
 import TurnOver from "@/components/site/TurnOver";
 import { person, site, socials } from "@/lib/content";
 
@@ -74,7 +73,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         {children}
         <TurnOver />
-        <AnimatedFavicon />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(about) }} />
       </body>
     </html>

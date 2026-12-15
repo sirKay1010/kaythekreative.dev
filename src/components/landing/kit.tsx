@@ -1,6 +1,7 @@
 "use client";
 
 import ScrambleText from "@/components/ScrambleText";
+import Logo from "@/components/site/Logo";
 import { landingStill, person, type Side } from "@/lib/content";
 
 export const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -112,9 +113,7 @@ export function Chrome({ hint, still }: { hint: { desktop: string; mobile: strin
       <header className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between p-4 md:p-6">
         {/* Both names, one per side. CV and email live inside each side, not on the landing. */}
         <p className="type-label text-cream">{person.short}</p>
-        <p className="-mt-1 font-serif text-[17px] italic leading-none text-cream md:text-lg">
-          kaythekreative
-        </p>
+        <Logo variant="name-two-colour" alt="kaythekreative" className="h-[18px] md:h-[22px]" />
       </header>
       {/* The hint, and the pause beside it, like the transport on a player. With reduced motion
           nothing moves by itself, so there is nothing to pause. */}

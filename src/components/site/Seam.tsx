@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { person, seamLinks } from "@/lib/content";
+import Logo from "@/components/site/Logo";
 
 /*
  * The ground for the pages that aren't pages: an address that isn't on the site (not-found) and a
@@ -24,8 +25,8 @@ export default function Seam({ children }: { children: ReactNode }) {
       <span aria-hidden className="pointer-events-none absolute inset-y-0 left-1/2 w-px bg-cream/15" />
 
       <header className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-4 md:p-6">
-        <p className="font-mono text-[11px] tracking-[0.2em]">{person.name.toUpperCase()}</p>
-        <p className="-mt-1 font-serif text-[17px] italic leading-none md:text-lg">kaythekreative</p>
+        <p className="type-label">{person.short}</p>
+        <Logo variant="name-two-colour" alt="kaythekreative" className="h-[18px] md:h-[22px]" />
       </header>
 
       <div className="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 flex-col items-center px-4 text-center">

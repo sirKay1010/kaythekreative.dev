@@ -23,6 +23,12 @@ export const taglines = {
   kreative: "Kreative with a K.",
 };
 
+// Each side's line and plain label, under the brand's one name, kaythekreative
+export const sideNames = {
+  engineer: { line: "The Kreative Engineer", label: "Software engineer" },
+  kreative: { line: "Kreative with a K", label: "Photographer and filmmaker" },
+};
+
 export type SocialShape = "k" | "github" | "linkedin" | "instagram" | "youtube" | "mail";
 
 export type Social = {

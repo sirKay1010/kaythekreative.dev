@@ -1,8 +1,8 @@
 import Link from "next/link";
-import ParticleK from "./ParticleK";
+import Logo from "./Logo";
 import TurnLink from "./TurnLink";
 import SectionNav from "./SectionNav";
-import type { Side } from "@/lib/content";
+import { person, sideNames, type Side } from "@/lib/content";
 
 const LINKS: Record<Side, { href: string; label: string }[]> = {
   engineer: [
@@ -31,10 +31,14 @@ export default function SideNav({ side, home, sections = true }: { side: Side; h
       }`}
     >
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-5 md:px-8">
+        {/* the logo, small, then Kay and what Kay does on this side, as in the kit's email signature */}
         <Link href="/" className="flex items-center gap-2.5" aria-label="Back to the start">
-          <ParticleK side={side} className="-ml-1 size-7" />
-          <span className={`whitespace-nowrap ${eng ? "type-label max-[379px]:tracking-[0.12em]" : "font-serif text-lg italic max-[379px]:text-base"}`}>
-            {eng ? "Kay the Engineer" : "Kay the kreative"}
+          <Logo variant="logo" size={32} />
+          <span className="whitespace-nowrap leading-none">
+            <span className="block text-[15px] font-semibold">{person.short}</span>
+            <span className={eng ? "mt-1 block type-label leading-none text-eng-dim max-[379px]:tracking-[0.08em]" : "mt-0.5 block font-serif text-sm italic leading-none text-kre-dim max-[479px]:hidden"}>
+              {sideNames[side].label}
+            </span>
           </span>
         </Link>
         <nav className="flex items-center gap-5 md:gap-7">

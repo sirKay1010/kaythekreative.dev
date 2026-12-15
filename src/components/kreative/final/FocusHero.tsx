@@ -289,7 +289,7 @@ export default function FocusHero() {
           </a>
         </div>
       </div>
-      <ul className="pointer-events-none absolute inset-x-0 bottom-9 z-10 flex justify-center gap-x-4 font-mono text-[10px] text-kre-ink/85 md:bottom-16 lg:inset-x-auto lg:bottom-[4.25rem] lg:right-[4.5rem] lg:gap-x-5 lg:text-[11px]">
+      <ul className="pointer-events-none absolute inset-x-0 bottom-8 z-10 flex flex-wrap justify-center gap-x-4 gap-y-1 px-8 font-mono text-[10px] text-kre-ink/85 md:bottom-16 lg:inset-x-auto lg:bottom-[4.25rem] lg:right-[4.5rem] lg:gap-x-5 lg:text-[11px]">
         {hero.readout.map((r) => (
           <li key={r} className="whitespace-nowrap">{r}</li>
         ))}

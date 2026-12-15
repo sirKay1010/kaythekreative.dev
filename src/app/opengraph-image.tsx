@@ -1,12 +1,21 @@
 import { ImageResponse } from "next/og";
-import { kPath } from "@/lib/kGeometry";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { dark } from "@/lib/brand";
 
-export const alt = "Kay the Engineer, Kay the kreative";
+export const alt = "kaythekreative: The Kreative Engineer, and Kreative with a K";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default function OpengraphImage() {
-  const d = kPath(600, 120, 330, 22, 43, 52);
+// The kit's both-sides lockup: both names and their lines, with the logo at the intersection.
+// Its seam sits on the image's own, graphite on the left and ember on the right.
+const VIEW = { x: 218.25, w: 1013.91, h: 120.71, seam: 720.99 }; // from the file's viewBox
+const W = 1040;
+const H = Math.round((W * VIEW.h) / VIEW.w);
+const LEFT = Math.round(600 - ((VIEW.seam - VIEW.x) / VIEW.w) * W);
+
+export default async function OpengraphImage() {
+  const svg = await readFile(join(process.cwd(), "public/brand/frame-lands/both-sides/both-sides.svg"));
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", position: "relative" }}>
@@ -14,39 +23,14 @@ export default function OpengraphImage() {
           style={{
             width: "50%",
             height: "100%",
-            background: "#0b0d0f",
-            backgroundImage:
-              "linear-gradient(rgba(233,237,241,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(233,237,241,0.06) 1px, transparent 1px)",
+            background: dark.graphite,
+            backgroundImage: "linear-gradient(rgba(243,237,228,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(243,237,228,0.05) 1px, transparent 1px)",
             backgroundSize: "40px 40px",
-            display: "flex",
-            alignItems: "flex-end",
-            padding: 56,
-            color: "#6fd3ff",
-            fontSize: 30,
-            letterSpacing: 4,
           }}
-        >
-          KAY THE ENGINEER
-        </div>
-        <div
-          style={{
-            width: "50%",
-            height: "100%",
-            background: "radial-gradient(circle at 60% 40%, #9a4422 0%, #3a160c 55%, #170c08 100%)",
-            display: "flex",
-            alignItems: "flex-end",
-            justifyContent: "flex-end",
-            padding: 56,
-            color: "#f2b562",
-            fontSize: 36,
-            fontStyle: "italic",
-          }}
-        >
-          Kay the kreative
-        </div>
-        <svg width="1200" height="630" viewBox="0 0 1200 630" style={{ position: "absolute", left: 0, top: 0 }}>
-          <path d={d} fill="#f3ede4" />
-        </svg>
+        />
+        <div style={{ width: "50%", height: "100%", background: `radial-gradient(circle at 70% 45%, #3d1a0e 0%, ${dark.ember} 70%)` }} />
+        {/* eslint-disable-next-line jsx-a11y/alt-text -- rendered to a picture, the alt is above */}
+        <img src={`data:image/svg+xml;base64,${svg.toString("base64")}`} width={W} height={H} style={{ position: "absolute", left: LEFT, top: Math.round((630 - H) / 2) }} />
       </div>
     ),
     size,
