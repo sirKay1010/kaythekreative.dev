@@ -65,7 +65,7 @@ export default function SocialMorph({ side }: { side: Side }) {
   const curItem = items[index];
   const external = curItem.href.startsWith("http");
   const labelFont = pal.mono ? "font-mono text-sm uppercase tracking-[0.2em]" : "font-serif text-xl italic";
-  const sideFont = pal.mono ? "font-mono text-[11px] uppercase tracking-[0.2em]" : "font-serif text-base italic";
+  const sideFont = pal.mono ? "type-label" : "font-serif text-base italic";
 
   return (
     <div

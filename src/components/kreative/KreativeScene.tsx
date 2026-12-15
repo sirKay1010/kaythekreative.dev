@@ -82,7 +82,7 @@ export default function KreativeScene() {
       <div className="relative z-10 flex h-full flex-col items-center justify-between px-6 pb-10 pt-24 text-center md:pt-28">
         <div>
           <p className="text-sm text-[#ff9b7a]">Your kreative place</p>
-          <h1 className="mx-auto mt-2 max-w-[14ch] font-serif text-[clamp(36px,6vw,84px)] italic leading-[0.95] text-[#ffb59a] [font-variation-settings:'SOFT'_100]">
+          <h1 className="mx-auto mt-2 max-w-[14ch] font-serif text-[clamp(36px,6vw,84px)] italic leading-[0.95] text-[#ffb59a]">
             Golden hour, somewhere in Banjul
           </h1>
         </div>

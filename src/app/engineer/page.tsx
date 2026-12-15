@@ -74,7 +74,7 @@ function Sheet({ id, n, label, className = "", children }: { id: string; n: stri
 
 function Title({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <h2 className={`relative isolate max-w-3xl text-4xl leading-tight tracking-tight md:text-5xl ${className}`}>
+    <h2 className={`relative isolate max-w-3xl type-eng-h1 ${className}`}>
       <Clearing />
       {children}
     </h2>
@@ -88,7 +88,7 @@ function Title({ children, className = "" }: { children: ReactNode; className?: 
 function Fold({ title, count, children }: { title: string; count: string; children: ReactNode }) {
   return (
     <details className="fold group border border-eng-line bg-eng-bg">
-      <summary className="flex cursor-pointer list-none items-center gap-3 px-5 py-4 font-mono text-[11px] uppercase tracking-[0.22em] transition-colors hover:bg-eng-raise [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center gap-3 px-5 py-4 type-label transition-colors hover:bg-eng-raise [&::-webkit-details-marker]:hidden">
         <span className="flex flex-col gap-1 sm:flex-row sm:gap-3">
           <span className="text-eng-accent">{title}</span>
           <span className="text-eng-dim">{count}</span>
@@ -141,7 +141,7 @@ export default function EngineerPage() {
             ]}
           />
           {/* always three lines, whichever verb is showing */}
-          <h1 className="font-mono text-[clamp(40px,6vw,84px)] font-medium uppercase leading-[0.95] tracking-[-0.06em]">
+          <h1 className="type-eng-display uppercase">
             I <VerbCycle words={engineerHero.verbs} className="text-eng-accent" />
             <br />
             things
@@ -151,7 +151,7 @@ export default function EngineerPage() {
               work.
             </Mark>
           </h1>
-          <p className="mt-8 max-w-xl text-lg leading-relaxed text-eng-ink/90">{engineerHero.intro}</p>
+          <p className="mt-8 max-w-xl type-body text-eng-ink/90">{engineerHero.intro}</p>
           <div className="mt-10 flex flex-wrap gap-3">
             <a href="#contact" className="bg-eng-mark px-6 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.2em] text-eng-bg transition hover:bg-eng-ink">
               Start a build →
@@ -187,7 +187,7 @@ export default function EngineerPage() {
         </div>
 
         {/* drawing title block */}
-        <div className="grid grid-cols-2 border border-eng-line bg-eng-bg font-mono text-[10px] uppercase tracking-[0.18em] text-eng-dim md:grid-cols-4 lg:col-span-2">
+        <div className="grid grid-cols-2 border border-eng-line bg-eng-bg type-label text-eng-dim md:grid-cols-4 lg:col-span-2">
           {[
             ["Designed by", "K. Kolawole"],
             ["Based", person.location],
@@ -247,9 +247,9 @@ export default function EngineerPage() {
                       <span className="col-start-2 row-start-1 text-center text-[12px] tracking-[0.16em] text-eng-accent">{r.when}</span>
                     </p>
                     <div className="px-5 py-4">
-                      <h3 className="text-xl tracking-tight">{r.title}</h3>
-                      <p className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-eng-dim">{r.org}</p>
-                      <p className="mt-3 leading-relaxed text-eng-ink/90">{r.note}</p>
+                      <h3 className="type-eng-h2">{r.title}</h3>
+                      <p className="mt-0.5 type-label text-eng-dim">{r.org}</p>
+                      <p className="mt-3 type-body text-eng-ink/90">{r.note}</p>
                     </div>
                   </div>
                 </div>
@@ -265,7 +265,7 @@ export default function EngineerPage() {
             <dl className="grid gap-5 p-5 md:p-6">
               {Object.entries(stack).map(([k, v], i) => (
                 <div key={k} className="grid gap-3 md:grid-cols-[200px_1fr] md:items-start">
-                  <dt className="flex items-center gap-2 pt-1 font-mono text-[11px] uppercase tracking-[0.2em]">
+                  <dt className="flex items-center gap-2 pt-1 type-label">
                     <span className="text-eng-accent">{String(i + 1).padStart(2, "0")}</span>
                     <span className="text-eng-ink/80">{k}</span>
                     <span aria-hidden className="hidden h-px flex-1 border-t border-dashed border-eng-accent/35 md:block" />
@@ -298,13 +298,13 @@ export default function EngineerPage() {
             <Title>
               <Mark>Hire me</Mark> for the build, or for the bits nobody else wants to own.
             </Title>
-            <p className="relative isolate mt-6 max-w-sm leading-relaxed text-eng-ink/90">
+            <p className="relative isolate mt-6 max-w-sm type-body text-eng-ink/90">
               <Clearing />
               {person.availability}.
             </p>
           </div>
           <div className="border border-eng-line bg-eng-bg">
-            <div className="hidden grid-cols-[84px_1fr_190px] border-b border-eng-line font-mono text-[10px] uppercase tracking-[0.2em] text-eng-dim md:grid">
+            <div className="hidden grid-cols-[84px_1fr_190px] border-b border-eng-line type-label text-eng-dim md:grid">
               <p className="border-r border-eng-line px-5 py-3">No.</p>
               <p className="border-r border-eng-line px-5 py-3">Service and scope</p>
               <p className="px-5 py-3">Track record</p>
@@ -315,8 +315,8 @@ export default function EngineerPage() {
                   {o.code}
                 </p>
                 <div className="px-5 py-4 md:border-r md:border-eng-line md:py-7">
-                  <h3 className="text-2xl tracking-tight">{o.title}</h3>
-                  <p className="mt-2 leading-relaxed text-eng-ink/90">{o.body}</p>
+                  <h3 className="type-eng-h2">{o.title}</h3>
+                  <p className="mt-2 type-body text-eng-ink/90">{o.body}</p>
                 </div>
                 <p className="px-5 pb-6 font-mono text-[11px] uppercase leading-relaxed tracking-[0.14em] text-eng-accent md:py-7">↳ {o.proof}</p>
               </article>
@@ -330,10 +330,10 @@ export default function EngineerPage() {
         <div className="grid gap-12 lg:grid-cols-[1fr_1.3fr]">
           <div className="relative isolate">
             <Clearing />
-            <h2 className="font-mono text-[clamp(36px,5vw,72px)] font-medium uppercase leading-[0.95] tracking-[-0.06em]">
+            <h2 className="type-eng-display uppercase">
               Start a <Mark caps>build.</Mark>
             </h2>
-            <p className="mt-6 max-w-md leading-relaxed text-eng-ink/90">
+            <p className="mt-6 max-w-md type-body text-eng-ink/90">
               Tell me what you need and when you need it. Contract, remote or on-site. {taglines.engineer}
             </p>
             <a href={`mailto:${person.email}?subject=%5BBuild%5D%20`} className="mt-6 inline-block font-mono text-sm text-eng-accent underline-offset-4 hover:underline">
@@ -341,7 +341,7 @@ export default function EngineerPage() {
             </a>
           </div>
           <div className="border border-eng-line bg-eng-bg">
-            <p className="flex justify-between border-b border-eng-line px-5 py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-eng-dim">
+            <p className="flex justify-between border-b border-eng-line px-5 py-3 type-label text-eng-dim">
               <span className="text-eng-accent">RFB-001</span>
               <span>Request for build</span>
             </p>

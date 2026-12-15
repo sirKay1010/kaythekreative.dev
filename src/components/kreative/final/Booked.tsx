@@ -34,7 +34,7 @@ export default function Booked() {
 
   return (
     <section id="book" className="mx-auto max-w-7xl scroll-mt-14 px-4 py-20 md:px-8 md:py-28">
-      <h2 className="mb-12 max-w-3xl font-serif text-4xl italic leading-tight md:mb-14 md:text-6xl">What I&apos;m booked for</h2>
+      <h2 className="mb-12 max-w-3xl type-kre-h1 md:mb-14">What I&apos;m booked for</h2>
       <div ref={list} className="grid gap-4 md:grid-cols-2">
         {kreativeOffers.map((o) => {
           const full = o.code === "K";
@@ -52,8 +52,8 @@ export default function Booked() {
               <p aria-hidden className="book-letter relative font-serif text-6xl italic text-kre-gold/80">
                 {o.code}
               </p>
-              <h3 className="relative mt-4 text-2xl font-semibold tracking-tight">{o.title}</h3>
-              <p className="relative mt-3 leading-relaxed text-kre-ink/75">{o.body}</p>
+              <h3 className="relative mt-4 type-kre-h2">{o.title}</h3>
+              <p className="relative mt-3 type-body text-kre-ink/75">{o.body}</p>
               <p className="relative mt-6 font-serif text-sm italic text-kre-dim">{o.proof}</p>
             </article>
           );

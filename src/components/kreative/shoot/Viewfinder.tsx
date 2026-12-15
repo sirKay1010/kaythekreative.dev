@@ -195,7 +195,7 @@ export default function Viewfinder() {
 
         {/* ---------- the words ---------- */}
         <div className="pointer-events-none absolute inset-x-9 bottom-[7.5rem] md:inset-x-auto md:bottom-[24%] md:left-[7%] md:max-w-[30rem]">
-          <h2 className="font-serif text-[clamp(52px,7.4vw,112px)] italic leading-[0.86] tracking-[-0.02em] text-kre-ink [font-variation-settings:'SOFT'_100]">{title}</h2>
+          <h2 className="font-serif text-[clamp(52px,7.4vw,112px)] italic leading-[0.86] tracking-[-0.02em] text-kre-ink">{title}</h2>
           <p className="mt-5 max-w-[34ch] text-base leading-relaxed text-kre-ink/85 md:text-lg">{body}</p>
         </div>
 

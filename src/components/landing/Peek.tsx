@@ -197,18 +197,18 @@ export function KreativeWorld({ timecodeRef }: { timecodeRef: Ref<HTMLSpanElemen
         </figure>
       </Bit>
 
-      <Bit side="kreative" spot={{ at: 0.8, c: 0.75, z: 1.15, y: 61, yd: 64 }} className="font-serif text-[26px] italic leading-none text-kre-ink [font-variation-settings:'SOFT'_100]">
+      <Bit side="kreative" spot={{ at: 0.8, c: 0.75, z: 1.15, y: 61, yd: 64 }} className="font-serif text-[26px] italic leading-none text-kre-ink">
         {p.tagline}
       </Bit>
 
       <Bit side="kreative" spot={{ at: 2.2, c: 1, z: 0.8, y: 27.5, yd: 29 }} className="text-center">
-        <p className="font-serif text-[22px] italic leading-none text-kre-gold [font-variation-settings:'SOFT'_100]">{p.craft}</p>
+        <p className="font-serif text-[22px] italic leading-none text-kre-gold">{p.craft}</p>
         <p className="mt-2 font-sans text-[11px] text-kre-dim">{p.offers}</p>
       </Bit>
 
       <Bit side="kreative" spot={{ at: 1.9, c: 0.85, z: 0.8, y: 68, yd: 71 }}>
         <p className="font-mono text-[7.5px] uppercase tracking-[0.18em] text-kre-dim">On Instagram</p>
-        <p className="mt-1.5 font-serif text-[20px] italic leading-none text-kre-gold [font-variation-settings:'SOFT'_100]">{p.handle}</p>
+        <p className="mt-1.5 font-serif text-[20px] italic leading-none text-kre-gold">{p.handle}</p>
       </Bit>
 
       <Bit side="kreative" spot={{ at: 2.6, c: 0.95, cd: 0.31, z: 1.1, y: 58, yd: 56 }} className="brackets px-3 py-2.5 font-mono text-[8px] tracking-[0.14em] text-kre-gold/60">
@@ -216,7 +216,7 @@ export function KreativeWorld({ timecodeRef }: { timecodeRef: Ref<HTMLSpanElemen
         <span className="mt-1.5 block uppercase text-kre-dim">{p.reach}</span>
       </Bit>
 
-      <Bit side="kreative" spot={{ at: 3, c: 1.25, z: 0.75, y: 16, yd: 13 }} className="font-serif text-[20px] italic leading-none text-kre-ink/90 [font-variation-settings:'SOFT'_100]">
+      <Bit side="kreative" spot={{ at: 3, c: 1.25, z: 0.75, y: 16, yd: 13 }} className="font-serif text-[20px] italic leading-none text-kre-ink/90">
         {p.end}
       </Bit>
     </div>

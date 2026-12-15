@@ -35,7 +35,7 @@ export default function GtqrMock({ className = "border border-eng-line" }: { cla
         </div>
       </div>
       <div className="absolute inset-0 grid place-items-center">
-        <p className="-rotate-6 border border-eng-accent/70 bg-eng-bg/70 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.25em] text-eng-accent">
+        <p className="-rotate-6 border border-eng-accent/70 bg-eng-bg/70 px-3 py-1.5 type-label text-eng-accent">
           Confidential · visuals mocked
         </p>
       </div>

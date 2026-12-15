@@ -39,7 +39,7 @@ export default function Slates() {
 
   return (
     <section ref={root} id="book" className="mx-auto max-w-7xl scroll-mt-14 px-4 py-20 md:px-8 md:py-28">
-      <h2 className="mb-24 font-serif text-[clamp(44px,7vw,104px)] italic leading-[0.88] tracking-[-0.02em] [font-variation-settings:'SOFT'_100] md:mb-32">
+      <h2 className="mb-24 font-serif text-[clamp(44px,7vw,104px)] italic leading-[0.88] tracking-[-0.02em] md:mb-32">
         What I&apos;m booked for
       </h2>
       <div className="grid gap-x-8 gap-y-20 md:grid-cols-2 md:gap-y-28">
@@ -68,7 +68,7 @@ export default function Slates() {
                   {cells.map(([k, v]) => (
                     <div key={k} className="px-3 pb-3 pt-2.5 first:pl-5 md:first:pl-7">
                       <dt className="slate-label">{k}</dt>
-                      <dd className="mt-0.5 font-serif text-[clamp(24px,2.6vw,36px)] italic leading-none [font-variation-settings:'SOFT'_100]">{v}</dd>
+                      <dd className="mt-0.5 font-serif text-[clamp(24px,2.6vw,36px)] italic leading-none">{v}</dd>
                     </div>
                   ))}
                 </dl>

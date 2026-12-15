@@ -17,6 +17,8 @@
   --font-mono: var(--font-martian), "Martian stand-in", ui-monospace, monospace;
   --font-sans: var(--font-instrument), system-ui, sans-serif;
   --font-serif: var(--font-fraunces), Georgia, serif;
+  /* Fraunces is always set Soft at 100; without it the letters look sharper than intended */
+  --font-serif--font-variation-settings: "SOFT" 100;
 
   /* The brand's colours (the brief and logo kit, December 2026). Light mode swaps these values
      (see [data-theme="light"] below), so components use the tokens and never a value of their own. */
@@ -97,6 +99,96 @@ body {
 :focus-visible {
   outline: 1.5px solid currentColor;
   outline-offset: 3px;
+}
+
+/* ---------- Type: the brand's roles, so no component sets its own sizes ----------
+   Names (kaythekreative, kay.the.kreative) come from the logo kit's SVGs (Logo.tsx), never from type.
+   Display is the few big titles (the engineer cover and contact, the kreative hero): the brief's
+   scale stops at Heading 1, and these stay at the size they were drawn at. On phones the headings
+   step down so a word still fits the screen. */
+@utility type-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+@utility type-body {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 27px;
+}
+@utility type-h3 {
+  font-family: var(--font-sans);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+@utility type-eng-line {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+@utility type-eng-h1 {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 30px;
+  line-height: 38px;
+  letter-spacing: -0.01em;
+  @media (width >= 48rem) {
+    font-size: 40px;
+    line-height: 48px;
+  }
+}
+@utility type-eng-h2 {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 28px;
+  @media (width >= 48rem) {
+    font-size: 24px;
+    line-height: 32px;
+  }
+}
+@utility type-eng-display {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: clamp(40px, 6vw, 84px);
+  line-height: 0.95;
+  letter-spacing: -0.06em;
+}
+@utility type-kre-line {
+  font-family: var(--font-serif);
+  font-variation-settings: "SOFT" 100;
+  font-style: italic;
+  font-weight: 400;
+}
+@utility type-kre-h1 {
+  font-family: var(--font-serif);
+  font-variation-settings: "SOFT" 100;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 44px;
+  line-height: 48px;
+  @media (width >= 48rem) {
+    font-size: 64px;
+    line-height: 66px;
+  }
+}
+@utility type-kre-h2 {
+  font-family: var(--font-serif);
+  font-variation-settings: "SOFT" 100;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 30px;
+  line-height: 36px;
+  @media (width >= 48rem) {
+    font-size: 36px;
+    line-height: 42px;
+  }
 }
 
 @layer components {

@@ -92,7 +92,7 @@ export function KayThe({ word, hidden }: { word: Word; hidden?: boolean }) {
           className={
             !serif
               ? "mt-3 block font-mono text-[clamp(36px,6vw,92px)] font-medium uppercase leading-none tracking-[-0.06em]"
-              : "mt-2 block font-serif text-[clamp(44px,7vw,108px)] italic leading-[0.9] tracking-[-0.02em] [font-variation-settings:'SOFT'_100]"
+              : "mt-2 block font-serif text-[clamp(44px,7vw,108px)] italic leading-[0.9] tracking-[-0.02em]"
           }
         >
           <ScrambleText
@@ -112,7 +112,7 @@ export function Chrome({ hint, still }: { hint: { desktop: string; mobile: strin
       <header className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between p-4 md:p-6">
         {/* Both names, one per side. CV and email live inside each side, not on the landing. */}
         <p className="font-mono text-[11px] tracking-[0.2em] text-cream">{person.name.toUpperCase()}</p>
-        <p className="-mt-1 font-serif text-[17px] italic leading-none text-cream [font-variation-settings:'SOFT'_100] md:text-lg">
+        <p className="-mt-1 font-serif text-[17px] italic leading-none text-cream md:text-lg">
           kaythekreative
         </p>
       </header>

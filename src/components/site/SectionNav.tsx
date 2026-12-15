@@ -62,7 +62,7 @@ export default function SectionNav({ side, links, home }: { side: Side; links: N
   }, [links, path]);
 
   return (
-    <ul ref={list} className={`relative hidden gap-6 md:flex ${eng ? "font-mono text-[11px] uppercase tracking-[0.2em]" : "text-sm"}`}>
+    <ul ref={list} className={`relative hidden gap-6 md:flex ${eng ? "type-label" : "text-sm"}`}>
       {links.map((l) => (
         <li key={l.href}>
           <A

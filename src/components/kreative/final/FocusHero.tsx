@@ -254,7 +254,7 @@ export default function FocusHero() {
 
       {/* ---------- the title, Kay, the words ---------- */}
       <div className="relative flex h-full flex-col items-center px-8 pb-[4.5rem] pt-[7.75rem] text-center md:pb-28 md:pt-[8.75rem] lg:pb-[5.25rem] lg:pt-[7.5rem] [@media(max-height:740px)]:pt-[7rem]">
-        <h1 className="focus-title relative z-10 font-serif italic leading-[0.88] tracking-[-0.02em] [font-variation-settings:'SOFT'_100]">
+        <h1 className="focus-title relative z-10 font-serif italic leading-[0.88] tracking-[-0.02em]">
           {WORDS.map((w, i) => (
             <span key={i}>
               {i > 0 && " "}
@@ -277,7 +277,7 @@ export default function FocusHero() {
             <Image ref={figure} src={photo.src} alt={photo.alt} fill preload sizes="(min-width: 768px) 420px, 320px" className="select-none transition-[filter] duration-300" draggable={false} />
           </div>
         </div>
-        <p ref={body} className="relative z-10 max-w-[37rem] text-pretty text-base leading-relaxed text-kre-ink/80 lg:max-w-[50rem] transition-[filter] duration-300 md:text-lg">
+        <p ref={body} className="relative z-10 max-w-[37rem] text-pretty type-body text-kre-ink/80 lg:max-w-[50rem] transition-[filter] duration-300">
           <strong className="font-semibold text-kre-ink">{hero.lead}</strong> {hero.body}
         </p>
         <div className="relative z-10 mt-5 flex items-center justify-center gap-7 md:mt-6">

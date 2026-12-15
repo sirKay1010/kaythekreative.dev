@@ -53,7 +53,7 @@ export default function ContactSheet() {
       <div aria-hidden className="absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_55%,rgb(255_214_160/0.13),transparent_75%)]" />
       <div className="relative mx-auto max-w-7xl px-4 md:px-8">
         <div className="mb-12 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 md:mb-16">
-          <h2 className="font-serif text-[clamp(44px,7vw,104px)] italic leading-[0.88] tracking-[-0.02em] [font-variation-settings:'SOFT'_100]">Selected frames</h2>
+          <h2 className="font-serif text-[clamp(44px,7vw,104px)] italic leading-[0.88] tracking-[-0.02em]">Selected frames</h2>
           <p className="max-w-xs text-[15px] leading-relaxed text-kre-ink/75">
             Circled in red, the ones I&apos;d print. Open any frame to look closer, or see{" "}
             <a href="https://www.instagram.com/sir.kayy__" target="_blank" rel="noopener noreferrer" className="text-kre-gold underline-offset-4 hover:underline">

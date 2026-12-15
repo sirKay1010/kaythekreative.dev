@@ -149,7 +149,7 @@ export default function AboutKay() {
         >
           {copy.tag}
         </span>
-        <span className="mt-3 flex items-center justify-end gap-3 whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.16em] text-eng-dim sm:justify-between sm:tracking-[0.2em]">
+        <span className="mt-3 flex items-center justify-end gap-3 whitespace-nowrap type-label text-eng-dim sm:justify-between sm:tracking-[0.2em]">
           <span className="hidden bg-eng-bg px-2 py-1 sm:inline">
             <span className="text-eng-accent">{copy.fig}</span>
           </span>
@@ -180,7 +180,7 @@ export default function AboutKay() {
         >
           <article className="about-card relative flex max-h-full w-full max-w-[1040px] flex-col border border-eng-accent/40 bg-eng-bg">
             <span aria-hidden className="brackets pointer-events-none absolute inset-0 text-eng-accent [--b:14px]" />
-            <header className="flex items-center justify-between gap-4 border-b border-eng-line px-5 py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-eng-dim">
+            <header className="flex items-center justify-between gap-4 border-b border-eng-line px-5 py-3 type-label text-eng-dim">
               <span>
                 <span className="text-eng-mark">{about.detail}</span> · {about.heading}
                 <span className="hidden sm:inline"> · {about.scale}</span>
@@ -204,7 +204,7 @@ export default function AboutKay() {
                   />
                   <span aria-hidden className="brackets pointer-events-none absolute inset-0 text-eng-accent/50 [--b:12px]" />
                 </div>
-                <p className="mt-3 flex w-full items-center justify-between gap-4 font-mono text-[10px] uppercase tracking-[0.2em] text-eng-dim">
+                <p className="mt-3 flex w-full items-center justify-between gap-4 type-label text-eng-dim">
                   <span>
                     <span className="text-eng-accent">{copy.fig}</span>
                     <span className="hidden sm:inline"> · {copy.view}</span>
@@ -219,13 +219,13 @@ export default function AboutKay() {
               </div>
               {/* the words, which scroll on their own if they must */}
               <div className="min-h-0 overflow-y-auto p-5 md:p-8">
-                <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-eng-accent">{about.kicker}</p>
-                <h2 id="about-name" className="mt-3 text-3xl leading-tight tracking-tight md:text-4xl">
+                <p className="type-label text-eng-accent">{about.kicker}</p>
+                <h2 id="about-name" className="mt-3 type-eng-h1">
                   {about.name}
                   <span className="block text-eng-dim">{about.aka}</span>
                 </h2>
                 {about.body.map((p) => (
-                  <p key={p} className="mt-4 leading-relaxed text-eng-ink/90">
+                  <p key={p} className="mt-4 type-body text-eng-ink/90">
                     {p}
                   </p>
                 ))}

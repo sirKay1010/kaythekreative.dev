@@ -33,7 +33,7 @@ export default function SideNav({ side, home, sections = true }: { side: Side; h
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-5 md:px-8">
         <Link href="/" className="flex items-center gap-2.5" aria-label="Back to the start">
           <ParticleK side={side} className="-ml-1 size-7" />
-          <span className={`whitespace-nowrap ${eng ? "font-mono text-[11px] uppercase tracking-[0.25em] max-[379px]:tracking-[0.12em]" : "font-serif text-lg italic max-[379px]:text-base"}`}>
+          <span className={`whitespace-nowrap ${eng ? "type-label max-[379px]:tracking-[0.12em]" : "font-serif text-lg italic max-[379px]:text-base"}`}>
             {eng ? "Kay the Engineer" : "Kay the kreative"}
           </span>
         </Link>

@@ -12,12 +12,12 @@ export default function Seam({ children }: { children: ReactNode }) {
   return (
     <main className="relative grid min-h-svh grid-cols-2 overflow-hidden text-cream">
       <Link href="/engineer" className="blueprint group flex items-end p-3 pb-6 outline-offset-[-6px] md:p-8">
-        <span className="bg-eng-bg px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-eng-accent transition-colors group-hover:text-eng-mark md:text-[11px]">
+        <span className="bg-eng-bg px-2.5 py-1.5 type-label text-eng-accent transition-colors group-hover:text-eng-mark md:text-[11px]">
           ←{"\u00a0"}{seamLinks.engineer}
         </span>
       </Link>
       <Link href="/kreative" className="kreative grain flex items-end justify-end overflow-hidden bg-kre-bg p-3 pb-6 outline-offset-[-6px] md:p-8">
-        <span className="text-right font-serif text-[17px] italic leading-tight text-kre-gold [font-variation-settings:'SOFT'_100] md:text-xl">
+        <span className="text-right font-serif text-[17px] italic leading-tight text-kre-gold md:text-xl">
           {seamLinks.kreative}{"\u00a0"}→
         </span>
       </Link>
@@ -25,7 +25,7 @@ export default function Seam({ children }: { children: ReactNode }) {
 
       <header className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-4 md:p-6">
         <p className="font-mono text-[11px] tracking-[0.2em]">{person.name.toUpperCase()}</p>
-        <p className="-mt-1 font-serif text-[17px] italic leading-none [font-variation-settings:'SOFT'_100] md:text-lg">kaythekreative</p>
+        <p className="-mt-1 font-serif text-[17px] italic leading-none md:text-lg">kaythekreative</p>
       </header>
 
       <div className="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 flex-col items-center px-4 text-center">
@@ -51,7 +51,7 @@ export function Torn({ text, apart = false }: { text: string; apart?: boolean })
         {text}
       </span>
       <span
-        className={`${half} font-serif text-[clamp(90px,21vw,250px)] italic text-kre-gold [clip-path:inset(-10%_-10%_-10%_50%)] [font-variation-settings:'SOFT'_100]`}
+        className={`${half} font-serif text-[clamp(90px,21vw,250px)] italic text-kre-gold [clip-path:inset(-10%_-10%_-10%_50%)]`}
         style={{ transform: apart ? "translate(calc(-50% + 0.05em), -46%) rotate(4deg)" : "translate(-50%, -52%)" }}
       >
         {text}
@@ -66,7 +66,7 @@ export function SeamPlate({ line, sub, children }: { line: ReactNode; sub: strin
     <div className="pointer-events-auto mt-6 max-w-md border border-cream/10 bg-[#0d0b0a]/90 px-5 py-5 backdrop-blur-sm md:mt-8 md:px-7">
       <h1 className="text-lg font-semibold leading-snug md:text-2xl">{line}</h1>
       <p className="mt-2 text-sm leading-relaxed text-cream/70 md:text-base">{sub}</p>
-      <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 font-mono text-[11px] uppercase tracking-[0.2em]">
+      <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 type-label">
         {children}
       </div>
     </div>

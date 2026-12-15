@@ -33,7 +33,7 @@ export default function KreativeFirstPage() {
 
       {/* ---------- INTRO ---------- */}
       <section className="mx-auto max-w-5xl px-6 py-28 text-center md:py-36">
-        <p className="font-serif text-[clamp(44px,8vw,120px)] italic leading-[0.9] tracking-[-0.02em] [font-variation-settings:'SOFT'_100]">
+        <p className="font-serif text-[clamp(44px,8vw,120px)] italic leading-[0.9] tracking-[-0.02em]">
           {taglines.kreative}
         </p>
         <p className="mx-auto mt-8 max-w-2xl text-lg leading-relaxed text-kre-ink/75">
@@ -99,7 +99,7 @@ export default function KreativeFirstPage() {
       {/* ---------- CONTACT ---------- */}
       <section id="contact" className="mx-auto grid max-w-7xl scroll-mt-20 gap-12 px-5 py-24 md:px-8 lg:grid-cols-[1fr_1.3fr]">
         <div>
-          <h2 className="font-serif text-[clamp(44px,6vw,88px)] italic leading-[0.9] [font-variation-settings:'SOFT'_100]">
+          <h2 className="font-serif text-[clamp(44px,6vw,88px)] italic leading-[0.9]">
             Let&apos;s make <span className="text-kre-gold">something.</span>
           </h2>
           <p className="mt-6 max-w-md text-kre-ink/75">

@@ -627,7 +627,7 @@ export default function Landing() {
             ← ENGINEER
           </p>
           <p
-            className="absolute left-4 top-1/2 -translate-y-1/2 rotate-180 font-mono text-[11px] uppercase tracking-[0.35em] text-eng-dim [writing-mode:vertical-rl] md:hidden"
+            className="absolute left-4 top-1/2 -translate-y-1/2 rotate-180 type-label text-eng-dim [writing-mode:vertical-rl] md:hidden"
             style={{ opacity: "calc(1 - var(--tv-eng, 0) * 3)" }}
           >
             Engineer
@@ -725,7 +725,7 @@ export default function Landing() {
             if (!tiltGranted) e.stopPropagation();
           }}
           tabIndex={tiltGranted ? -1 : 0}
-          className={`absolute left-1/2 top-[11%] z-20 flex -translate-x-1/2 items-center gap-2.5 whitespace-nowrap rounded-full border py-2 font-mono text-[10px] uppercase tracking-[0.25em] transition-all duration-700 ${
+          className={`absolute left-1/2 top-[11%] z-20 flex -translate-x-1/2 items-center gap-2.5 whitespace-nowrap rounded-full border py-2 type-label transition-all duration-700 ${
             tiltGranted
               ? "pointer-events-none border-transparent bg-transparent px-0 text-cream/60"
               : "border-cream/30 bg-black/35 pl-3 pr-4 text-cream backdrop-blur-sm"

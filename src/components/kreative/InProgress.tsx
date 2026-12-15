@@ -148,7 +148,7 @@ export default function InProgress() {
 
       {/* ---------- the words ---------- */}
       <div className="relative flex h-full flex-col items-center justify-center px-8 pb-6 pt-14 text-center">
-        <h1 className="max-w-[5.4em] font-serif text-[min(15.5vw,11svh)] italic leading-[0.98] tracking-[-0.02em] [font-variation-settings:'SOFT'_100] sm:max-w-none sm:text-[clamp(52px,min(7.6vw,16svh),132px)]">
+        <h1 className="max-w-[5.4em] font-serif text-[min(15.5vw,11svh)] italic leading-[0.98] tracking-[-0.02em] sm:max-w-none sm:text-[clamp(52px,min(7.6vw,16svh),132px)]">
           {WORDS.map((w, i) => (
             <span key={w}>
               {i > 0 && " "}
@@ -163,7 +163,7 @@ export default function InProgress() {
             </span>
           ))}
         </h1>
-        <p className="mt-9 max-w-[33rem] text-pretty text-base leading-relaxed text-kre-ink/80 md:mt-11 md:text-lg">{copy.body}</p>
+        <p className="mt-9 max-w-[33rem] text-pretty type-body text-kre-ink/80 md:mt-11">{copy.body}</p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-x-7 gap-y-3 text-sm">
           <a href={`mailto:${person.email}?subject=%5BKreate%5D%20`} className="rounded-full bg-kre-ink px-6 py-3 font-semibold text-kre-bg transition hover:bg-kre-gold">
             {copy.book}
