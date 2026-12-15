@@ -31,25 +31,25 @@ const serif = localFont({
 });
 
 const description =
-  "Kayode Kolawole builds things that work and kreates things that move. Software engineer for fintech, websites and AI assistants. Photographer and filmmaker as kaythekreative.";
+  "I'm Kay. I build things that work and frame things that matter. Software engineer for fintech, websites and AI assistants, and a photographer and filmmaker. Africa-based, currently in The Gambia and open to remote work.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site),
   alternates: { canonical: "./" }, // each page is its own address, whatever link it was reached by
   title: {
-    default: "Kay the Engineer, Kay the kreative · Kayode Kolawole",
-    template: "%s · Kayode Kolawole",
+    default: "kaythekreative · Kay, software engineer, photographer and filmmaker",
+    template: "%s · kaythekreative",
   },
   description,
   // Preview deploys (like next.kaythekreative.dev) stay out of search.
   robots: process.env.VERCEL_ENV === "preview" ? { index: false, follow: false } : undefined,
   openGraph: {
     type: "website",
-    title: "Kay the Engineer, Kay the kreative",
+    title: "kaythekreative",
     description,
-    siteName: "Kayode Kolawole",
+    siteName: "kaythekreative",
   },
-  twitter: { card: "summary_large_image", title: "Kay the Engineer, Kay the kreative", description },
+  twitter: { card: "summary_large_image", title: "kaythekreative", description },
 };
 
 // Who the site is about, said so that search engines can tie the two names together
@@ -57,7 +57,7 @@ const about = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: person.name,
-  alternateName: ["Kay", "kaythekreative", "Kay the kreative", "Kay the Engineer"],
+  alternateName: ["Kay", "kaythekreative"],
   url: site,
   jobTitle: ["Software engineer", "Photographer and filmmaker"],
   sameAs: [...socials.engineer, ...socials.kreative].filter((s) => s.href.startsWith("https://") && !s.placeholder).map((s) => s.href),

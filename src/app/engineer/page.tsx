@@ -13,8 +13,8 @@ import Mark from "@/components/engineer/Mark";
 import { education, engineerHero, engineerOffers, engineerStats, experience, person, projects, stack, taglines } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "Kay the Engineer",
-  description: `${engineerHero.name}: ${engineerHero.intro} Available for contract work.`,
+  title: "The Kreative Engineer",
+  description: `${engineerHero.intro} Available for contract work.`,
 };
 
 /*
@@ -120,7 +120,7 @@ export default function EngineerPage() {
       <section
         id="top"
         data-sheet="01"
-        data-label="Kay the Engineer"
+        data-label="The Kreative Engineer"
         className="relative mx-auto grid min-h-[94svh] max-w-7xl content-center gap-x-14 gap-y-12 px-5 pb-16 pt-28 md:px-8 lg:grid-cols-[1.35fr_1fr]"
       >
         <div className="relative isolate">
@@ -190,7 +190,7 @@ export default function EngineerPage() {
         <div className="grid grid-cols-2 border border-eng-line bg-eng-bg type-label text-eng-dim md:grid-cols-4 lg:col-span-2">
           {[
             ["Designed by", "K. Kolawole"],
-            ["Based", person.location],
+            ["Based", person.place],
             ["Status", "Available"],
             ["Scale", "1:1"],
           ].map(([k, v]) => (

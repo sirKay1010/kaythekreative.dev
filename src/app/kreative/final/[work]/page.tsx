@@ -24,7 +24,7 @@ const find = async (params: Props["params"]) => {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { work } = await find(params);
-  return { title: `${work.name}, Kay the kreative (in progress)`, robots: { index: false, follow: false } };
+  return { title: `${work.name}, Kreative with a K (in progress)`, robots: { index: false, follow: false } };
 }
 
 export default async function WorkPage({ params }: Props) {

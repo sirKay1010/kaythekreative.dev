@@ -9,13 +9,15 @@ export const person = {
   name: "Kayode Kolawole",
   short: "Kay",
   email: "sirkay1001@gmail.com",
-  location: "The Gambia",
+  location: "The Gambia", // the country alone, for the landing's clock
+  // the brand's one answer for where Kay is: every bio and location line uses it
+  place: "Africa-based, currently in The Gambia and open to remote work",
   availability: "Available for contract work, remote or on-site",
   cv: "/resume.pdf",
 };
 
 export const taglines = {
-  landing: "I build things that work and kreate things that move.",
+  landing: "I build things that work and frame things that matter.",
   turnOver: "Same Kay, turned over. Pick a side.",
   engineer: "I build things that work.",
   kreative: "Kreative with a K.",
@@ -78,12 +80,13 @@ export const engineerOffers: Offer[] = [
 // The engineer hero. The name line types itself out while the portrait forms; the verb in
 // the headline cycles through these, and the first one is what the page says without motion.
 export const engineerHero = {
-  name: "Kayode Kolawole",
+  // Kay is the person everywhere; Kay may bring back "Kayode Kolawole" here, to compare
+  name: "Kay",
   tag: "/ENG",
-  line: `Software engineer · ${person.location} · Remote ✅`,
+  line: `Software engineer · ${person.place}`,
   verbs: ["build", "create", "code"],
   intro:
-    "Software engineer who blends creativity with code to build modern, meaningful applications. Right now exploring and bringing AI into the mix.",
+    "I'm a software engineer. I blend creativity with code to build modern, meaningful applications, and right now I'm bringing AI into the mix.",
 };
 
 // The engineer hero's numbers: general, never about one product.
@@ -112,16 +115,16 @@ export const engineerAbout = {
   scale: "Scale 2:1",
   close: "Close",
   kicker: "About",
-  name: "Kayode Kolawole.",
-  aka: "Kay, to most people.",
+  name: "Kay.",
+  aka: "Kayode Kolawole, on paper.",
   // PLACEHOLDER: a first draft, built only from Kay's own details on this site. Kay to rewrite.
   body: [
     "I've been building software since 2021, from a staff registration app at FCDA in Abuja to banking software at GTBank in The Gambia, with teams in both countries along the way. On my own time I build websites with a point of view and AI assistants that stay inside the lines.",
-    "I care about the part people touch as much as the part they never see, which is why the other half of me works behind a camera, as kaythekreative.",
+    "I care about the part people touch as much as the part they never see, which is why the other half of me works behind a camera.",
   ],
   facts: [
     ["Goes by", "Kay"],
-    ["Based", "The Gambia · Remote ✅"],
+    ["Based", person.place],
     ["Now", "Software Engineer, GTBank Gambia"],
     ["Studied", "B.Eng. Computer Engineering, University of Ilorin"],
     ["Off the clock", "Photographer and filmmaker"],
@@ -332,7 +335,7 @@ export const kreativeInProgress = {
   body: "The photo and film side is still being shot, cut and coloured. The camera's rolling, and you can book me while it does.",
   book: "Book a shoot",
   instagram: "See what I'm shooting ↗",
-  meanwhile: "The engineer side is open.",
+  meanwhile: "The engineering side is open.",
   turn: "Turn it over",
 };
 
@@ -494,7 +497,8 @@ export const kreativeHero = {
   lead: "Photographer and filmmaker.",
   // the engineer hero's line ("blends creativity with code"), played backwards
   body: "On my other side I blend creativity with code. Here I run it in reverse: an engineer's patience, good light, and pictures that feel like they just happened.",
-  readout: ["Photo + film", "The Gambia", "Open to travel"],
+  // the brand's place line, across the viewfinder's three readouts
+  readout: ["Africa-based", "Currently in The Gambia", "Open to remote work"],
   // Kay, cut out of the photo so the ground stays plain. For now: Kay may swap it. `face` and
   // `sax` are where the camera focuses, as parts of the picture: middle x, middle y, width.
   photo: {
@@ -641,10 +645,10 @@ export const landingPeek = {
     ],
     stat: { value: "5+", label: "years building for production" }, // since 2021
     open: "Available for contract work",
-    reach: "Remote · open to travel",
+    reach: person.place,
     coords: "13.4° N · 16.6° W", // roughly Greater Banjul
     place: "The Gambia",
-    titleBlock: { title: "Kay the Engineer", drawn: "K. Kolawole", sheet: "01 of 02" },
+    titleBlock: { title: "The Kreative Engineer", drawn: "K. Kolawole", sheet: "01 of 02" },
     end: taglines.engineer,
   },
   kreative: {
@@ -655,8 +659,8 @@ export const landingPeek = {
     offers: "Brand content · Portraits · Events",
     handle: "@sir.kayy__",
     exif: "f/1.8 · 1/125 · ISO 400", // viewfinder flavour, not a claim about gear
-    reach: "The Gambia · open to travel",
-    end: "I kreate things that move.",
+    reach: person.place,
+    end: "I frame things that matter.",
   },
 };
 
@@ -685,7 +689,7 @@ export const errorPage = {
 };
 
 export const seamLinks = {
-  engineer: "Kay the Engineer",
-  kreative: "Kay the kreative",
+  engineer: "Software engineer",
+  kreative: "Photographer and filmmaker",
   start: "Back to the start",
 };

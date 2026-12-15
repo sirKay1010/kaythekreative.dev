@@ -20,7 +20,7 @@ export default function SiteFooter({ side }: { side: Side }) {
           © {year} {person.name}
         </p>
         <TurnLink to={eng ? "kreative" : "engineer"} className={eng ? "hover:text-kre-gold" : "hover:text-eng-accent"}>
-          {eng ? "Now meet Kay the kreative →" : "Now meet Kay the Engineer →"}
+          {eng ? "Now meet the photographer and filmmaker →" : "Now meet the software engineer →"}
         </TurnLink>
       </div>
     </footer>
