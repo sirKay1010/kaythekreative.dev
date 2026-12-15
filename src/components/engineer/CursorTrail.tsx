@@ -1,5 +1,6 @@
 "use client";
 
+import { isLight } from "@/lib/theme";
 import { useEffect, useRef } from "react";
 
 /*
@@ -45,7 +46,7 @@ export default function CursorTrail() {
       const dt = Math.min(48, now - last);
       last = now;
       ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = "#6fd3ff";
+      ctx.fillStyle = isLight() ? "#0071a3" : "#6fd3ff";
       for (let i = bits.length - 1; i >= 0; i--) {
         const b = bits[i];
         b.life -= dt;
@@ -63,7 +64,7 @@ export default function CursorTrail() {
         // pixels sit on a half pixel grid, tidy like the landing's
         ctx.fillRect(Math.round(b.x * 2) / 2 - s / 2, Math.round(b.y * 2) / 2 - s / 2, s, s);
       }
-      ctx.strokeStyle = "#6fd3ff";
+      ctx.strokeStyle = isLight() ? "#0071a3" : "#6fd3ff";
       ctx.lineWidth = 1;
       for (let i = snaps.length - 1; i >= 0; i--) {
         const c = snaps[i];

@@ -1,6 +1,7 @@
 import type { SocialShape } from "@/lib/content";
 import { sampleLogo, sampleShape } from "@/lib/shapes";
 import { dark } from "@/lib/brand";
+import { isLight } from "@/lib/theme";
 
 /*
  * The turntable under "Find me elsewhere" (SocialMorph.tsx draws the labels and buttons; this
@@ -12,7 +13,7 @@ import { dark } from "@/lib/brand";
  * igloo.inc's dissolving sculptures). With reduced motion it goes straight to the stop.
  */
 
-export type TablePalette = { near: string; mid: string; far: string; ring: string; mono: boolean };
+export type TablePalette = { near: string; mid: string; far: string; ring: string; mono: boolean; light?: Omit<TablePalette, "mono" | "light"> };
 
 export const SIDE = 0.36; // where the neighbours stand: this share of the width either side of centre
 const TURN_MS = 1150; // one stop of the table
@@ -117,7 +118,10 @@ export function runTable({ canvas, shapes: kinds, pal, onSide, onVisible }: Opti
   const sx = new Float32Array(N);
   const sy = new Float32Array(N);
   const ss = new Float32Array(N);
-  const colors = [pal.far, pal.far, pal.mid, pal.near];
+  const colorsDark = [pal.far, pal.far, pal.mid, pal.near];
+  const lp = pal.light ?? pal;
+  const colorsLight = [lp.far, lp.far, lp.mid, lp.near];
+  let colors = colorsDark;
   const alphas = [0.35, 0.6, 0.85, 1];
   type Stop = { k: number; x: number; y: number; s: number; scale: number; alpha: number; yaw: number; depth: number };
   const stops: Stop[] = [];
@@ -126,6 +130,7 @@ export function runTable({ canvas, shapes: kinds, pal, onSide, onVisible }: Opti
   let rot = 0;
 
   const draw = (now: number) => {
+    colors = isLight() ? colorsLight : colorsDark; // ink on paper in light mode
     ctx.clearRect(0, 0, W, H);
     const cx = W / 2;
     const cy = H * 0.44;
@@ -171,7 +176,7 @@ export function runTable({ canvas, shapes: kinds, pal, onSide, onVisible }: Opti
     for (const st of stops) {
       // its pedestal
       ctx.save();
-      ctx.strokeStyle = pal.ring;
+      ctx.strokeStyle = isLight() ? lp.ring : pal.ring;
       ctx.lineWidth = 1;
       if (pal.mono) ctx.setLineDash([2, 6]);
       const py = st.y + st.s * 1.17;

@@ -46,9 +46,68 @@
   --color-rec: #ff5e3e;
 
   --color-cream: #f3ede4; /* names and main text, shared */
+  --color-graphite: #0b0d0f; /* the same in both modes: words on the gold band */
 
   --ease-hinge: cubic-bezier(0.76, 0, 0.24, 1);
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- Light mode ----------
+   Dark is the default for everyone; the switch (ThemeSwitch.tsx) sets data-theme="light" on <html>,
+   remembered between visits, and a line in the layout puts it back before the first paint.
+   Engineering sits on cool paper and photo and film on cream, text turns ink, the accents deepen
+   (deep cyan, deep gold), and the logo's dot and the gold band stay as they are.
+   A .stay-dark piece keeps the dark values in light mode: a camera's screen (the viewfinders) and
+   the low light of My kreative place. */
+:root {
+  color-scheme: dark;
+  --kre-page: var(--color-kre-bg); /* the page around a viewfinder, even one that stays dark */
+  --vignette: rgb(10 5 3 / 0.85); /* the landing's lens, on the photo and film side */
+  --warm: var(--color-rec); /* warm light: glows and leaks (gold on paper, where red light turns pink) */
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --color-eng-bg: #edf0f2; /* cool paper */
+  --color-eng-raise: #e3e8ec;
+  --color-eng-ink: #0b0d0f; /* ink */
+  --color-eng-dim: #5f6770;
+  --color-eng-line: rgb(11 13 15 / 0.1);
+  --color-eng-line-fine: rgb(11 13 15 / 0.045);
+  --color-eng-accent: #0071a3; /* deep cyan */
+  --color-kre-bg: #f3ede4; /* cream paper */
+  --color-kre-raise: #ebe2d4;
+  --color-kre-ink: #0b0d0f;
+  --color-kre-dim: #5f6770;
+  --color-kre-gold: #995c09; /* deep gold */
+  --color-cream: #0b0d0f; /* the shared main text: ink on light */
+  --kre-page: #f3ede4;
+  --vignette: rgb(110 80 50 / 0.14);
+  --warm: #f2b562;
+}
+[data-theme="light"] .stay-dark {
+  color-scheme: dark;
+  --color-eng-bg: #0b0d0f;
+  --color-eng-raise: #121519;
+  --color-eng-ink: #f3ede4;
+  --color-eng-dim: #8a939c;
+  --color-eng-line: rgb(243 237 228 / 0.08);
+  --color-eng-line-fine: rgb(243 237 228 / 0.035);
+  --color-eng-accent: #6fd3ff;
+  --color-kre-bg: #170c08;
+  --color-kre-raise: #22130d;
+  --color-kre-ink: #f3ede4;
+  --color-kre-dim: #b39a86;
+  --color-kre-gold: #f2b562;
+  --color-cream: #f3ede4;
+}
+/* on paper, the film grain darkens rather than lightens, and drifting light is gentler */
+[data-theme="light"] .grain:not(.stay-dark *, .stay-dark)::after {
+  mix-blend-mode: multiply;
+  opacity: 0.12;
+}
+[data-theme="light"] .leak:not(.stay-dark *) {
+  opacity: 0.3;
+  mix-blend-mode: multiply;
 }
 
 html:has(dialog.about) {
@@ -358,7 +417,7 @@ body {
     position: absolute;
     inset: calc(-1 * var(--mark-top)) calc(-1 * var(--mark-x)) calc(-1 * var(--mark-bot));
     padding: var(--mark-top) var(--mark-x) var(--mark-bot);
-    color: var(--color-eng-bg);
+    color: var(--color-graphite);
     background: linear-gradient(
       100deg,
       transparent 0.05em,

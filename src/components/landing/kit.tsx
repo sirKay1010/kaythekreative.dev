@@ -2,6 +2,7 @@
 
 import ScrambleText from "@/components/ScrambleText";
 import Logo from "@/components/site/Logo";
+import ThemeSwitch from "@/components/site/ThemeSwitch";
 import { landingStill, person, type Side } from "@/lib/content";
 
 export const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -137,6 +138,10 @@ export function Chrome({ hint, still }: { hint: { desktop: string; mobile: strin
           <span className="max-md:sr-only">{still ? landingStill.play : landingStill.pause}</span>
           <span className="sr-only">{landingStill.said}</span>
         </button>
+        {/* light or dark, beside the pause */}
+        <span onPointerDown={(e) => e.stopPropagation()} className="pointer-events-auto -my-2 ml-1">
+          <ThemeSwitch className="size-7 transition-colors hover:text-cream" />
+        </span>
       </div>
     </>
   );

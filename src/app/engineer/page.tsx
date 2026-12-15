@@ -41,7 +41,7 @@ function Clearing() {
   return (
     <span
       aria-hidden
-      className="absolute -inset-x-10 -inset-y-10 -z-10 bg-[radial-gradient(closest-side,rgb(11_13_15/0.94),rgb(11_13_15/0.7)_55%,transparent)]"
+      className="absolute -inset-x-10 -inset-y-10 -z-10 bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--color-eng-bg)_94%,transparent),color-mix(in_srgb,var(--color-eng-bg)_70%,transparent)_55%,transparent)]"
     />
   );
 }
@@ -153,7 +153,7 @@ export default function EngineerPage() {
           </h1>
           <p className="mt-8 max-w-xl type-body text-eng-ink/90">{engineerHero.intro}</p>
           <div className="mt-10 flex flex-wrap gap-3">
-            <a href="#contact" className="bg-eng-mark px-6 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.2em] text-eng-bg transition hover:bg-eng-ink">
+            <a href="#contact" className="bg-eng-mark px-6 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.2em] text-graphite transition hover:bg-eng-ink">
               Start a build →
             </a>
             <a
@@ -230,7 +230,7 @@ export default function EngineerPage() {
             return (
               <li key={r.org} className="relative py-4 pl-10 lg:grid lg:grid-cols-2 lg:pl-0">
                 {/* the node on the line, and the leader out to the callout, both in the checker's yellow */}
-                <span aria-hidden className="absolute left-[3px] top-[34px] size-[9px] bg-eng-mark shadow-[0_0_8px_rgb(212_169_53/0.4)] lg:left-1/2 lg:-translate-x-1/2" />
+                <span aria-hidden className="absolute left-[3px] top-[34px] size-[9px] bg-eng-mark shadow-[0_0_8px_color-mix(in_srgb,var(--color-eng-mark)_40%,transparent)] lg:left-1/2 lg:-translate-x-1/2" />
                 <span
                   aria-hidden
                   className={`absolute top-[38px] h-px bg-eng-mark/55 ${right ? "left-[12px] w-7 lg:left-[calc(50%+5px)] lg:w-[51px]" : "left-[12px] w-7 lg:left-auto lg:right-[calc(50%+5px)] lg:w-[51px]"}`}

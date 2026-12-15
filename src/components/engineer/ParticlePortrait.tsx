@@ -42,7 +42,7 @@ export default function ParticlePortrait({ handleRef }: { handleRef?: RefObject<
       {/* a soft dark clearing, so the figure reads off the grid */}
       <span
         aria-hidden
-        className="absolute inset-[4%] -z-10 bg-[radial-gradient(closest-side,rgb(11_13_15/0.96),rgb(11_13_15/0.7)_60%,transparent)]"
+        className="absolute inset-[4%] -z-10 bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--color-eng-bg)_96%,transparent),color-mix(in_srgb,var(--color-eng-bg)_70%,transparent)_60%,transparent)]"
       />
       <span aria-hidden className="brackets pointer-events-none absolute inset-0 text-eng-accent/50 transition-colors [--b:12px] group-hover:text-eng-accent" />
       <canvas ref={canvasRef} aria-hidden className="absolute inset-0 size-full touch-pan-y select-none" />

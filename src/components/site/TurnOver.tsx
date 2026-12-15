@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { marks, sampleLogo, samplePaths } from "@/lib/shapes";
 import { dark } from "@/lib/brand";
+import { isLight, tones } from "@/lib/theme";
 import type { Side } from "@/lib/content";
 import { clamp, easeInOut, fitCanvas, glowSprite, smooth } from "@/components/landing/kit";
 import { TURN_EVENT, type TurnDetail } from "./TurnLink";
@@ -53,6 +54,7 @@ function build(small: boolean) {
     sx: f32(), sy: f32(), ss: f32(), sk: f32(),
     buckets: Array.from({ length: 7 }, () => [] as number[]),
     sprites: KRE.map((c) => glowSprite(c, 14)),
+    spritesLight: tones.kre.light.map((c) => glowSprite(c, 14)),
     rec: glowSprite(dark.rec, 14),
     part: logo.part,
     kq: new Float32Array(N).map(() => 0.15 + Math.random() * 0.7),
@@ -231,20 +233,21 @@ export default function TurnOver() {
       ctx.clearRect(0, 0, W, H);
       const fade = 1 - smooth(0.45, 1, rv);
       const alphas = [1, 0.82, 0.48];
+      const light = isLight();
       for (let b = 0; b < 3; b++) {
-        ctx.fillStyle = ENG[b];
+        ctx.fillStyle = (light ? tones.eng.light : ENG)[b];
         ctx.globalAlpha = alphas[b] * fade;
         for (const i of p.buckets[b]) {
           const sz = (1 + p.ss[i] * 1.1) * p.sk[i];
           ctx.fillRect(Math.round(p.sx[i] * 2) / 2 - sz / 2, Math.round(p.sy[i] * 2) / 2 - sz / 2, sz, sz);
         }
       }
-      ctx.globalCompositeOperation = "lighter";
+      ctx.globalCompositeOperation = light ? "source-over" : "lighter";
       for (let b = 0; b < 3; b++) {
         ctx.globalAlpha = alphas[b] * fade * 0.9;
         for (const i of p.buckets[3 + b]) {
           const sz = (3.2 + p.ss[i] * 2.4) * p.sk[i];
-          ctx.drawImage(p.sprites[b], p.sx[i] - sz / 2, p.sy[i] - sz / 2, sz, sz);
+          ctx.drawImage((light ? p.spritesLight : p.sprites)[b], p.sx[i] - sz / 2, p.sy[i] - sz / 2, sz, sz);
         }
       }
       ctx.globalAlpha = fade;
@@ -278,7 +281,7 @@ export default function TurnOver() {
           className="absolute inset-0 bg-kre-bg"
           style={{
             clipPath: "inset(0 0 0 var(--turn-split, 50%))",
-            backgroundImage: "radial-gradient(120% 90% at 70% 40%, color-mix(in srgb, var(--color-rec) 14%, transparent), transparent 60%)",
+            backgroundImage: "radial-gradient(120% 90% at 70% 40%, color-mix(in srgb, var(--warm) 14%, transparent), transparent 60%)",
           }}
         />
         <div className="absolute inset-y-0 w-px bg-cream/25" style={{ left: "var(--turn-split, 50%)", opacity: "var(--turn-seam, 0)" }} />

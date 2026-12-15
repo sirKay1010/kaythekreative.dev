@@ -94,5 +94,5 @@ export function SeamPlate({ line, sub, children }: { line: ReactNode; sub: strin
 }
 
 export const seamAction =
-  "border border-eng-mark/60 bg-eng-mark px-3.5 py-2 uppercase text-eng-bg transition-colors hover:bg-eng-mark/85";
+  "border border-eng-mark/60 bg-eng-mark px-3.5 py-2 uppercase text-graphite transition-colors hover:bg-eng-mark/85";
 export const seamQuiet = "py-2 text-cream/70 underline decoration-cream/30 underline-offset-4 transition-colors hover:text-cream";

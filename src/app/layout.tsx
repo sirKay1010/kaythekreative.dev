@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import TurnOver from "@/components/site/TurnOver";
+import { themeScript } from "@/components/site/ThemeSwitch";
 import { person, site, socials } from "@/lib/content";
 
 const mono = localFont({
@@ -69,7 +70,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${mono.variable} ${sans.variable} ${serif.variable}`}>
+    <html lang="en" className={`${mono.variable} ${sans.variable} ${serif.variable}`} suppressHydrationWarning>
+      <head>
+        {/* light mode, if it was chosen, before the first paint */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>
         {children}
         <TurnOver />

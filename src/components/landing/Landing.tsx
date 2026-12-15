@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { marks, sampleLogo, samplePaths } from "@/lib/shapes";
 import { dark } from "@/lib/brand";
+import { isLight, tones } from "@/lib/theme";
 import type { Side } from "@/lib/content";
 import ScrambleText from "@/components/ScrambleText";
 import { Chrome, KayThe, clamp, easeInOut, fitCanvas, getStill, glowSprite, smooth, subscribeStill, type Word } from "./kit";
@@ -33,8 +34,8 @@ import { EngineerWorld, KreativeWorld } from "./Peek";
  * when it is leaned, and the sway, light, grain and timecode stop (kit.tsx, getStill).
  */
 
-const ENG = ["#eaf7ff", "#9fdcff", "#4b7a93"];
-const KRE = ["#fff1df", "#f2b562", "#c2603a"];
+const ENG = tones.eng.dark;
+const KRE = tones.kre.dark;
 const K_SCALE = 0.7; // the K (the logo, frame and all) is the hinge, not the hero
 const MARK_SCALE = 0.8;
 // Going in: the mark comes apart over ENTER_MS. Each particle leaves in turn (the outer edge
@@ -264,6 +265,7 @@ export default function Landing() {
     }
 
     const sprites = KRE.map((c) => glowSprite(c, 14));
+    const spritesLight = tones.kre.light.map((c) => glowSprite(c, 14)); // on paper: ink, not light
     let W = 0, H = 0;
     const resize = () => ({ W, H } = fitCanvas(canvas, ctx));
     resize();
@@ -494,8 +496,9 @@ export default function Landing() {
 
       ctx.clearRect(0, 0, W, H);
       const alphas = [1, 0.82, 0.48];
+      const light = isLight();
       for (let b = 0; b < 3; b++) {
-        ctx.fillStyle = ENG[b];
+        ctx.fillStyle = (light ? tones.eng.light : ENG)[b];
         ctx.globalAlpha = alphas[b] * fade;
         for (const i of buckets[b]) {
           // engineer pixels snap to a half pixel grid: tidy, mechanical
@@ -503,12 +506,12 @@ export default function Landing() {
           ctx.fillRect(Math.round(sx[i] * 2) / 2 - sz / 2, Math.round(sy[i] * 2) / 2 - sz / 2, sz, sz);
         }
       }
-      ctx.globalCompositeOperation = "lighter";
+      ctx.globalCompositeOperation = light ? "source-over" : "lighter";
       for (let b = 0; b < 3; b++) {
         ctx.globalAlpha = alphas[b] * fade * 0.9;
         for (const i of buckets[3 + b]) {
           const sz = (3.2 + ss[i] * 2.4) * sk[i];
-          ctx.drawImage(sprites[b], sx[i] - sz / 2, sy[i] - sz / 2, sz, sz);
+          ctx.drawImage((light ? spritesLight : sprites)[b], sx[i] - sz / 2, sy[i] - sz / 2, sz, sz);
         }
       }
       ctx.globalAlpha = fade;
@@ -659,18 +662,18 @@ export default function Landing() {
         <div className="grain absolute inset-y-0 right-0 w-screen overflow-hidden bg-kre-bg">
           {/* the kreative world pans like the engineer one; the vignette and grain stay put, like the lens */}
           <div aria-hidden className="absolute inset-0 will-change-transform" style={{ transform: "translate3d(var(--pan), 0, 0)" }}>
-            <span className="leak" style={{ left: "55%", top: "8%", width: "36vw", height: "36vw", background: "var(--color-rec)", ["--dur" as string]: "17s" }} />
+            <span className="leak" style={{ left: "55%", top: "8%", width: "36vw", height: "36vw", background: "var(--warm)", ["--dur" as string]: "17s" }} />
             <span className="leak" style={{ left: "72%", top: "50%", width: "28vw", height: "28vw", background: "var(--color-kre-gold)", ["--dur" as string]: "21s", ["--dx" as string]: "-10vw" }} />
             {/* further out: soft, still glows (no blur filter, so they cost nothing to pan) */}
             <div
               className="absolute inset-y-0 left-full w-[200vw]"
               style={{
                 background:
-                  "radial-gradient(30vw 22vh at 14% 26%, color-mix(in srgb, var(--color-rec) 20%, transparent), transparent 70%), radial-gradient(28vw 20vh at 46% 68%, color-mix(in srgb, var(--color-kre-gold) 16%, transparent), transparent 70%), radial-gradient(34vw 26vh at 82% 34%, color-mix(in srgb, var(--color-rec) 15%, transparent), transparent 70%)",
+                  "radial-gradient(30vw 22vh at 14% 26%, color-mix(in srgb, var(--warm) 20%, transparent), transparent 70%), radial-gradient(28vw 20vh at 46% 68%, color-mix(in srgb, var(--color-kre-gold) 16%, transparent), transparent 70%), radial-gradient(34vw 26vh at 82% 34%, color-mix(in srgb, var(--warm) 15%, transparent), transparent 70%)",
               }}
             />
           </div>
-          <div aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(120% 90% at 75% 45%, transparent 30%, rgb(10 5 3 / 0.85) 100%)" }} />
+          <div aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(120% 90% at 75% 45%, transparent 30%, var(--vignette) 100%)" }} />
           <div
             className="absolute inset-0 will-change-transform"
             style={{ transform: "translate3d(var(--pan), 0, 0)", ["--tv" as string]: "var(--tv-kre)" }}
@@ -710,12 +713,12 @@ export default function Landing() {
         style={{ opacity: entering ? 0 : 1 }}
       >
         <svg viewBox="0 0 64 26" className="h-[26px] w-16 overflow-visible md:h-[32px] md:w-[79px]" fill="none" strokeLinecap="round">
-          <path d="M18.21 10.43A18 18 0 0 1 45.79 10.43" stroke="rgb(243 237 228 / 0.2)" strokeWidth="1" />
-          <path d="M28.25 6.96L27.28 3.08M35.75 6.96l.97-3.88" stroke="rgb(243 237 228 / 0.45)" strokeWidth="1" />
+          <path d="M18.21 10.43A18 18 0 0 1 45.79 10.43" stroke="currentColor" className="text-cream/20" strokeWidth="1" />
+          <path d="M28.25 6.96L27.28 3.08M35.75 6.96l.97-3.88" stroke="currentColor" className="text-cream/45" strokeWidth="1" />
           <circle cx="20.92" cy="7.82" r="1.4" className="fill-eng-accent" />
           <circle cx="43.08" cy="7.82" r="1.4" className="fill-kre-gold" />
           <path ref={gaugeArcRef} d="" strokeWidth="1.5" />
-          <g ref={gaugeNeedleRef} stroke="#f3ede4">
+          <g ref={gaugeNeedleRef} stroke="currentColor" className="text-cream">
             <g className={tiltLive ? "" : "md:hidden"}>
               <rect x="28.5" y="9" width="7" height="12.5" rx="1.6" strokeWidth="1.1" />
               <path d="M31 19.3h2" strokeWidth="1" />

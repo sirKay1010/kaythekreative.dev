@@ -203,9 +203,9 @@ export default function FocusHero() {
   const line = "absolute bg-eng-accent/[0.1]"; // the thirds, a camera's grid in faint cyan
 
   return (
-    <section ref={root} onClick={onTap} className="grain relative h-svh min-h-[600px] cursor-crosshair overflow-hidden bg-[#0f0705] text-kre-ink">
+    <section ref={root} onClick={onTap} className="stay-dark grain relative h-svh min-h-[600px] cursor-crosshair overflow-hidden bg-[#0f0705] text-kre-ink">
       {/* ---------- the frame: a mat the colour of the page all round it, the thirds inside ---------- */}
-      <div aria-hidden className={`${FRAME} pointer-events-none z-[5] rounded-lg border border-kre-ink/[0.07] shadow-[0_0_0_100vmax_var(--color-kre-bg)]`}>
+      <div aria-hidden className={`${FRAME} pointer-events-none z-[5] rounded-lg border border-kre-ink/[0.07] shadow-[0_0_0_100vmax_var(--kre-page)]`}>
         <span className={`${line} inset-y-0 left-1/3 w-px`} />
         <span className={`${line} inset-y-0 left-2/3 w-px`} />
         <span className={`${line} inset-x-0 top-1/3 h-px`} />

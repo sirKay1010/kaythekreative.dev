@@ -16,8 +16,14 @@ import { runTable, SIDE, type TablePalette } from "./socialTable";
  */
 
 const PALETTE: Record<Side, TablePalette> = {
-  engineer: { near: "#eaf7ff", mid: "#9fdcff", far: "#4b7a93", ring: "rgba(111,211,255,0.35)", mono: true },
-  kreative: { near: "#fff1df", mid: "#f2b562", far: "#8a4a2c", ring: "rgba(255,122,77,0.35)", mono: false },
+  engineer: {
+    near: "#eaf7ff", mid: "#9fdcff", far: "#4b7a93", ring: "rgba(111,211,255,0.35)", mono: true,
+    light: { near: "#004a6b", mid: "#0071a3", far: "#8fb5cb", ring: "rgba(0,113,163,0.35)" },
+  },
+  kreative: {
+    near: "#fff1df", mid: "#f2b562", far: "#8a4a2c", ring: "rgba(255,94,62,0.35)", mono: false,
+    light: { near: "#5c3504", mid: "#995c09", far: "#cfae84", ring: "rgba(153,92,9,0.35)" },
+  },
 };
 
 const AUTO_MS = 3800; // between turns, when left alone

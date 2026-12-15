@@ -145,7 +145,7 @@ export default function AboutKay() {
         <span aria-hidden className="pointer-events-none absolute right-[4%] top-[9%] h-px w-[16%] origin-right -rotate-[28deg] bg-eng-mark/60" />
         <span
           aria-hidden
-          className="pointer-events-none absolute -right-2 top-0 grid size-7 place-items-center rounded-full border border-eng-mark bg-eng-bg font-mono text-[11px] text-eng-mark transition-colors duration-300 group-hover:bg-eng-mark group-hover:text-eng-bg"
+          className="pointer-events-none absolute -right-2 top-0 grid size-7 place-items-center rounded-full border border-eng-mark bg-eng-bg font-mono text-[11px] text-eng-mark transition-colors duration-300 group-hover:bg-eng-mark group-hover:text-graphite"
         >
           {copy.tag}
         </span>
@@ -200,7 +200,7 @@ export default function AboutKay() {
                 >
                   <span
                     aria-hidden
-                    className="absolute inset-[4%] -z-10 bg-[radial-gradient(closest-side,rgb(18_24_30/0.9),transparent)]"
+                    className="absolute inset-[4%] -z-10 bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--color-eng-raise)_90%,transparent),transparent)]"
                   />
                   <span aria-hidden className="brackets pointer-events-none absolute inset-0 text-eng-accent/50 [--b:12px]" />
                 </div>
@@ -241,7 +241,7 @@ export default function AboutKay() {
                   <a
                     href="#contact"
                     onClick={settle}
-                    className="bg-eng-mark px-5 py-3 font-mono text-xs font-bold uppercase tracking-[0.2em] text-eng-bg transition hover:bg-eng-ink"
+                    className="bg-eng-mark px-5 py-3 font-mono text-xs font-bold uppercase tracking-[0.2em] text-graphite transition hover:bg-eng-ink"
                   >
                     Start a build →
                   </a>

@@ -63,7 +63,7 @@ export default function ContactForm({ side }: { side: Side }) {
           disabled={state === "sending"}
           className={
             eng
-              ? "bg-eng-mark px-6 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.2em] text-eng-bg transition hover:bg-eng-ink disabled:opacity-60"
+              ? "bg-eng-mark px-6 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.2em] text-graphite transition hover:bg-eng-ink disabled:opacity-60"
               : "rounded-full bg-kre-ink px-7 py-3.5 text-sm font-medium text-kre-bg transition hover:bg-kre-gold disabled:opacity-60"
           }
         >
