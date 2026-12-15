@@ -17,31 +17,105 @@
   --font-mono: var(--font-martian), "Martian stand-in", ui-monospace, monospace;
   --font-sans: var(--font-instrument), system-ui, sans-serif;
   --font-serif: var(--font-fraunces), Georgia, serif;
+  /* Fraunces is always set Soft at 100; without it the letters look sharper than intended */
+  --font-serif--font-variation-settings: "SOFT" 100;
 
-  /* KayTheEngineer: graphite and blueprint */
-  --color-eng-bg: #0b0d0f;
-  --color-eng-raise: #121519;
-  --color-eng-ink: #e9edf1;
-  --color-eng-dim: #8a939c;
-  --color-eng-line: rgb(233 237 241 / 0.08);
-  --color-eng-accent: #6fd3ff;
-  /* the checker's highlighter: the human marks on the drawing (Mark.tsx, calls to act), in
-     mustard rather than a neon yellow */
-  --color-eng-mark: #d4a935;
+  /* The brand's colours (the brief and logo kit, December 2026). Light mode swaps these values
+     (see [data-theme="light"] below), so components use the tokens and never a value of their own. */
 
-  /* kaythekreative: ember and candlelight */
-  --color-kre-bg: #170c08;
-  --color-kre-raise: #22130d;
-  --color-kre-ink: #f5e8da;
-  --color-kre-dim: #b39a86;
-  --color-kre-accent: #ff7a4d;
-  --color-kre-gold: #f2b562;
-  --color-kre-pencil: #f0432c; /* the grease pencil on the contact sheet, and the stamp */
+  /* Engineering: graphite and blueprint */
+  --color-eng-bg: #0b0d0f; /* graphite */
+  --color-eng-raise: #121519; /* cards and plates */
+  --color-eng-ink: #f3ede4; /* cream */
+  --color-eng-dim: #8a939c; /* grey: secondary text */
+  --color-eng-line: rgb(243 237 228 / 0.08);
+  --color-eng-line-fine: rgb(243 237 228 / 0.035);
+  --color-eng-accent: #6fd3ff; /* cyan: lines, links, the drawing */
+  /* the checker's highlighter: gold, as a band under graphite words (Mark.tsx, calls to act) */
+  --color-eng-mark: #f2b562;
+  --color-eng-mark-ink: #f2b562; /* gold as text or a line: deep gold in light mode, where gold is for bands only */
 
-  --color-cream: #f3ede4;
+  /* Photo and film: ember and candlelight */
+  --color-kre-bg: #170c08; /* ember */
+  --color-kre-raise: #22130d; /* cards */
+  --color-kre-ink: #f3ede4; /* cream */
+  --color-kre-dim: #b39a86; /* grey: secondary text */
+  --color-kre-gold: #f2b562; /* gold: the side's accent, lines and links */
+
+  /* Rec red: the logo's recording dot, the REC light, and photo and film's marker. Markers are
+     rare: one thing at a time. */
+  --color-rec-ink: #ff5e3e; /* rec red as words ("something."): 6.3:1 on ember; deep red on paper, below */
+  --color-rec: #ff5e3e;
+
+  --color-cream: #f3ede4; /* names and main text, shared */
+  --color-graphite: #0b0d0f; /* the same in both modes: words on the gold band */
 
   --ease-hinge: cubic-bezier(0.76, 0, 0.24, 1);
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- Light mode ----------
+   Dark is the default for everyone; the switch (ThemeSwitch.tsx) sets data-theme="light" on <html>,
+   remembered between visits, and a line in the layout puts it back before the first paint.
+   Engineering sits on cool paper and photo and film on cream, text turns ink, the accents deepen
+   (deep cyan, deep gold), and the logo's dot and the gold band stay as they are.
+   A .stay-dark piece keeps the dark values in light mode: a camera's screen (the viewfinders) and
+   the low light of My kreative place. */
+:root {
+  color-scheme: dark;
+  --kre-page: var(--color-kre-bg); /* the page around a viewfinder, even one that stays dark */
+  --vignette: rgb(10 5 3 / 0.85); /* the landing's lens, on the photo and film side */
+  --warm: var(--color-rec); /* warm light: glows and leaks (gold on paper, where red light turns pink) */
+  --seam-plate: #0d0b0a; /* the 404 and error message, across both grounds */
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --color-eng-bg: #edf0f2; /* cool paper */
+  --color-eng-raise: #f7f9fa; /* on paper a card lifts lighter, so the deep accents keep 4.5:1 */
+  --color-eng-ink: #0b0d0f; /* ink */
+  --color-eng-dim: #5f6770;
+  --color-eng-line: rgb(11 13 15 / 0.1);
+  --color-eng-line-fine: rgb(11 13 15 / 0.045);
+  --color-eng-accent: #0071a3; /* deep cyan */
+  --color-eng-mark-ink: #995c09; /* deep gold */
+  --color-kre-bg: #f3ede4; /* cream paper */
+  --color-kre-raise: #f9f5ee;
+  --color-kre-ink: #0b0d0f;
+  --color-kre-dim: #5f6770;
+  --color-kre-gold: #995c09; /* deep gold */
+  --color-rec-ink: #bd361a; /* deep red, Kay's pick for rec red's words on paper (rec red itself reads 2.6:1 there; this 4.9:1) */
+  --color-cream: #0b0d0f; /* the shared main text: ink on light */
+  --kre-page: #f3ede4;
+  --vignette: rgb(110 80 50 / 0.14);
+  --warm: #f2b562;
+  --seam-plate: #f8f6f2;
+}
+[data-theme="light"] .stay-dark {
+  color-scheme: dark;
+  --color-eng-bg: #0b0d0f;
+  --color-eng-raise: #121519;
+  --color-eng-ink: #f3ede4;
+  --color-eng-dim: #8a939c;
+  --color-eng-line: rgb(243 237 228 / 0.08);
+  --color-eng-line-fine: rgb(243 237 228 / 0.035);
+  --color-eng-accent: #6fd3ff;
+  --color-eng-mark-ink: #f2b562;
+  --color-kre-bg: #170c08;
+  --color-kre-raise: #22130d;
+  --color-kre-ink: #f3ede4;
+  --color-kre-dim: #b39a86;
+  --color-kre-gold: #f2b562;
+  --color-rec-ink: #ff5e3e;
+  --color-cream: #f3ede4;
+}
+/* on paper, the film grain darkens rather than lightens, and drifting light is gentler */
+[data-theme="light"] .grain:not(.stay-dark *, .stay-dark)::after {
+  mix-blend-mode: multiply;
+  opacity: 0.12;
+}
+[data-theme="light"] .leak:not(.stay-dark *) {
+  opacity: 0.3;
+  mix-blend-mode: multiply;
 }
 
 html:has(dialog.about) {
@@ -84,14 +158,117 @@ body {
   color: var(--color-eng-bg);
 }
 
+/* on photo and film, a selection is a faint cyan highlight: the engineer's colour, there to mark */
 .kreative ::selection {
-  background: var(--color-kre-accent);
-  color: var(--color-kre-bg);
+  background: color-mix(in srgb, var(--color-eng-accent) 35%, transparent);
+  color: inherit;
 }
 
 :focus-visible {
   outline: 1.5px solid currentColor;
   outline-offset: 3px;
+}
+
+/* The logo kit's files for dark and light grounds (Logo.tsx): the theme shows one. Outside the
+   layers, so they win over the img's own display utility. */
+.on-light {
+  display: none;
+}
+[data-theme="light"] .on-light {
+  display: block;
+}
+[data-theme="light"] .on-dark {
+  display: none;
+}
+
+/* ---------- Type: the brand's roles, so no component sets its own sizes ----------
+   Names (kaythekreative, kay.the.kreative) come from the logo kit's SVGs (Logo.tsx), never from type.
+   Display is the few big titles (the engineer cover and contact, the kreative hero): the brief's
+   scale stops at Heading 1, and these stay at the size they were drawn at. On phones the headings
+   step down so a word still fits the screen. */
+@utility type-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+@utility type-body {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 27px;
+}
+@utility type-h3 {
+  font-family: var(--font-sans);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+@utility type-eng-line {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+@utility type-eng-h1 {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 30px;
+  line-height: 38px;
+  letter-spacing: -0.01em;
+  @media (width >= 48rem) {
+    font-size: 40px;
+    line-height: 48px;
+  }
+}
+@utility type-eng-h2 {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 28px;
+  @media (width >= 48rem) {
+    font-size: 24px;
+    line-height: 32px;
+  }
+}
+@utility type-eng-display {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: clamp(40px, 6vw, 84px);
+  line-height: 0.95;
+  letter-spacing: -0.06em;
+}
+@utility type-kre-line {
+  font-family: var(--font-serif);
+  font-variation-settings: "SOFT" 100;
+  font-style: italic;
+  font-weight: 400;
+}
+@utility type-kre-h1 {
+  font-family: var(--font-serif);
+  font-variation-settings: "SOFT" 100;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 44px;
+  line-height: 48px;
+  @media (width >= 48rem) {
+    font-size: 64px;
+    line-height: 66px;
+  }
+}
+@utility type-kre-h2 {
+  font-family: var(--font-serif);
+  font-variation-settings: "SOFT" 100;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 30px;
+  line-height: 36px;
+  @media (width >= 48rem) {
+    font-size: 36px;
+    line-height: 42px;
+  }
 }
 
 @layer components {
@@ -101,8 +278,8 @@ body {
     background-image:
       linear-gradient(var(--color-eng-line) 1px, transparent 1px),
       linear-gradient(90deg, var(--color-eng-line) 1px, transparent 1px),
-      linear-gradient(rgb(233 237 241 / 0.035) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(233 237 241 / 0.035) 1px, transparent 1px);
+      linear-gradient(var(--color-eng-line-fine) 1px, transparent 1px),
+      linear-gradient(90deg, var(--color-eng-line-fine) 1px, transparent 1px);
     background-size: 240px 240px, 240px 240px, 24px 24px, 24px 24px;
     background-position: -1px -1px;
   }
@@ -148,10 +325,10 @@ body {
     animation-play-state: paused !important;
   }
 
-  /* Spotify-style glowing chip rim */
+  /* Spotify-style glowing chip rim, in gold and rec red with a touch of cyan at its tail */
   .chip-rim {
     position: relative;
-    background: rgb(20 10 8 / 0.82);
+    background: color-mix(in srgb, var(--color-kre-bg) 82%, transparent);
     border-radius: 14px;
   }
   .chip-rim::before {
@@ -160,7 +337,7 @@ body {
     inset: -1.5px;
     border-radius: 15.5px;
     padding: 1.5px;
-    background: linear-gradient(120deg, #c98bff, #ff7a4d 45%, #b9f27c);
+    background: linear-gradient(120deg, var(--color-kre-gold), var(--color-rec) 55%, var(--color-eng-accent));
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
@@ -172,7 +349,7 @@ body {
     inset: 6px -6px -10px;
     z-index: -1;
     border-radius: 18px;
-    background: linear-gradient(120deg, #c98bff, #ff7a4d 45%, #b9f27c);
+    background: linear-gradient(120deg, var(--color-kre-gold), var(--color-rec) 55%, var(--color-eng-accent));
     filter: blur(16px);
     opacity: 0.45;
   }
@@ -228,6 +405,24 @@ body {
     animation: tag-arrive 1.6s ease-out;
   }
 
+  /* the landing headline's kreative, Kay's wordmark: written in left to right, like a pen */
+  .write-in {
+    animation: write-in 0.7s cubic-bezier(0.65, 0, 0.25, 1) both;
+  }
+  @keyframes write-in {
+    from {
+      clip-path: inset(-20% 100% -20% -4%);
+    }
+    to {
+      clip-path: inset(-20% -4% -20% -4%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .write-in {
+      animation: none;
+    }
+  }
+
   /* Engineer: the checker's highlighter (Mark.tsx). The stroke is a copy of the words laid
      exactly over them, in dark ink on a yellow band, uncovered left to right. The band is the
      copy's own background, so the words always sit on it; its padding (matched by a negative
@@ -249,7 +444,7 @@ body {
     position: absolute;
     inset: calc(-1 * var(--mark-top)) calc(-1 * var(--mark-x)) calc(-1 * var(--mark-bot));
     padding: var(--mark-top) var(--mark-x) var(--mark-bot);
-    color: var(--color-eng-bg);
+    color: var(--color-graphite);
     background: linear-gradient(
       100deg,
       transparent 0.05em,
@@ -310,20 +505,20 @@ body {
   /* Engineer: the Available light in the title block, beeping: a faint square pulse goes out
      from it every few seconds, like a status light on a panel. */
   .beep {
-    box-shadow: 0 0 6px rgb(212 169 53 / 0.6);
+    box-shadow: 0 0 6px color-mix(in srgb, var(--color-eng-mark) 60%, transparent);
     animation: beep 2.6s ease-out infinite;
   }
   @keyframes beep {
     0% {
       box-shadow:
-        0 0 0 0 rgb(212 169 53 / 0.4),
-        0 0 6px rgb(212 169 53 / 0.7);
+        0 0 0 0 color-mix(in srgb, var(--color-eng-mark) 40%, transparent),
+        0 0 6px color-mix(in srgb, var(--color-eng-mark) 70%, transparent);
     }
     55%,
     100% {
       box-shadow:
-        0 0 0 5px rgb(212 169 53 / 0),
-        0 0 6px rgb(212 169 53 / 0.5);
+        0 0 0 5px transparent,
+        0 0 6px color-mix(in srgb, var(--color-eng-mark) 50%, transparent);
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -429,12 +624,12 @@ body {
 }
 @keyframes edge-arrive {
   from {
-    background-color: rgb(111 211 255 / 0.9);
-    box-shadow: 0 0 16px rgb(111 211 255 / 0.5);
+    background-color: color-mix(in srgb, var(--color-eng-accent) 90%, transparent);
+    box-shadow: 0 0 16px color-mix(in srgb, var(--color-eng-accent) 50%, transparent);
   }
 }
 @keyframes tag-arrive {
-  from { text-shadow: 0 0 14px rgb(111 211 255 / 0.9); }
+  from { text-shadow: 0 0 14px color-mix(in srgb, var(--color-eng-accent) 90%, transparent); }
 }
 /* the cursor at the end of the engineer hero's name line (TypedLine.tsx) */
 @keyframes caret {

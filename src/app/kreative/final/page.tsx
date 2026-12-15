@@ -15,7 +15,7 @@ import CallSheet from "@/components/kreative/shoot/CallSheet";
  */
 
 export const metadata: Metadata = {
-  title: "Kay the kreative (in progress)",
+  title: "Kreative with a K (in progress)",
   robots: { index: false, follow: false },
 };
 

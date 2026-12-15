@@ -196,13 +196,16 @@ export default function FocusHero() {
     aim.current(i >= 0 ? { on: "word", i } : over(body.current) ? { on: "body" } : inPicture() ?? { on: "dark", x: e.clientX - o.left, y: e.clientY - o.top });
   };
 
-  const corner = "absolute size-7 border-kre-ink/80 md:size-11";
-  const line = "absolute bg-kre-ink/[0.09]";
+  // the frame's marks are the logo's: square crop marks in cyan on the left, round brackets in gold on the right
+  const corner = "absolute size-7 md:size-11";
+  const left = "border-eng-accent/75";
+  const right = "border-kre-gold/85";
+  const line = "absolute bg-eng-accent/[0.1]"; // the thirds, a camera's grid in faint cyan
 
   return (
-    <section ref={root} onClick={onTap} className="grain relative h-svh min-h-[600px] cursor-crosshair overflow-hidden bg-[#0f0705] text-kre-ink">
+    <section ref={root} onClick={onTap} data-own-focus className="stay-dark grain relative h-svh min-h-[600px] cursor-crosshair overflow-hidden bg-[#0f0705] text-kre-ink">
       {/* ---------- the frame: a mat the colour of the page all round it, the thirds inside ---------- */}
-      <div aria-hidden className={`${FRAME} pointer-events-none z-[5] rounded-lg border border-kre-ink/[0.07] shadow-[0_0_0_100vmax_var(--color-kre-bg)]`}>
+      <div aria-hidden className={`${FRAME} pointer-events-none z-[5] rounded-lg border border-kre-ink/[0.07] shadow-[0_0_0_100vmax_var(--kre-page)]`}>
         <span className={`${line} inset-y-0 left-1/3 w-px`} />
         <span className={`${line} inset-y-0 left-2/3 w-px`} />
         <span className={`${line} inset-x-0 top-1/3 h-px`} />
@@ -213,27 +216,29 @@ export default function FocusHero() {
       <div aria-hidden className="pointer-events-none absolute inset-0 z-20 font-mono text-[10px] text-kre-ink/85 md:text-[11px]">
         <div className={FRAME}>
           <div className="absolute inset-3 md:inset-5">
-            <span className={`${corner} left-0 top-0 border-l-2 border-t-2`} />
-            <span className={`${corner} right-0 top-0 border-r-2 border-t-2`} />
-            <span className={`${corner} bottom-0 left-0 border-b-2 border-l-2`} />
-            <span className={`${corner} bottom-0 right-0 border-b-2 border-r-2`} />
-            <span className="absolute left-4 top-4 flex items-center gap-2 md:left-6 md:top-6">
-              <span className="vf-rec size-2.5 rounded-full bg-[#ff3b2e]" />
-              REC
-              <span ref={code} className="ml-1 tabular-nums">00:00:12:08</span>
-            </span>
-            <span className="absolute right-5 top-4 flex items-center gap-3 md:right-7 md:top-6">
-              <span className="hidden sm:inline">4K 24p</span>
+            <span className={`${corner} ${left} left-0 top-0 border-l-2 border-t-2`} />
+            <span className={`${corner} ${right} right-0 top-0 rounded-tr-xl border-r-2 border-t-2`} />
+            <span className={`${corner} ${left} bottom-0 left-0 border-b-2 border-l-2`} />
+            <span className={`${corner} ${right} bottom-0 right-0 rounded-br-xl border-b-2 border-r-2`} />
+            {/* the battery and the format top left; the REC light top right, under the round corner, as the
+                logo's dot sits under its top-right bracket */}
+            <span className="absolute left-4 top-4 flex items-center gap-3 md:left-6 md:top-6">
               <span className="relative flex h-3 w-6 items-center rounded-[2px] border border-kre-ink/80 p-[2px] after:absolute after:-right-[4px] after:h-1.5 after:w-[3px] after:bg-kre-ink/80">
                 <span className="h-full w-3/4 bg-kre-ink/80" />
               </span>
+              <span className="ml-1 hidden sm:inline">4K 24p</span>
+            </span>
+            <span className="absolute right-4 top-4 flex items-center gap-2 md:right-6 md:top-6">
+              <span ref={code} className="mr-1 tabular-nums">00:00:12:08</span>
+              REC
+              <span className="vf-rec size-2.5 rounded-full bg-rec" />
             </span>
             <span className="absolute bottom-6 left-6 hidden items-end gap-6 lg:flex">
               {landingPeek.kreative.exif}
               {/* the exposure meter, its needle never quite still */}
               <svg viewBox="0 0 120 18" className="h-[18px] w-[120px] overflow-visible">
                 {Array.from({ length: 13 }, (_, i) => (
-                  <rect key={i} x={i * 9.6 + 1.8} y={i % 3 === 0 ? 0 : 3} width="1.4" height={i % 3 === 0 ? 8 : 5} fill="#f5e8da" opacity={i === 6 ? 1 : 0.65} />
+                  <rect key={i} x={i * 9.6 + 1.8} y={i % 3 === 0 ? 0 : 3} width="1.4" height={i % 3 === 0 ? 8 : 5} className="fill-kre-ink" opacity={i === 6 ? 1 : 0.65} />
                 ))}
                 <path className="vf-needle" d="M60 11l3.6 6h-7.2z" fill="#f2b562" />
               </svg>
@@ -251,7 +256,7 @@ export default function FocusHero() {
 
       {/* ---------- the title, Kay, the words ---------- */}
       <div className="relative flex h-full flex-col items-center px-8 pb-[4.5rem] pt-[7.75rem] text-center md:pb-28 md:pt-[8.75rem] lg:pb-[5.25rem] lg:pt-[7.5rem] [@media(max-height:740px)]:pt-[7rem]">
-        <h1 className="focus-title relative z-10 font-serif italic leading-[0.88] tracking-[-0.02em] [font-variation-settings:'SOFT'_100]">
+        <h1 className="focus-title relative z-10 font-serif italic leading-[0.88] tracking-[-0.02em]">
           {WORDS.map((w, i) => (
             <span key={i}>
               {i > 0 && " "}
@@ -274,7 +279,7 @@ export default function FocusHero() {
             <Image ref={figure} src={photo.src} alt={photo.alt} fill preload sizes="(min-width: 768px) 420px, 320px" className="select-none transition-[filter] duration-300" draggable={false} />
           </div>
         </div>
-        <p ref={body} className="relative z-10 max-w-[37rem] text-pretty text-base leading-relaxed text-kre-ink/80 lg:max-w-[50rem] transition-[filter] duration-300 md:text-lg">
+        <p ref={body} className="relative z-10 max-w-[37rem] text-pretty type-body text-kre-ink/80 lg:max-w-[50rem] transition-[filter] duration-300">
           <strong className="font-semibold text-kre-ink">{hero.lead}</strong> {hero.body}
         </p>
         <div className="relative z-10 mt-5 flex items-center justify-center gap-7 md:mt-6">
@@ -286,7 +291,7 @@ export default function FocusHero() {
           </a>
         </div>
       </div>
-      <ul className="pointer-events-none absolute inset-x-0 bottom-9 z-10 flex justify-center gap-x-4 font-mono text-[10px] text-kre-ink/85 md:bottom-16 lg:inset-x-auto lg:bottom-[4.25rem] lg:right-[4.5rem] lg:gap-x-5 lg:text-[11px]">
+      <ul className="pointer-events-none absolute inset-x-0 bottom-8 z-10 flex flex-wrap justify-center gap-x-4 gap-y-1 px-8 font-mono text-[10px] text-kre-ink/85 md:bottom-16 lg:inset-x-auto lg:bottom-[4.25rem] lg:right-[4.5rem] lg:gap-x-5 lg:text-[11px]">
         {hero.readout.map((r) => (
           <li key={r} className="whitespace-nowrap">{r}</li>
         ))}

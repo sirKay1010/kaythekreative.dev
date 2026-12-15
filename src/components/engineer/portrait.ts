@@ -1,3 +1,4 @@
+import { isLight } from "@/lib/theme";
 import { clamp, fitCanvas } from "@/components/landing/kit";
 
 /*
@@ -27,6 +28,7 @@ const LIMIT = 0.32; // and never past this, idle drift included
 const INTRO_MS = 2200;
 const CAM = 3.2; // camera distance, in portrait units
 const TONES = ["#eaf7ff", "#a8e1ff", "#6fd3ff", "#3f6f88"];
+const TONES_LIGHT = ["#00344d", "#004f73", "#0071a3", "#7aa9c4"]; // on paper: deep cyan, darkest for the brightest
 const ALPHA = [0.5, 0.78, 1]; // far, middle, near
 
 export const SMALL_SET = "/kay/kay-5000.bin";
@@ -302,7 +304,7 @@ export function runPortrait(o: PortraitOptions): Portrait {
       for (let tone = 3; tone >= 0; tone--) {
         const b = tone * 3 + depth;
         if (!counts[b]) continue;
-        ctx.fillStyle = TONES[tone];
+        ctx.fillStyle = (isLight() ? TONES_LIGHT : TONES)[tone];
         ctx.globalAlpha = ALPHA[depth] * fade;
         for (let k = starts[b], end = starts[b] + counts[b]; k < end; k++) {
           const i = order[k];

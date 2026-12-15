@@ -211,7 +211,7 @@ export default function StoryScene() {
                 className={`absolute inset-x-0 top-0 transition-[opacity,translate,filter] duration-700 ${on ? "translate-y-0 opacity-100 blur-0" : "translate-y-3 opacity-0 blur-[6px]"}`}
               >
                 <p className="text-sm text-[#ff9b7a]">{s.kicker}</p>
-                <Tag className="mx-auto mt-2 max-w-[15ch] text-balance font-serif text-[clamp(38px,6vw,88px)] italic leading-[0.95] text-[#ffb59a] [font-variation-settings:'SOFT'_100]">
+                <Tag className="mx-auto mt-2 max-w-[15ch] text-balance font-serif text-[clamp(38px,6vw,88px)] italic leading-[0.95] text-[#ffb59a]">
                   {s.title}
                 </Tag>
               </div>

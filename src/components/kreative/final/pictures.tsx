@@ -9,10 +9,10 @@ import type { Shot, Work } from "@/lib/content";
 // PLACEHOLDER tones until real pictures arrive
 const TONES = [
   ["#5a2414", "#e0904f"],
-  ["#2b1a2e", "#c0566e"],
+  ["#2a1610", "#c46a3c"],
   ["#3a2a18", "#f2b562"],
   ["#1d1a16", "#9a7a5c"],
-  ["#43160f", "#ff7a4d"],
+  ["#43160f", "#ff5e3e"],
   ["#1a2024", "#6d8a96"],
 ];
 

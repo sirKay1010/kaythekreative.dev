@@ -108,29 +108,34 @@ export default function InProgress() {
   };
 
   const instagram = socials.kreative.find((s) => s.shape === "instagram");
-  const corner = "absolute size-7 border-kre-ink/80 md:size-11";
+  // the frame's marks are the logo's: square crop marks in cyan on the left, round brackets in gold on the right
+  const corner = "absolute size-7 md:size-11";
+  const left = "border-eng-accent/75";
+  const right = "border-kre-gold/85";
   const link = "underline decoration-kre-ink/30 underline-offset-4 transition hover:text-kre-gold hover:decoration-kre-gold";
 
   return (
-    <main ref={root} onClick={onTap} className="relative h-svh min-h-[560px] overflow-hidden">
+    <main ref={root} onClick={onTap} className="stay-dark relative h-svh min-h-[560px] overflow-hidden bg-kre-bg text-kre-ink">
       {/* ---------- the camera's own marks ---------- */}
       <div aria-hidden className="pointer-events-none absolute inset-0 font-mono text-[10px] text-kre-ink/85 md:text-[11px]">
         <div className="absolute inset-x-4 bottom-4 top-[4.5rem] md:inset-x-8 md:bottom-7 md:top-[5.25rem]">
-          <span className={`${corner} left-0 top-0 border-l-2 border-t-2`} />
-          <span className={`${corner} right-0 top-0 border-r-2 border-t-2`} />
-          <span className={`${corner} bottom-0 left-0 border-b-2 border-l-2`} />
-          <span className={`${corner} bottom-0 right-0 border-b-2 border-r-2`} />
-          <span className="absolute left-4 top-4 flex items-center gap-2 md:left-6 md:top-6">
-            <span onClick={() => router.push(kreativeHome)} className="pointer-events-auto relative z-10 -m-3.5 p-3.5">
-              <span className="wip-rec block size-2.5 rounded-full bg-[#ff3b2e]" />
-            </span>
-            REC
-            <span ref={code} className="ml-1 tabular-nums">00:00:00:00</span>
-          </span>
-          <span className="absolute right-5 top-4 flex items-center gap-3 md:right-7 md:top-6">
-            <span className="hidden sm:inline">4K 24p</span>
+          <span className={`${corner} ${left} left-0 top-0 border-l-2 border-t-2`} />
+          <span className={`${corner} ${right} right-0 top-0 rounded-tr-xl border-r-2 border-t-2`} />
+          <span className={`${corner} ${left} bottom-0 left-0 border-b-2 border-l-2`} />
+          <span className={`${corner} ${right} bottom-0 right-0 rounded-br-xl border-b-2 border-r-2`} />
+          {/* the battery and the format top left; the REC light top right, under the round corner, as the
+              logo's dot sits under its top-right bracket */}
+          <span className="absolute left-4 top-4 flex items-center gap-3 md:left-6 md:top-6">
             <span className="relative flex h-3 w-6 items-center rounded-[2px] border border-kre-ink/80 p-[2px] after:absolute after:-right-[4px] after:h-1.5 after:w-[3px] after:bg-kre-ink/80">
               <span className="h-full w-3/4 bg-kre-ink/80" />
+            </span>
+            <span className="ml-1 hidden sm:inline">4K 24p</span>
+          </span>
+          <span className="absolute right-4 top-4 flex items-center gap-2 md:right-6 md:top-6">
+            <span ref={code} className="mr-1 tabular-nums">00:00:00:00</span>
+            REC
+            <span onClick={() => router.push(kreativeHome)} className="pointer-events-auto relative z-10 -m-3.5 p-3.5">
+              <span className="wip-rec block size-2.5 rounded-full bg-rec" />
             </span>
           </span>
           <span className="absolute bottom-6 left-6 hidden lg:block">{landingPeek.kreative.exif}</span>
@@ -145,7 +150,7 @@ export default function InProgress() {
 
       {/* ---------- the words ---------- */}
       <div className="relative flex h-full flex-col items-center justify-center px-8 pb-6 pt-14 text-center">
-        <h1 className="max-w-[5.4em] font-serif text-[min(15.5vw,11svh)] italic leading-[0.98] tracking-[-0.02em] [font-variation-settings:'SOFT'_100] sm:max-w-none sm:text-[clamp(52px,min(7.6vw,16svh),132px)]">
+        <h1 className="max-w-[5.4em] font-serif text-[min(15.5vw,11svh)] italic leading-[0.98] tracking-[-0.02em] sm:max-w-none sm:text-[clamp(52px,min(7.6vw,16svh),132px)]">
           {WORDS.map((w, i) => (
             <span key={w}>
               {i > 0 && " "}
@@ -160,7 +165,7 @@ export default function InProgress() {
             </span>
           ))}
         </h1>
-        <p className="mt-9 max-w-[33rem] text-pretty text-base leading-relaxed text-kre-ink/80 md:mt-11 md:text-lg">{copy.body}</p>
+        <p className="mt-9 max-w-[33rem] text-pretty type-body text-kre-ink/80 md:mt-11">{copy.body}</p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-x-7 gap-y-3 text-sm">
           <a href={`mailto:${person.email}?subject=%5BKreate%5D%20`} className="rounded-full bg-kre-ink px-6 py-3 font-semibold text-kre-bg transition hover:bg-kre-gold">
             {copy.book}

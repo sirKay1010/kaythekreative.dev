@@ -13,7 +13,7 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
 
   return (
     <Seam>
-      <title>{`${copy.title} · Kayode Kolawole`}</title>
+      <title>{`${copy.title} · kaythekreative`}</title>
       <Torn text="K" apart />
       <SeamPlate line={copy.line} sub={copy.sub}>
         <button type="button" onClick={() => retry()} className={seamAction}>

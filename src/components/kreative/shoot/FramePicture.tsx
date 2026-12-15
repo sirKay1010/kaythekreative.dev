@@ -12,7 +12,7 @@ const TONES: [string, string, string][] = [
   ["#23122a", "#c0566e", "#ffc2b0"],
   ["#33200f", "#f2b562", "#fff0cf"],
   ["#1b1713", "#9a7a5c", "#f0dcc2"],
-  ["#3a100a", "#ff7a4d", "#ffd0a8"],
+  ["#3a100a", "#ff5e3e", "#ffd0a8"],
   ["#10181d", "#5f8494", "#cfe6ee"],
 ];
 

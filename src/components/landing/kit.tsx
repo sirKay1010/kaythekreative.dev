@@ -1,6 +1,8 @@
 "use client";
 
 import ScrambleText from "@/components/ScrambleText";
+import Logo from "@/components/site/Logo";
+import ThemeSwitch from "@/components/site/ThemeSwitch";
 import { landingStill, person, type Side } from "@/lib/content";
 
 export const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -74,7 +76,7 @@ export const subscribeStill = (cb: () => void) => {
 export type Word = Side | "k";
 
 export function KayThe({ word, hidden }: { word: Word; hidden?: boolean }) {
-  const serif = word === "kreative"; // the "..." sits in the mono line, like ENGINEER
+  const serif = word === "kreative"; // the "..." sits in the mono line, like ENGINEER; kreative is the wordmark
   return (
     <div
       className="pointer-events-none absolute inset-x-0 bottom-[15svh] px-4 text-center text-cream transition-opacity duration-500 md:bottom-[8vh]"
@@ -87,19 +89,18 @@ export function KayThe({ word, hidden }: { word: Word; hidden?: boolean }) {
         <span aria-hidden className="block font-mono text-[clamp(15px,1.55vw,22px)] font-medium uppercase leading-none tracking-[0.32em]">
           Kay the
         </span>
-        <span
-          aria-hidden
-          className={
-            !serif
-              ? "mt-3 block font-mono text-[clamp(36px,6vw,92px)] font-medium uppercase leading-none tracking-[-0.06em]"
-              : "mt-2 block font-serif text-[clamp(44px,7vw,108px)] italic leading-[0.9] tracking-[-0.02em] [font-variation-settings:'SOFT'_100]"
-          }
-        >
-          <ScrambleText
-            text={word === "engineer" ? "Engineer" : word === "kreative" ? "kreative" : "..."}
-            charset={serif ? "letters" : "code"}
-            duration={620}
-          />
+        {/* The word's line is always ENGINEER's height, so KAY THE never moves. kreative, Kay's wordmark in
+            Condiment from the kit's outlines, sits inside it, centred, and writes itself in left to right. */}
+        <span aria-hidden className="relative mt-3 block h-[clamp(36px,6vw,92px)]">
+          {serif ? (
+            <span className="absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center">
+              <Logo variant="word-kreative" className="write-in h-[clamp(44px,7.2vw,110px)]" />
+            </span>
+          ) : (
+            <span className="block font-mono text-[clamp(36px,6vw,92px)] font-medium uppercase leading-none tracking-[-0.06em]">
+              <ScrambleText text={word === "engineer" ? "Engineer" : "..."} charset="code" duration={620} />
+            </span>
+          )}
         </span>
       </h1>
     </div>
@@ -111,14 +112,12 @@ export function Chrome({ hint, still }: { hint: { desktop: string; mobile: strin
     <>
       <header className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between p-4 md:p-6">
         {/* Both names, one per side. CV and email live inside each side, not on the landing. */}
-        <p className="font-mono text-[11px] tracking-[0.2em] text-cream">{person.name.toUpperCase()}</p>
-        <p className="-mt-1 font-serif text-[17px] italic leading-none text-cream [font-variation-settings:'SOFT'_100] md:text-lg">
-          kaythekreative
-        </p>
+        <p className="type-label text-cream">{person.name}</p>
+        <Logo variant="name-kreative" alt="kay.the.kreative" className="h-[28px] md:h-[34px]" />
       </header>
       {/* The hint, and the pause beside it, like the transport on a player. With reduced motion
           nothing moves by itself, so there is nothing to pause. */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-[7svh] flex items-center justify-center font-mono text-[10px] tracking-[0.25em] text-cream/45 md:bottom-4">
+      <div className="pointer-events-none absolute inset-x-0 bottom-[7svh] flex items-center justify-center font-mono text-[10px] tracking-[0.25em] text-cream/60 md:bottom-4">
         <p>
           <span className="hidden md:inline">{hint.desktop}</span>
           <span className="md:hidden">{hint.mobile}</span>
@@ -138,6 +137,10 @@ export function Chrome({ hint, still }: { hint: { desktop: string; mobile: strin
           <span className="max-md:sr-only">{still ? landingStill.play : landingStill.pause}</span>
           <span className="sr-only">{landingStill.said}</span>
         </button>
+        {/* light or dark, beside the pause */}
+        <span onPointerDown={(e) => e.stopPropagation()} className="pointer-events-auto -my-2 ml-1">
+          <ThemeSwitch className="size-7 transition-colors hover:text-cream" />
+        </span>
       </div>
     </>
   );

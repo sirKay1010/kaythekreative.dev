@@ -167,7 +167,7 @@ export default function WorkStory() {
   const pills = here.sets.slice(0, MOST);
 
   return (
-    <section ref={root} id="work" aria-labelledby="kreative-place" className="grain relative h-svh min-h-[640px] overflow-hidden bg-kre-bg text-kre-ink">
+    <section ref={root} id="work" data-own-focus aria-labelledby="kreative-place" className="stay-dark grain relative h-svh min-h-[640px] overflow-hidden bg-kre-bg text-kre-ink">
       {/* ---------- the places ---------- */}
       {work.map((w, i) => (
         <div key={w.slug} aria-hidden className="absolute inset-0 transition-opacity duration-[900ms]" style={{ opacity: i === at ? 1 : 0 }}>
@@ -236,8 +236,8 @@ export default function WorkStory() {
                     <span className="flex items-center gap-3 whitespace-nowrap py-2.5 pl-2.5 pr-4">
                       <Thumb cover={coverOf(here, s.id)} tone={pillTone(here.light, j)} className="size-11 max-sm:motion-reduce:size-8" />
                       <span>
-                        <span className="block text-sm font-semibold text-[#ffb59a]">{s.title}</span>
-                        <span className="block text-xs text-kre-ink/60 max-sm:motion-reduce:hidden">{s.sub}</span>
+                        <span className="block text-sm font-semibold text-kre-gold">{s.title}</span>
+                        <span className="block text-xs text-kre-dim max-sm:motion-reduce:hidden">{s.sub}</span>
                       </span>
                       <svg viewBox="0 0 8 12" aria-hidden className="ml-1 h-3 w-2 fill-none stroke-kre-ink/60" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M1.5 1.5 6 6l-4.5 4.5" />
@@ -265,7 +265,7 @@ export default function WorkStory() {
                 aria-hidden={!on}
                 className={`absolute inset-x-0 top-0 transition-[opacity,translate,filter] duration-700 ${on ? "translate-y-0 opacity-100 blur-0" : "translate-y-3 opacity-0 blur-[6px]"}`}
               >
-                <h3 className="mx-auto max-w-[15ch] text-balance font-serif text-[clamp(38px,min(6vw,9.6svh),88px)] italic leading-[0.95] text-[#ffb59a] [font-variation-settings:'SOFT'_100]">
+                <h3 className="mx-auto max-w-[15ch] text-balance font-serif text-[clamp(38px,min(6vw,9.6svh),88px)] italic leading-[0.95] text-kre-ink">
                   {w.title}
                 </h3>
               </div>
@@ -284,7 +284,7 @@ export default function WorkStory() {
               {w.because.map((b, j) => (
                 <span key={b}>
                   {j > 0 && (j === w.because.length - 1 ? " and " : ", ")}
-                  <b className="font-semibold text-[#ffb59a]">{b}</b>
+                  <b className="font-semibold text-kre-gold">{b}</b>
                 </span>
               ))}
               . {w.mood}.
@@ -306,7 +306,7 @@ export default function WorkStory() {
           {paused ? <path d="M4 2.5v11l9-5.5z" /> : <path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z" />}
         </svg>
       </button>
-      {!here.video && <p className="absolute bottom-3 right-4 z-20 font-mono text-[9px] uppercase tracking-[0.2em] text-kre-ink/40">Placeholder footage</p>}
+      {!here.video && <p className="absolute bottom-3 right-4 z-20 type-label text-kre-dim">Placeholder footage</p>}
     </section>
   );
 }

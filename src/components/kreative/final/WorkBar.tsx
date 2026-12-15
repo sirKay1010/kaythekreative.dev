@@ -30,7 +30,7 @@ export default function WorkBar({ at, onPick, fills }: Props) {
   return (
     <ViewTransition name="work-bar" share="glide" default="none">
       <div>
-        <Name id="kreative-place" className="text-center text-[22px] font-semibold leading-tight tracking-[-0.01em] text-[#ff9b7a] [text-shadow:0_0_28px_rgb(255_122_77/0.5)] md:text-[32px]">
+        <Name id="kreative-place" className="text-center text-[22px] font-semibold leading-tight tracking-[-0.01em] text-kre-gold [text-shadow:0_0_28px_color-mix(in_srgb,var(--color-kre-gold)_45%,transparent)] md:text-[32px]">
           {kreativePlace}
         </Name>
         <ul className="mt-3 flex gap-1.5 md:mt-4">
@@ -46,7 +46,7 @@ export default function WorkBar({ at, onPick, fills }: Props) {
                   />
                 </span>
                 <span
-                  className={`mt-3 block whitespace-nowrap text-lg font-semibold tracking-[-0.01em] transition-colors md:text-2xl ${i === at ? "text-kre-ink" : "text-kre-ink/50 group-hover:text-kre-ink"}`}
+                  className={`mt-3 block whitespace-nowrap text-lg font-semibold tracking-[-0.01em] transition-colors md:text-2xl ${i === at ? "text-kre-ink" : "text-kre-dim group-hover:text-kre-ink"}`}
                 >
                   {w.name}
                 </span>

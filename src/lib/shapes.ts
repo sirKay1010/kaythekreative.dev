@@ -2,8 +2,10 @@ import type { SocialShape } from "./content";
 
 // 24x24 outline shapes (Lucide, ISC licence) plus Kay's own K mark.
 // Drawn as thick strokes on an offscreen canvas, then sampled into particles.
-export const shapePaths: Record<SocialShape, string[]> = {
-  k: ["M6.5 2.5v19", "M7.5 13.2 18 3", "M10.6 10.4 18.2 21"],
+// Kay's own mark is the kit's logo, sampled by sampleLogo below, so it isn't one of these.
+type Outline = Exclude<SocialShape, "k">;
+
+export const shapePaths: Record<Outline, string[]> = {
   github: [
     "M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4",
     "M9 18c-4.51 2-5-2-7-2",
@@ -28,14 +30,11 @@ export const shapePaths: Record<SocialShape, string[]> = {
   ],
 };
 
-// The K mark is heavier than the outline icons.
-export const shapeStroke: Partial<Record<SocialShape, number>> = { k: 3.4 };
-
 /**
  * Sample `count` points (normalised to -1..1) from a shape's stroked outline.
  */
-export function sampleShape(shape: SocialShape, count: number, res = 160): Float32Array {
-  return samplePaths(shapePaths[shape], count, { stroke: shapeStroke[shape] ?? 2.3, res });
+export function sampleShape(shape: Outline, count: number, res = 160): Float32Array {
+  return samplePaths(shapePaths[shape], count, { stroke: 2.3, res });
 }
 
 /** The landing marks, one per side (24 unit Lucide space). */
@@ -52,6 +51,60 @@ export const marks = {
 };
 
 type SampleOpts = { stroke?: number; res?: number; unit?: number };
+
+/*
+ * The logo, for particles: the paths of the kit's logo-large.svg exactly as they are in the file
+ * (a 240 unit square), never redrawn. The frame's square crop marks and the stem are cyan, the
+ * round brackets and the "<" are gold, and the dot is rec red, so each point says which it is.
+ */
+const LOGO = {
+  left: ["M14 58V14H58", "M14 182V226H58"], // square crop marks: stroke 7, square caps
+  right: ["M182 14H206Q226 14 226 34V58", "M182 226H206Q226 226 226 206V182"], // round brackets: stroke 7, round caps
+  // the Seam K, drawn at 0.6 about the centre: a square-cut stem, and a round-ended "<" (stroke 26)
+  stem: [42, 22, 26, 196] as const,
+  chevron: "M186 33L97 120L186 207",
+  dot: [198, 42, 9] as const,
+};
+
+export type LogoPart = 0 | 1 | 2; // 0 cyan (left), 1 gold (right), 2 the rec red dot
+
+/** Sample `count` points (normalised to -1..1) from the logo, and which part each one is. */
+export function sampleLogo(count: number, res = 220): { pts: Float32Array; part: Uint8Array } {
+  const pts = sampleDrawing(
+    (ctx) => {
+      ctx.lineWidth = 7;
+      ctx.lineCap = "square";
+      ctx.lineJoin = "miter";
+      for (const d of LOGO.left) ctx.stroke(new Path2D(d));
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      for (const d of LOGO.right) ctx.stroke(new Path2D(d));
+      ctx.save();
+      ctx.translate(120, 120);
+      ctx.scale(0.6, 0.6);
+      ctx.translate(-120, -120);
+      ctx.fillRect(...LOGO.stem);
+      ctx.lineWidth = 26;
+      ctx.stroke(new Path2D(LOGO.chevron));
+      ctx.restore();
+      const [x, y, r] = LOGO.dot;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    },
+    count,
+    { res, unit: 240 },
+  );
+  const part = new Uint8Array(count);
+  const [dx, dy, dr] = LOGO.dot;
+  for (let i = 0; i < count; i++) {
+    const u = ((pts[i * 2] + 1) / 2) * 240;
+    const v = ((pts[i * 2 + 1] + 1) / 2) * 240;
+    if ((u - dx) ** 2 + (v - dy) ** 2 <= (dr + 1.5) ** 2) part[i] = 2;
+    else if (u > 120 || (u > 93 && v > 60 && v < 180)) part[i] = 1; // the right brackets, and the "<" from its tip
+  }
+  return { pts, part };
+}
 
 /**
  * Sample points (normalised to -1..1) from SVG path strings drawn in a `unit` x `unit` box.

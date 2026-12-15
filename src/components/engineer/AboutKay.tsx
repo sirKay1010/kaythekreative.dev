@@ -140,20 +140,20 @@ export default function AboutKay() {
         {/* the detail callout: a dashed ring round the head, a leader, and the circled letter */}
         <span
           aria-hidden
-          className="pointer-events-none absolute left-[22%] top-[5%] size-[58%] rounded-full border border-dashed border-eng-mark/35 transition-colors duration-300 group-hover:border-eng-mark group-focus-visible:border-eng-mark"
+          className="pointer-events-none absolute left-[22%] top-[5%] size-[58%] rounded-full border border-dashed border-eng-mark-ink/35 transition-colors duration-300 group-hover:border-eng-mark-ink group-focus-visible:border-eng-mark-ink"
         />
         <span aria-hidden className="pointer-events-none absolute right-[4%] top-[9%] h-px w-[16%] origin-right -rotate-[28deg] bg-eng-mark/60" />
         <span
           aria-hidden
-          className="pointer-events-none absolute -right-2 top-0 grid size-7 place-items-center rounded-full border border-eng-mark bg-eng-bg font-mono text-[11px] text-eng-mark transition-colors duration-300 group-hover:bg-eng-mark group-hover:text-eng-bg"
+          className="pointer-events-none absolute -right-2 top-0 grid size-7 place-items-center rounded-full border border-eng-mark-ink bg-eng-bg font-mono text-[11px] text-eng-mark-ink transition-colors duration-300 group-hover:bg-eng-mark group-hover:text-graphite"
         >
           {copy.tag}
         </span>
-        <span className="mt-3 flex items-center justify-end gap-3 whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.16em] text-eng-dim sm:justify-between sm:tracking-[0.2em]">
+        <span className="mt-3 flex items-center justify-end gap-3 whitespace-nowrap type-label text-eng-dim sm:justify-between sm:tracking-[0.2em]">
           <span className="hidden bg-eng-bg px-2 py-1 sm:inline">
             <span className="text-eng-accent">{copy.fig}</span>
           </span>
-          <span className="bg-eng-bg px-2 py-1 text-eng-mark transition-colors group-hover:text-eng-ink">{copy.open} ↗</span>
+          <span className="bg-eng-bg px-2 py-1 text-eng-mark-ink transition-colors group-hover:text-eng-ink">{copy.open} ↗</span>
         </span>
       </button>
 
@@ -180,9 +180,9 @@ export default function AboutKay() {
         >
           <article className="about-card relative flex max-h-full w-full max-w-[1040px] flex-col border border-eng-accent/40 bg-eng-bg">
             <span aria-hidden className="brackets pointer-events-none absolute inset-0 text-eng-accent [--b:14px]" />
-            <header className="flex items-center justify-between gap-4 border-b border-eng-line px-5 py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-eng-dim">
+            <header className="flex items-center justify-between gap-4 border-b border-eng-line px-5 py-3 type-label text-eng-dim">
               <span>
-                <span className="text-eng-mark">{about.detail}</span> · {about.heading}
+                <span className="text-eng-mark-ink">{about.detail}</span> · {about.heading}
                 <span className="hidden sm:inline"> · {about.scale}</span>
               </span>
               <button type="button" onClick={close} className="whitespace-nowrap text-eng-ink hover:text-eng-accent">
@@ -200,11 +200,11 @@ export default function AboutKay() {
                 >
                   <span
                     aria-hidden
-                    className="absolute inset-[4%] -z-10 bg-[radial-gradient(closest-side,rgb(18_24_30/0.9),transparent)]"
+                    className="absolute inset-[4%] -z-10 bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--color-eng-raise)_90%,transparent),transparent)]"
                   />
                   <span aria-hidden className="brackets pointer-events-none absolute inset-0 text-eng-accent/50 [--b:12px]" />
                 </div>
-                <p className="mt-3 flex w-full items-center justify-between gap-4 font-mono text-[10px] uppercase tracking-[0.2em] text-eng-dim">
+                <p className="mt-3 flex w-full items-center justify-between gap-4 type-label text-eng-dim">
                   <span>
                     <span className="text-eng-accent">{copy.fig}</span>
                     <span className="hidden sm:inline"> · {copy.view}</span>
@@ -219,13 +219,13 @@ export default function AboutKay() {
               </div>
               {/* the words, which scroll on their own if they must */}
               <div className="min-h-0 overflow-y-auto p-5 md:p-8">
-                <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-eng-accent">{about.kicker}</p>
-                <h2 id="about-name" className="mt-3 text-3xl leading-tight tracking-tight md:text-4xl">
+                <p className="type-label text-eng-accent">{about.kicker}</p>
+                <h2 id="about-name" className="mt-3 type-eng-h1">
                   {about.name}
-                  <span className="block text-eng-ink/60">{about.aka}</span>
+                  <span className="block text-eng-dim">{about.aka}</span>
                 </h2>
                 {about.body.map((p) => (
-                  <p key={p} className="mt-4 leading-relaxed text-eng-ink/90">
+                  <p key={p} className="mt-4 type-body text-eng-ink/90">
                     {p}
                   </p>
                 ))}
@@ -241,7 +241,7 @@ export default function AboutKay() {
                   <a
                     href="#contact"
                     onClick={settle}
-                    className="bg-eng-mark px-5 py-3 font-mono text-xs font-bold uppercase tracking-[0.2em] text-eng-bg transition hover:bg-eng-ink"
+                    className="bg-eng-mark px-5 py-3 font-mono text-xs font-bold uppercase tracking-[0.2em] text-graphite transition hover:bg-eng-ink"
                   >
                     Start a build →
                   </a>
@@ -249,14 +249,14 @@ export default function AboutKay() {
                     href={person.cv}
                     target="_blank"
                     rel="noopener"
-                    className="border border-eng-mark px-5 py-3 font-mono text-xs uppercase tracking-[0.2em] transition hover:bg-eng-mark/10"
+                    className="border border-eng-mark-ink px-5 py-3 font-mono text-xs uppercase tracking-[0.2em] transition hover:bg-eng-mark/10"
                   >
                     Download CV
                   </a>
                   <TurnLink
                     to="kreative"
                     onTurn={settle}
-                    className="flex items-center gap-2 rounded-full border border-kre-accent/50 px-4 py-2 font-serif text-sm italic text-kre-gold transition hover:bg-kre-accent hover:text-kre-bg"
+                    className="flex items-center gap-2 rounded-full border border-rec/60 px-4 py-2 font-serif text-sm italic text-kre-gold transition hover:bg-rec hover:text-graphite"
                   >
                     ↻ {about.turnOver}
                   </TurnLink>

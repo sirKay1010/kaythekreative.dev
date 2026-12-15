@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { marks, samplePaths, shapePaths, shapeStroke } from "@/lib/shapes";
+import { marks, sampleLogo, samplePaths } from "@/lib/shapes";
+import { dark } from "@/lib/brand";
+import { isLight, tones } from "@/lib/theme";
 import type { Side } from "@/lib/content";
 import ScrambleText from "@/components/ScrambleText";
 import { Chrome, KayThe, clamp, easeInOut, fitCanvas, getStill, glowSprite, smooth, subscribeStill, type Word } from "./kit";
@@ -32,9 +34,9 @@ import { EngineerWorld, KreativeWorld } from "./Peek";
  * when it is leaned, and the sway, light, grain and timecode stop (kit.tsx, getStill).
  */
 
-const ENG = ["#eaf7ff", "#9fdcff", "#4b7a93"];
-const KRE = ["#fff1df", "#f2b562", "#c2603a"];
-const K_SCALE = 0.82; // the K is the hinge, not the hero
+const ENG = tones.eng.dark;
+const KRE = tones.kre.dark;
+const K_SCALE = 0.7; // the K (the logo, frame and all) is the hinge, not the hero
 const MARK_SCALE = 0.8;
 // Going in: the mark comes apart over ENTER_MS. Each particle leaves in turn (the outer edge
 // first), flies FLY_MS: quick off the mark, then a long glide. The page is asked for at PUSH_MS,
@@ -219,7 +221,11 @@ export default function Landing() {
     const N = small ? 1500 : 2800;
     const A = samplePaths(marks.code, N, { stroke: 2.4, res: 180 });
     const B = samplePaths(marks.camera, N, { stroke: 1.8, res: 200 });
-    const K = samplePaths(shapePaths.k, N, { stroke: shapeStroke.k ?? 3.4, res: 180 });
+    // the K is the kit's logo, frame and all: as the mark reaches it, each particle takes its part's
+    // colour (cyan stem and crop marks, gold "<" and brackets, the rec red dot), each at its own moment
+    const logo = sampleLogo(N);
+    const K = logo.pts;
+    const kq = new Float32Array(N).map(() => 0.15 + Math.random() * 0.7);
 
     // Three poses per particle, each stored so that the turn angle at that pose shows it face on:
     // </> at 0, K at a quarter turn, camera at a half turn.
@@ -259,12 +265,14 @@ export default function Landing() {
     }
 
     const sprites = KRE.map((c) => glowSprite(c, 14));
+    const spritesLight = tones.kre.light.map((c) => glowSprite(c, 14)); // on paper: ink, not light
     let W = 0, H = 0;
     const resize = () => ({ W, H } = fitCanvas(canvas, ctx));
     resize();
     window.addEventListener("resize", resize);
 
-    const buckets: number[][] = Array.from({ length: 6 }, () => []);
+    const buckets: number[][] = Array.from({ length: 7 }, () => []);
+    const recSprite = glowSprite(dark.rec, 14);
     const sx = new Float32Array(N), sy = new Float32Array(N), ss = new Float32Array(N);
     let tilt = 0;
     const slosh = { x: 0, y: 0, vx: 0, vy: 0 };
@@ -378,7 +386,7 @@ export default function Landing() {
             const r = (clamp(+g, -TILT_FAR, TILT_FAR) * Math.PI) / 180;
             const end = `${(32 + 18 * Math.sin(r)).toFixed(2)} ${(22 - 18 * Math.cos(r)).toFixed(2)}`;
             arc.setAttribute("d", Math.abs(+g) < 0.5 ? "" : `M32 4A18 18 0 0 ${r > 0 ? 1 : 0} ${end}`);
-            arc.setAttribute("stroke", r < 0 ? "#6fd3ff" : "#ff7a4d");
+            arc.style.stroke = r < 0 ? "var(--color-eng-accent)" : "var(--color-kre-gold)";
           }
         }
       }
@@ -412,6 +420,7 @@ export default function Landing() {
       const fade = 1 - smooth(0.45, 1, ek);
       const repelR = mobile || st.entering ? 0 : 80;
       const f2 = f * 2;
+      const kNear = 1 - smooth(0.03, 0.11, Math.abs(f - 0.5)); // 1 with the K face on
 
       for (const b of buckets) b.length = 0;
       for (let i = 0; i < N; i++) {
@@ -481,13 +490,15 @@ export default function Landing() {
         sy[i] = py;
         ss[i] = persp;
         const depth = rz < -0.08 ? 0 : rz < 0.08 ? 1 : 2;
-        buckets[(px < seamX ? 0 : 3) + depth].push(i);
+        const p = logo.part[i];
+        buckets[kNear > kq[i] ? (p === 2 ? 6 : p * 3 + depth) : (px < seamX ? 0 : 3) + depth].push(i);
       }
 
       ctx.clearRect(0, 0, W, H);
       const alphas = [1, 0.82, 0.48];
+      const light = isLight();
       for (let b = 0; b < 3; b++) {
-        ctx.fillStyle = ENG[b];
+        ctx.fillStyle = (light ? tones.eng.light : ENG)[b];
         ctx.globalAlpha = alphas[b] * fade;
         for (const i of buckets[b]) {
           // engineer pixels snap to a half pixel grid: tidy, mechanical
@@ -495,13 +506,18 @@ export default function Landing() {
           ctx.fillRect(Math.round(sx[i] * 2) / 2 - sz / 2, Math.round(sy[i] * 2) / 2 - sz / 2, sz, sz);
         }
       }
-      ctx.globalCompositeOperation = "lighter";
+      ctx.globalCompositeOperation = light ? "source-over" : "lighter";
       for (let b = 0; b < 3; b++) {
         ctx.globalAlpha = alphas[b] * fade * 0.9;
         for (const i of buckets[3 + b]) {
           const sz = (3.2 + ss[i] * 2.4) * sk[i];
-          ctx.drawImage(sprites[b], sx[i] - sz / 2, sy[i] - sz / 2, sz, sz);
+          ctx.drawImage((light ? spritesLight : sprites)[b], sx[i] - sz / 2, sy[i] - sz / 2, sz, sz);
         }
+      }
+      ctx.globalAlpha = fade;
+      for (const i of buckets[6]) {
+        const sz = (3.6 + ss[i] * 2.4) * sk[i];
+        ctx.drawImage(recSprite, sx[i] - sz / 2, sy[i] - sz / 2, sz, sz);
       }
       ctx.globalCompositeOperation = "source-over";
       ctx.globalAlpha = 1;
@@ -604,7 +620,7 @@ export default function Landing() {
         href="/engineer"
         onClick={onSideClick("engineer")}
         onFocus={onFocusSide("engineer")}
-        aria-label="Enter Kay the Engineer: software engineering work"
+        aria-label="Enter the engineering side: software engineering work"
         className="absolute inset-y-0 left-0 overflow-hidden outline-none"
         style={{ width: "var(--split)" }}
       >
@@ -627,7 +643,7 @@ export default function Landing() {
             ← ENGINEER
           </p>
           <p
-            className="absolute left-4 top-1/2 -translate-y-1/2 rotate-180 font-mono text-[11px] uppercase tracking-[0.35em] text-eng-dim [writing-mode:vertical-rl] md:hidden"
+            className="absolute left-4 top-1/2 -translate-y-1/2 rotate-180 type-label text-eng-dim [writing-mode:vertical-rl] md:hidden"
             style={{ opacity: "calc(1 - var(--tv-eng, 0) * 3)" }}
           >
             Engineer
@@ -639,25 +655,25 @@ export default function Landing() {
         href="/kreative"
         onClick={onSideClick("kreative")}
         onFocus={onFocusSide("kreative")}
-        aria-label="Enter Kay the kreative: photography and film"
+        aria-label="Enter the photo and film side: photography and film"
         className="kreative absolute inset-y-0 right-0 overflow-hidden outline-none"
         style={{ left: "var(--split)" }}
       >
         <div className="grain absolute inset-y-0 right-0 w-screen overflow-hidden bg-kre-bg">
           {/* the kreative world pans like the engineer one; the vignette and grain stay put, like the lens */}
           <div aria-hidden className="absolute inset-0 will-change-transform" style={{ transform: "translate3d(var(--pan), 0, 0)" }}>
-            <span className="leak" style={{ left: "55%", top: "8%", width: "36vw", height: "36vw", background: "#ff7a4d", ["--dur" as string]: "17s" }} />
-            <span className="leak" style={{ left: "72%", top: "50%", width: "28vw", height: "28vw", background: "#f2b562", ["--dur" as string]: "21s", ["--dx" as string]: "-10vw" }} />
+            <span className="leak" style={{ left: "55%", top: "8%", width: "36vw", height: "36vw", background: "var(--warm)", ["--dur" as string]: "17s" }} />
+            <span className="leak" style={{ left: "72%", top: "50%", width: "28vw", height: "28vw", background: "var(--color-kre-gold)", ["--dur" as string]: "21s", ["--dx" as string]: "-10vw" }} />
             {/* further out: soft, still glows (no blur filter, so they cost nothing to pan) */}
             <div
               className="absolute inset-y-0 left-full w-[200vw]"
               style={{
                 background:
-                  "radial-gradient(30vw 22vh at 14% 26%, rgb(255 122 77 / 0.2), transparent 70%), radial-gradient(28vw 20vh at 46% 68%, rgb(242 181 98 / 0.16), transparent 70%), radial-gradient(34vw 26vh at 82% 34%, rgb(255 122 77 / 0.15), transparent 70%)",
+                  "radial-gradient(30vw 22vh at 14% 26%, color-mix(in srgb, var(--warm) 20%, transparent), transparent 70%), radial-gradient(28vw 20vh at 46% 68%, color-mix(in srgb, var(--color-kre-gold) 16%, transparent), transparent 70%), radial-gradient(34vw 26vh at 82% 34%, color-mix(in srgb, var(--warm) 15%, transparent), transparent 70%)",
               }}
             />
           </div>
-          <div aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(120% 90% at 75% 45%, transparent 30%, rgb(10 5 3 / 0.85) 100%)" }} />
+          <div aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(120% 90% at 75% 45%, transparent 30%, var(--vignette) 100%)" }} />
           <div
             className="absolute inset-0 will-change-transform"
             style={{ transform: "translate3d(var(--pan), 0, 0)", ["--tv" as string]: "var(--tv-kre)" }}
@@ -697,12 +713,12 @@ export default function Landing() {
         style={{ opacity: entering ? 0 : 1 }}
       >
         <svg viewBox="0 0 64 26" className="h-[26px] w-16 overflow-visible md:h-[32px] md:w-[79px]" fill="none" strokeLinecap="round">
-          <path d="M18.21 10.43A18 18 0 0 1 45.79 10.43" stroke="rgb(243 237 228 / 0.2)" strokeWidth="1" />
-          <path d="M28.25 6.96L27.28 3.08M35.75 6.96l.97-3.88" stroke="rgb(243 237 228 / 0.45)" strokeWidth="1" />
-          <circle cx="20.92" cy="7.82" r="1.4" fill="#6fd3ff" />
-          <circle cx="43.08" cy="7.82" r="1.4" fill="#ff7a4d" />
+          <path d="M18.21 10.43A18 18 0 0 1 45.79 10.43" stroke="currentColor" className="text-cream/20" strokeWidth="1" />
+          <path d="M28.25 6.96L27.28 3.08M35.75 6.96l.97-3.88" stroke="currentColor" className="text-cream/45" strokeWidth="1" />
+          <circle cx="20.92" cy="7.82" r="1.4" className="fill-eng-accent" />
+          <circle cx="43.08" cy="7.82" r="1.4" className="fill-kre-gold" />
           <path ref={gaugeArcRef} d="" strokeWidth="1.5" />
-          <g ref={gaugeNeedleRef} stroke="#f3ede4">
+          <g ref={gaugeNeedleRef} stroke="currentColor" className="text-cream">
             <g className={tiltLive ? "" : "md:hidden"}>
               <rect x="28.5" y="9" width="7" height="12.5" rx="1.6" strokeWidth="1.1" />
               <path d="M31 19.3h2" strokeWidth="1" />
@@ -725,7 +741,7 @@ export default function Landing() {
             if (!tiltGranted) e.stopPropagation();
           }}
           tabIndex={tiltGranted ? -1 : 0}
-          className={`absolute left-1/2 top-[11%] z-20 flex -translate-x-1/2 items-center gap-2.5 whitespace-nowrap rounded-full border py-2 font-mono text-[10px] uppercase tracking-[0.25em] transition-all duration-700 ${
+          className={`absolute left-1/2 top-[11%] z-20 flex -translate-x-1/2 items-center gap-2.5 whitespace-nowrap rounded-full border py-2 type-label transition-all duration-700 ${
             tiltGranted
               ? "pointer-events-none border-transparent bg-transparent px-0 text-cream/60"
               : "border-cream/30 bg-black/35 pl-3 pr-4 text-cream backdrop-blur-sm"

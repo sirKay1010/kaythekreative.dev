@@ -24,7 +24,7 @@ const find = async (params: Props["params"]) => {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { work } = await find(params);
-  return { title: `${work.name}, Kay the kreative (in progress)`, robots: { index: false, follow: false } };
+  return { title: `${work.name}, Kreative with a K (in progress)`, robots: { index: false, follow: false } };
 }
 
 export default async function WorkPage({ params }: Props) {
@@ -37,7 +37,7 @@ export default async function WorkPage({ params }: Props) {
       </div>
       <main className="mx-auto max-w-7xl px-4 pb-24 pt-12 md:px-8 md:pt-16">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-          <h1 className="font-serif text-[clamp(44px,6.4vw,92px)] italic leading-[0.92] tracking-[-0.01em] [font-variation-settings:'SOFT'_100]">{work.heading}</h1>
+          <h1 className="type-kre-h1">{work.heading}</h1>
           {instagram && (
             <a href={instagram.href} target="_blank" rel="noopener noreferrer" className="py-1 text-sm text-kre-dim hover:text-kre-gold">
               More on Instagram ↗
@@ -48,7 +48,7 @@ export default async function WorkPage({ params }: Props) {
           <WorkWallFromAddress work={work} />
         </Suspense>
         <div className="mt-20 flex flex-wrap items-center justify-between gap-x-8 gap-y-6 md:mt-28">
-          <Link href={`${kreativeHome}/${next.slug}`} className="group font-serif text-[clamp(32px,4.4vw,60px)] italic leading-none text-[#ffb59a] hover:text-kre-gold">
+          <Link href={`${kreativeHome}/${next.slug}`} className="group font-serif text-[clamp(32px,4.4vw,60px)] italic leading-none text-kre-gold hover:text-kre-gold">
             Next, {next.name.toLowerCase()} <span className="inline-block transition-transform duration-300 group-hover:translate-x-2">→</span>
           </Link>
           <Link href={`${kreativeHome}#contact`} className="rounded-full bg-kre-ink px-6 py-3 text-sm font-semibold text-kre-bg transition hover:bg-kre-gold">

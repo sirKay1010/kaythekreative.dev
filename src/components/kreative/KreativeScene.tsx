@@ -9,7 +9,7 @@ const CHIP_TONES = ["#c46a3c", "#8a2c4e", "#d9a05b"];
 // [left %, top %, size px, colour, opacity, blur px]
 const BOKEH: [number, number, number, string, number, number][] = [
   [8, 34, 70, "#ffb070", 0.5, 6],
-  [17, 58, 120, "#ff7a4d", 0.25, 14],
+  [17, 58, 120, "#ff5e3e", 0.25, 14],
   [27, 30, 44, "#ffd29a", 0.6, 3],
   [36, 66, 90, "#f2b562", 0.3, 10],
   [44, 40, 28, "#fff1d6", 0.7, 2],
@@ -19,7 +19,7 @@ const BOKEH: [number, number, number, string, number, number][] = [
   [73, 54, 110, "#ff9a5a", 0.28, 12],
   [81, 28, 60, "#f2b562", 0.4, 6],
   [88, 60, 40, "#fff1d6", 0.5, 4],
-  [93, 40, 96, "#ff7a4d", 0.22, 14],
+  [93, 40, 96, "#ff5e3e", 0.22, 14],
 ];
 
 export default function KreativeScene() {
@@ -82,7 +82,7 @@ export default function KreativeScene() {
       <div className="relative z-10 flex h-full flex-col items-center justify-between px-6 pb-10 pt-24 text-center md:pt-28">
         <div>
           <p className="text-sm text-[#ff9b7a]">Your kreative place</p>
-          <h1 className="mx-auto mt-2 max-w-[14ch] font-serif text-[clamp(36px,6vw,84px)] italic leading-[0.95] text-[#ffb59a] [font-variation-settings:'SOFT'_100]">
+          <h1 className="mx-auto mt-2 max-w-[14ch] font-serif text-[clamp(36px,6vw,84px)] italic leading-[0.95] text-[#ffb59a]">
             Golden hour, somewhere in Banjul
           </h1>
         </div>

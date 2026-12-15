@@ -91,9 +91,9 @@ export default function SheetTransition() {
   return (
     <div aria-hidden data-phase={phase} className="sheet-swap pointer-events-none fixed inset-0 z-50">
       <div className="sheet-swap-cover blueprint absolute inset-0 bg-eng-bg/60 backdrop-blur-[3px]" />
-      <div className="sheet-swap-edge absolute inset-x-0 top-0 h-px bg-eng-accent shadow-[0_0_14px_2px_rgb(111_211_255/0.45)]" />
+      <div className="sheet-swap-edge absolute inset-x-0 top-0 h-px bg-eng-accent shadow-[0_0_14px_2px_color-mix(in_srgb,var(--color-eng-accent)_45%,transparent)]" />
       <div className="sheet-swap-label absolute inset-0 grid place-content-center justify-items-center gap-5 px-6 text-center">
-        <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-eng-accent">Sheet {sheet.n}</p>
+        <p className="type-label text-eng-accent">Sheet {sheet.n}</p>
         <p className="font-mono text-[clamp(30px,5.5vw,72px)] font-medium uppercase leading-none tracking-[-0.05em] text-eng-ink">
           <ScrambleText text={sheet.label} charset="code" duration={700} replayKey={sheet.key} />
         </p>

@@ -1,8 +1,9 @@
 import Link from "next/link";
-import ParticleK from "./ParticleK";
+import Logo from "./Logo";
 import TurnLink from "./TurnLink";
 import SectionNav from "./SectionNav";
-import type { Side } from "@/lib/content";
+import ThemeSwitch from "./ThemeSwitch";
+import { person, sideNames, type Side } from "@/lib/content";
 
 const LINKS: Record<Side, { href: string; label: string }[]> = {
   engineer: [
@@ -30,25 +31,31 @@ export default function SideNav({ side, home, sections = true }: { side: Side; h
         eng ? "border-eng-line bg-eng-bg/70 text-eng-ink" : "border-kre-ink/10 bg-kre-bg/60 text-kre-ink"
       }`}
     >
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-5 md:px-8">
-        <Link href="/" className="flex items-center gap-2.5" aria-label="Back to the start">
-          <ParticleK side={side} className="-ml-1 size-7" />
-          <span className={`whitespace-nowrap ${eng ? "font-mono text-[11px] uppercase tracking-[0.25em] max-[379px]:tracking-[0.12em]" : "font-serif text-lg italic max-[379px]:text-base"}`}>
-            {eng ? "Kay the Engineer" : "Kay the kreative"}
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-5 md:px-8">
+        {/* the logo, small, then Kay and what Kay does on this side, as in the kit's email signature */}
+        <Link href="/" className="flex items-center gap-2 sm:gap-2.5" aria-label="Back to the start">
+          <Logo variant="logo" size={32} />
+          <span className="whitespace-nowrap leading-none">
+            <span className="block text-[14px] font-semibold sm:text-[15px]">{person.name}</span>
+            <span className={eng ? "mt-1 block type-label leading-none text-eng-dim max-[379px]:tracking-[0.08em]" : "mt-0.5 block font-serif text-sm italic leading-none text-kre-dim max-[479px]:hidden"}>
+              {sideNames[side].label}
+            </span>
           </span>
         </Link>
-        <nav className="flex items-center gap-5 md:gap-7">
+        <nav className="flex items-center gap-2 sm:gap-5 md:gap-7">
           {sections && <SectionNav side={side} links={LINKS[side]} home={home} />}
+          <ThemeSwitch className={`opacity-70 md:-mx-3 ${eng ? "text-eng-ink" : "text-kre-ink"}`} />
           <TurnLink
             to={other}
-            className={`group flex items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs transition max-[379px]:px-3 ${
+            className={`group flex items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs transition max-[479px]:gap-1.5 max-[479px]:px-2.5 ${
               eng
-                ? "border-kre-accent/50 font-serif italic text-kre-gold hover:bg-kre-accent hover:text-kre-bg"
-                : "border-eng-accent/50 font-mono uppercase tracking-[0.15em] text-eng-accent max-[379px]:tracking-[0.04em] hover:bg-eng-accent hover:text-eng-bg"
+                ? "border-rec/60 font-serif italic text-kre-gold hover:bg-rec hover:text-graphite"
+                : "border-eng-accent/50 font-mono uppercase tracking-[0.15em] text-eng-accent max-[479px]:tracking-[0.06em] hover:bg-eng-accent hover:text-eng-bg"
             }`}
           >
-            <span className="inline-block transition-transform duration-500 group-hover:rotate-180">↻</span>
-            {eng ? "turn it over" : "Turn it over"}
+            {/* phones: the sign goes first, then below 360px the words do, kept for screen readers */}
+            <span aria-hidden className="inline-block transition-transform duration-500 group-hover:rotate-180 min-[360px]:max-[379px]:hidden">↻</span>
+            <span className="max-[359px]:sr-only">{eng ? "turn it over" : "Turn it over"}</span>
           </TurnLink>
         </nav>
       </div>
