@@ -44,6 +44,7 @@
 
   /* Rec red: the logo's recording dot, the REC light, and photo and film's marker. Markers are
      rare: one thing at a time. */
+  --color-rec-ink: #ff5e3e; /* rec red as words ("something."): 6.3:1 on ember; deep red in light mode */
   --color-rec: #ff5e3e;
 
   --color-cream: #f3ede4; /* names and main text, shared */
@@ -65,6 +66,7 @@
   --kre-page: var(--color-kre-bg); /* the page around a viewfinder, even one that stays dark */
   --vignette: rgb(10 5 3 / 0.85); /* the landing's lens, on the photo and film side */
   --warm: var(--color-rec); /* warm light: glows and leaks (gold on paper, where red light turns pink) */
+  --seam-plate: #0d0b0a; /* the 404 and error message, across both grounds */
 }
 [data-theme="light"] {
   color-scheme: light;
@@ -81,10 +83,12 @@
   --color-kre-ink: #0b0d0f;
   --color-kre-dim: #5f6770;
   --color-kre-gold: #995c09; /* deep gold */
+  --color-rec-ink: #bd361a; /* deep red: rec red itself reads 2.6:1 on cream, so words take this (4.9:1) */
   --color-cream: #0b0d0f; /* the shared main text: ink on light */
   --kre-page: #f3ede4;
   --vignette: rgb(110 80 50 / 0.14);
   --warm: #f2b562;
+  --seam-plate: #f8f6f2;
 }
 [data-theme="light"] .stay-dark {
   color-scheme: dark;
@@ -101,6 +105,7 @@
   --color-kre-ink: #f3ede4;
   --color-kre-dim: #b39a86;
   --color-kre-gold: #f2b562;
+  --color-rec-ink: #ff5e3e;
   --color-cream: #f3ede4;
 }
 /* on paper, the film grain darkens rather than lightens, and drifting light is gentler */
@@ -153,9 +158,10 @@ body {
   color: var(--color-eng-bg);
 }
 
+/* on photo and film, a selection is a faint cyan highlight: the engineer's colour, there to mark */
 .kreative ::selection {
-  background: var(--color-kre-gold);
-  color: var(--color-kre-bg);
+  background: color-mix(in srgb, var(--color-eng-accent) 35%, transparent);
+  color: inherit;
 }
 
 :focus-visible {

@@ -256,7 +256,7 @@ export default function AboutKay() {
                   <TurnLink
                     to="kreative"
                     onTurn={settle}
-                    className="flex items-center gap-2 rounded-full border border-kre-gold/50 px-4 py-2 font-serif text-sm italic text-kre-gold transition hover:bg-kre-gold hover:text-kre-bg"
+                    className="flex items-center gap-2 rounded-full border border-rec/60 px-4 py-2 font-serif text-sm italic text-kre-gold transition hover:bg-rec hover:text-graphite"
                   >
                     ↻ {about.turnOver}
                   </TurnLink>

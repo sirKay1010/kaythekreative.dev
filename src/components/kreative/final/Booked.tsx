@@ -42,7 +42,7 @@ export default function Booked() {
             <article
               key={o.code}
               className={`book-card relative overflow-hidden rounded-3xl border p-8 md:p-10 ${
-                full ? "border-kre-gold/50 bg-[radial-gradient(120%_120%_at_100%_0%,color-mix(in_srgb,var(--warm)_22%,transparent),transparent_60%)]" : "border-kre-ink/10 bg-kre-raise/60"
+                full ? "border-rec/50 bg-[radial-gradient(120%_120%_at_100%_0%,color-mix(in_srgb,var(--warm)_22%,transparent),transparent_60%)]" : "border-kre-ink/10 bg-kre-raise/60"
               }`}
             >
               {full && <span aria-hidden className="book-both absolute inset-0" />}

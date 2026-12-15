@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import { person, shootDay } from "@/lib/content";
 import { clock, goldenHour } from "@/lib/goldenHour";
 import { useFormspree } from "@/components/site/useFormspree";
+import Logo from "@/components/site/Logo";
 
 /*
  * Booking Kay: a call sheet, the page a crew gets the night before a shoot, filled in by whoever
@@ -45,7 +46,7 @@ export default function CallSheet() {
     <section id="contact" className="mx-auto grid max-w-7xl scroll-mt-14 gap-12 px-4 py-20 md:px-8 md:py-28 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
       <div className="lg:sticky lg:top-28 lg:self-start">
         <h2 className="font-serif text-[clamp(56px,8vw,124px)] italic leading-[0.84] tracking-[-0.02em]">
-          Let&apos;s make <span className="text-kre-gold">something.</span>
+          Let&apos;s make <span className="text-rec-ink">something.</span>
         </h2>
         <p className="mt-7 max-w-md text-lg leading-relaxed text-kre-ink/75">
           Shoots, short films and creative direction. Fill in the call sheet, or write to{" "}
@@ -59,11 +60,10 @@ export default function CallSheet() {
       <div className="callsheet relative rotate-[0.6deg] bg-[#f1e6d6] text-[#1d110b] shadow-[0_30px_80px_rgb(0_0_0/0.5)]">
         <div className="flex items-end justify-between gap-6 border-b-2 border-[#1d110b] px-5 pb-4 pt-6 md:px-9 md:pt-8">
           <p className="font-serif text-[clamp(34px,4.4vw,60px)] italic leading-[0.85]">Call sheet</p>
-          <p className="text-right text-[13px] leading-snug text-[#5b3a28]">
-            kaythekreative
-            <br />
-            Day 1 of 1
-          </p>
+          <div className="text-right text-[13px] leading-snug text-[#5b3a28]">
+            <Logo variant="name-kreative-ink" ground="fixed" alt="kay.the.kreative" className="ml-auto h-[34px]" />
+            <p className="mt-1">Day 1 of 1</p>
+          </div>
         </div>
         <dl className="grid grid-cols-2 divide-x divide-[#1d110b]/25 border-b border-[#1d110b]/25 text-[15px]">
           <div className="px-5 py-3 md:px-9">

@@ -100,8 +100,8 @@ export const engineerOffers: Offer[] = [
 // The engineer hero. The name line types itself out while the portrait forms; the verb in
 // the headline cycles through these, and the first one is what the page says without motion.
 export const engineerHero = {
-  // Kay is the person everywhere; Kay may bring back "Kayode Kolawole" here, to compare
-  name: "Kay",
+  // Kay chose his full name for the cover (December 2026), over "Kay"
+  name: "Kayode Kolawole",
   tag: "/ENG",
   line: `Software engineer · ${person.place}`,
   verbs: ["build", "create", "code"],

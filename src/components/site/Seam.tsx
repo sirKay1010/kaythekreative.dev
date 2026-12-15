@@ -53,7 +53,7 @@ export function Torn({ text, apart = false }: { text: string; apart?: boolean })
         {text}
       </span>
       <span
-        className={`${half} font-serif text-[clamp(90px,21vw,250px)] italic text-kre-gold [clip-path:inset(-10%_-10%_-10%_50%)]`}
+        className={`${half} font-serif text-[clamp(90px,21vw,250px)] italic text-rec-ink [clip-path:inset(-10%_-10%_-10%_50%)]`}
         style={{ transform: apart ? "translate(calc(-50% + 0.05em), -46%) rotate(4deg)" : "translate(-50%, -52%)" }}
       >
         {text}
@@ -83,7 +83,7 @@ function TornLogo({ apart }: { apart: boolean }) {
 /** The words under the tear, on a plate so they never sit straight on the grid. */
 export function SeamPlate({ line, sub, children }: { line: ReactNode; sub: string; children: ReactNode }) {
   return (
-    <div className="pointer-events-auto mt-6 max-w-md border border-cream/10 bg-[#0d0b0a]/90 px-5 py-5 backdrop-blur-sm md:mt-8 md:px-7">
+    <div className="pointer-events-auto mt-6 max-w-md border border-cream/10 bg-[color-mix(in_srgb,var(--seam-plate)_90%,transparent)] px-5 py-5 backdrop-blur-sm md:mt-8 md:px-7">
       <h1 className="text-lg font-semibold leading-snug md:text-2xl">{line}</h1>
       <p className="mt-2 text-sm leading-relaxed text-cream/70 md:text-base">{sub}</p>
       <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 type-label">
