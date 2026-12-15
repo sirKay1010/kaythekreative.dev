@@ -76,7 +76,7 @@ export const subscribeStill = (cb: () => void) => {
 export type Word = Side | "k";
 
 export function KayThe({ word, hidden }: { word: Word; hidden?: boolean }) {
-  const serif = word === "kreative"; // the "..." sits in the mono line, like ENGINEER
+  const serif = word === "kreative"; // the "..." sits in the mono line, like ENGINEER; kreative is the wordmark
   return (
     <div
       className="pointer-events-none absolute inset-x-0 bottom-[15svh] px-4 text-center text-cream transition-opacity duration-500 md:bottom-[8vh]"
@@ -89,20 +89,16 @@ export function KayThe({ word, hidden }: { word: Word; hidden?: boolean }) {
         <span aria-hidden className="block font-mono text-[clamp(15px,1.55vw,22px)] font-medium uppercase leading-none tracking-[0.32em]">
           Kay the
         </span>
-        <span
-          aria-hidden
-          className={
-            !serif
-              ? "mt-3 block font-mono text-[clamp(36px,6vw,92px)] font-medium uppercase leading-none tracking-[-0.06em]"
-              : "mt-2 block font-serif text-[clamp(44px,7vw,108px)] italic leading-[0.9] tracking-[-0.02em]"
-          }
-        >
-          <ScrambleText
-            text={word === "engineer" ? "Engineer" : word === "kreative" ? "kreative" : "..."}
-            charset={serif ? "letters" : "code"}
-            duration={620}
-          />
-        </span>
+        {serif ? (
+          // kreative is Kay's wordmark, in Condiment from the kit's outlines: it writes itself in, left to right
+          <span aria-hidden className="mt-3 flex justify-center">
+            <Logo variant="word-kreative" className="write-in h-[clamp(50px,7.8vw,120px)]" />
+          </span>
+        ) : (
+          <span aria-hidden className="mt-3 block font-mono text-[clamp(36px,6vw,92px)] font-medium uppercase leading-none tracking-[-0.06em]">
+            <ScrambleText text={word === "engineer" ? "Engineer" : "..."} charset="code" duration={620} />
+          </span>
+        )}
       </h1>
     </div>
   );
@@ -113,8 +109,8 @@ export function Chrome({ hint, still }: { hint: { desktop: string; mobile: strin
     <>
       <header className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between p-4 md:p-6">
         {/* Both names, one per side. CV and email live inside each side, not on the landing. */}
-        <p className="type-label text-cream">{person.short}</p>
-        <Logo variant="name-two-colour" alt="kaythekreative" className="h-[18px] md:h-[22px]" />
+        <p className="type-label text-cream">{person.name}</p>
+        <Logo variant="name-kreative" alt="kay.the.kreative" className="h-[28px] md:h-[34px]" />
       </header>
       {/* The hint, and the pause beside it, like the transport on a player. With reduced motion
           nothing moves by itself, so there is nothing to pause. */}

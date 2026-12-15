@@ -46,7 +46,7 @@ export default function CallSheet() {
     <section id="contact" className="mx-auto grid max-w-7xl scroll-mt-14 gap-12 px-4 py-20 md:px-8 md:py-28 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
       <div className="lg:sticky lg:top-28 lg:self-start">
         <h2 className="font-serif text-[clamp(56px,8vw,124px)] italic leading-[0.84] tracking-[-0.02em]">
-          Let&apos;s make <span className="text-rec-ink">something.</span>
+          Let&apos;s make <span className="rec-mark">something.</span>
         </h2>
         <p className="mt-7 max-w-md text-lg leading-relaxed text-kre-ink/75">
           Shoots, short films and creative direction. Fill in the call sheet, or write to{" "}

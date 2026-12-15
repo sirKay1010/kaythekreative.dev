@@ -25,8 +25,8 @@ export default function Seam({ children }: { children: ReactNode }) {
       <span aria-hidden className="pointer-events-none absolute inset-y-0 left-1/2 w-px bg-cream/15" />
 
       <header className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-4 md:p-6">
-        <p className="type-label">{person.short}</p>
-        <Logo variant="name-two-colour" alt="kaythekreative" className="h-[18px] md:h-[22px]" />
+        <p className="type-label">{person.name}</p>
+        <Logo variant="name-kreative" alt="kay.the.kreative" className="h-[28px] md:h-[34px]" />
       </header>
 
       <div className="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 flex-col items-center px-4 text-center">
@@ -53,7 +53,7 @@ export function Torn({ text, apart = false }: { text: string; apart?: boolean })
         {text}
       </span>
       <span
-        className={`${half} font-serif text-[clamp(90px,21vw,250px)] italic text-rec-ink [clip-path:inset(-10%_-10%_-10%_50%)]`}
+        className={`${half} font-serif text-[clamp(90px,21vw,250px)] italic rec-word [clip-path:inset(-10%_-10%_-10%_50%)]`}
         style={{ transform: apart ? "translate(calc(-50% + 0.05em), -46%) rotate(4deg)" : "translate(-50%, -52%)" }}
       >
         {text}

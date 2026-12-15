@@ -203,7 +203,7 @@ export default function FocusHero() {
   const line = "absolute bg-eng-accent/[0.1]"; // the thirds, a camera's grid in faint cyan
 
   return (
-    <section ref={root} onClick={onTap} className="stay-dark grain relative h-svh min-h-[600px] cursor-crosshair overflow-hidden bg-[#0f0705] text-kre-ink">
+    <section ref={root} onClick={onTap} data-own-focus className="stay-dark grain relative h-svh min-h-[600px] cursor-crosshair overflow-hidden bg-[#0f0705] text-kre-ink">
       {/* ---------- the frame: a mat the colour of the page all round it, the thirds inside ---------- */}
       <div aria-hidden className={`${FRAME} pointer-events-none z-[5] rounded-lg border border-kre-ink/[0.07] shadow-[0_0_0_100vmax_var(--kre-page)]`}>
         <span className={`${line} inset-y-0 left-1/3 w-px`} />
@@ -220,16 +220,18 @@ export default function FocusHero() {
             <span className={`${corner} ${right} right-0 top-0 rounded-tr-xl border-r-2 border-t-2`} />
             <span className={`${corner} ${left} bottom-0 left-0 border-b-2 border-l-2`} />
             <span className={`${corner} ${right} bottom-0 right-0 rounded-br-xl border-b-2 border-r-2`} />
-            <span className="absolute left-4 top-4 flex items-center gap-2 md:left-6 md:top-6">
-              <span className="vf-rec size-2.5 rounded-full bg-rec" />
-              REC
-              <span ref={code} className="ml-1 tabular-nums">00:00:12:08</span>
-            </span>
-            <span className="absolute right-5 top-4 flex items-center gap-3 md:right-7 md:top-6">
-              <span className="hidden sm:inline">4K 24p</span>
+            {/* the battery and the format top left; the REC light top right, under the round corner, as the
+                logo's dot sits under its top-right bracket */}
+            <span className="absolute left-4 top-4 flex items-center gap-3 md:left-6 md:top-6">
               <span className="relative flex h-3 w-6 items-center rounded-[2px] border border-kre-ink/80 p-[2px] after:absolute after:-right-[4px] after:h-1.5 after:w-[3px] after:bg-kre-ink/80">
                 <span className="h-full w-3/4 bg-kre-ink/80" />
               </span>
+              <span className="ml-1 hidden sm:inline">4K 24p</span>
+            </span>
+            <span className="absolute right-4 top-4 flex items-center gap-2 md:right-6 md:top-6">
+              <span ref={code} className="mr-1 tabular-nums">00:00:12:08</span>
+              REC
+              <span className="vf-rec size-2.5 rounded-full bg-rec" />
             </span>
             <span className="absolute bottom-6 left-6 hidden items-end gap-6 lg:flex">
               {landingPeek.kreative.exif}

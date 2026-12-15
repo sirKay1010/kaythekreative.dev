@@ -135,8 +135,8 @@ export const engineerAbout = {
   scale: "Scale 2:1",
   close: "Close",
   kicker: "About",
-  name: "Kay.",
-  aka: "Kayode Kolawole, on paper.",
+  name: "Kayode Kolawole.",
+  aka: "Kay, to most people.",
   // PLACEHOLDER: a first draft, built only from Kay's own details on this site. Kay to rewrite.
   body: [
     "I've been building software since 2021, from a staff registration app at FCDA in Abuja to banking software at GTBank in The Gambia, with teams in both countries along the way. On my own time I build websites with a point of view and AI assistants that stay inside the lines.",

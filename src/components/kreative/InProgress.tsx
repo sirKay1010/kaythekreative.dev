@@ -123,17 +123,19 @@ export default function InProgress() {
           <span className={`${corner} ${right} right-0 top-0 rounded-tr-xl border-r-2 border-t-2`} />
           <span className={`${corner} ${left} bottom-0 left-0 border-b-2 border-l-2`} />
           <span className={`${corner} ${right} bottom-0 right-0 rounded-br-xl border-b-2 border-r-2`} />
-          <span className="absolute left-4 top-4 flex items-center gap-2 md:left-6 md:top-6">
-            <span onClick={() => router.push(kreativeHome)} className="pointer-events-auto relative z-10 -m-3.5 p-3.5">
-              <span className="wip-rec block size-2.5 rounded-full bg-rec" />
-            </span>
-            REC
-            <span ref={code} className="ml-1 tabular-nums">00:00:00:00</span>
-          </span>
-          <span className="absolute right-5 top-4 flex items-center gap-3 md:right-7 md:top-6">
-            <span className="hidden sm:inline">4K 24p</span>
+          {/* the battery and the format top left; the REC light top right, under the round corner, as the
+              logo's dot sits under its top-right bracket */}
+          <span className="absolute left-4 top-4 flex items-center gap-3 md:left-6 md:top-6">
             <span className="relative flex h-3 w-6 items-center rounded-[2px] border border-kre-ink/80 p-[2px] after:absolute after:-right-[4px] after:h-1.5 after:w-[3px] after:bg-kre-ink/80">
               <span className="h-full w-3/4 bg-kre-ink/80" />
+            </span>
+            <span className="ml-1 hidden sm:inline">4K 24p</span>
+          </span>
+          <span className="absolute right-4 top-4 flex items-center gap-2 md:right-6 md:top-6">
+            <span ref={code} className="mr-1 tabular-nums">00:00:00:00</span>
+            REC
+            <span onClick={() => router.push(kreativeHome)} className="pointer-events-auto relative z-10 -m-3.5 p-3.5">
+              <span className="wip-rec block size-2.5 rounded-full bg-rec" />
             </span>
           </span>
           <span className="absolute bottom-6 left-6 hidden lg:block">{landingPeek.kreative.exif}</span>

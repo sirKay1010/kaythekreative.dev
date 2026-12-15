@@ -14,15 +14,16 @@
 const ART = {
   "logo-small": { dark: "logo/logo-small.svg", light: "logo/logo-small-light.svg", w: 240, h: 240 },
   "logo-large": { dark: "logo/logo-large.svg", light: "logo/logo-large-light.svg", w: 240, h: 240 },
-  // kaythekreative in both sides' colours and both fonts: kaythe in Big Shoulders and cyan, kreative in Condiment and
-  // gold. Kay's pick of the kit's three two-colour names: kreative is always in Condiment
-  "name-two-colour": { dark: "wordmarks/two-colour-both-fonts-dark.svg", light: "wordmarks/two-colour-both-fonts-light.svg", w: 342.32, h: 78.42 },
+  // photo and film's name, kay.the.kreative in Condiment: the landing's and the 404's top right, over that half (Kay's pick)
+  "name-kreative": { dark: "wordmarks/kay-the-kreative-cream.svg", light: "wordmarks/kay-the-kreative-ink.svg", w: 543.3, h: 152.9 },
+  // the word kreative alone, in Condiment: the landing headline's KAY THE / kreative. Its outlines are the kit's own,
+  // the k and reative of the photo and film loop's whole name, cut to the word
+  "word-kreative": { dark: "wordmarks/kreative-condiment.svg", light: "wordmarks/kreative-condiment-light.svg", w: 274.9, h: 103.2 },
   // photo and film's name, kay.the.kreative in Condiment, in ink: for paper that stays paper in both modes (the call sheet)
   "name-kreative-ink": { dark: "wordmarks/kay-the-kreative-ink.svg", light: "wordmarks/kay-the-kreative-ink.svg", w: 543.3, h: 152.9 },
   // the frame lands in motion: the logo, the first K, the K of kreative, the whole name, and back (9.8s, still with reduced motion).
-  // Engineering's is the kit's loop with kreative in Condiment (the both-fonts name), rebuilt from the kit's own pieces
-  // (scripts/brand/both-fonts.py: the photo and film loop's Condiment k and reative, placed as the both-fonts wordmark has them)
-  "motion-engineering": { dark: "motion/frame-lands-motion-engineering-both-fonts.svg", light: "motion/frame-lands-motion-engineering-both-fonts-light.svg", w: 589.84, h: 177.53 },
+  // Each side's loop carries that side's own wordmark: kaythekreative in Big Shoulders, kay.the.kreative in Condiment
+  "motion-engineering": { dark: "motion/frame-lands-motion-engineering.svg", light: "motion/frame-lands-motion-engineering-light.svg", w: 612.83, h: 177.53 },
   "motion-photo-and-film": { dark: "motion/frame-lands-motion-photo-and-film.svg", light: "motion/frame-lands-motion-photo-and-film-light.svg", w: 690.75, h: 234.25 },
 } as const;
 

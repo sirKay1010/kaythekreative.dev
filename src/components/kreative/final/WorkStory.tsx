@@ -167,7 +167,7 @@ export default function WorkStory() {
   const pills = here.sets.slice(0, MOST);
 
   return (
-    <section ref={root} id="work" aria-labelledby="kreative-place" className="stay-dark grain relative h-svh min-h-[640px] overflow-hidden bg-kre-bg text-kre-ink">
+    <section ref={root} id="work" data-own-focus aria-labelledby="kreative-place" className="stay-dark grain relative h-svh min-h-[640px] overflow-hidden bg-kre-bg text-kre-ink">
       {/* ---------- the places ---------- */}
       {work.map((w, i) => (
         <div key={w.slug} aria-hidden className="absolute inset-0 transition-opacity duration-[900ms]" style={{ opacity: i === at ? 1 : 0 }}>
