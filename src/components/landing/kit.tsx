@@ -89,16 +89,19 @@ export function KayThe({ word, hidden }: { word: Word; hidden?: boolean }) {
         <span aria-hidden className="block font-mono text-[clamp(15px,1.55vw,22px)] font-medium uppercase leading-none tracking-[0.32em]">
           Kay the
         </span>
-        {serif ? (
-          // kreative is Kay's wordmark, in Condiment from the kit's outlines: it writes itself in, left to right
-          <span aria-hidden className="mt-3 flex justify-center">
-            <Logo variant="word-kreative" className="write-in h-[clamp(50px,7.8vw,120px)]" />
-          </span>
-        ) : (
-          <span aria-hidden className="mt-3 block font-mono text-[clamp(36px,6vw,92px)] font-medium uppercase leading-none tracking-[-0.06em]">
-            <ScrambleText text={word === "engineer" ? "Engineer" : "..."} charset="code" duration={620} />
-          </span>
-        )}
+        {/* The word's line is always ENGINEER's height, so KAY THE never moves. kreative, Kay's wordmark in
+            Condiment from the kit's outlines, sits inside it, centred, and writes itself in left to right. */}
+        <span aria-hidden className="relative mt-3 block h-[clamp(36px,6vw,92px)]">
+          {serif ? (
+            <span className="absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center">
+              <Logo variant="word-kreative" className="write-in h-[clamp(44px,7.2vw,110px)]" />
+            </span>
+          ) : (
+            <span className="block font-mono text-[clamp(36px,6vw,92px)] font-medium uppercase leading-none tracking-[-0.06em]">
+              <ScrambleText text={word === "engineer" ? "Engineer" : "..."} charset="code" duration={620} />
+            </span>
+          )}
+        </span>
       </h1>
     </div>
   );

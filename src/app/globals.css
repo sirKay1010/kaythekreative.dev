@@ -44,6 +44,7 @@
 
   /* Rec red: the logo's recording dot, the REC light, and photo and film's marker. Markers are
      rare: one thing at a time. */
+  --color-rec-ink: #ff5e3e; /* rec red as words ("something."): 6.3:1 on ember; deep red on paper, below */
   --color-rec: #ff5e3e;
 
   --color-cream: #f3ede4; /* names and main text, shared */
@@ -82,6 +83,7 @@
   --color-kre-ink: #0b0d0f;
   --color-kre-dim: #5f6770;
   --color-kre-gold: #995c09; /* deep gold */
+  --color-rec-ink: #bd361a; /* deep red, Kay's pick for rec red's words on paper (rec red itself reads 2.6:1 there; this 4.9:1) */
   --color-cream: #0b0d0f; /* the shared main text: ink on light */
   --kre-page: #f3ede4;
   --vignette: rgb(110 80 50 / 0.14);
@@ -103,6 +105,7 @@
   --color-kre-ink: #f3ede4;
   --color-kre-dim: #b39a86;
   --color-kre-gold: #f2b562;
+  --color-rec-ink: #ff5e3e;
   --color-cream: #f3ede4;
 }
 /* on paper, the film grain darkens rather than lightens, and drifting light is gentler */
@@ -418,34 +421,6 @@ body {
     .write-in {
       animation: none;
     }
-  }
-
-  /* Photo and film's marker is rec red, the only red on the site. On dark grounds it is the word's own colour
-     (6.3:1 on ember). On paper rec red is too faint for words (2.6:1), so there it becomes a band under ink
-     words, the way gold marks engineering: "Let's make something." */
-  .rec-mark {
-    color: var(--color-rec);
-  }
-  [data-theme="light"] .rec-mark:not(.stay-dark *) {
-    color: var(--color-graphite);
-    padding: 0 0.12em;
-    margin: 0 -0.12em;
-    background: linear-gradient(
-        100deg,
-        transparent 0.04em,
-        var(--color-rec) 0.14em calc(100% - 0.14em),
-        transparent calc(100% - 0.04em)
-      )
-      0 70% / 100% 0.72em no-repeat;
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
-  }
-  /* rec red as a big word that can't take a band (the 404's photo and film half): deep gold on paper */
-  .rec-word {
-    color: var(--color-rec);
-  }
-  [data-theme="light"] .rec-word:not(.stay-dark *) {
-    color: var(--color-kre-gold);
   }
 
   /* Engineer: the checker's highlighter (Mark.tsx). The stroke is a copy of the words laid

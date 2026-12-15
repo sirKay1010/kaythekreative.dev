@@ -1,6 +1,7 @@
 /*
- * The logo kit's files, as they are: every use of the logo, the names and the frame-lands versions
- * goes through here. Never redraw them. The files live in public/brand, with the kit's own names.
+ * The logo kit's files, as they are: every use of the logo and the names goes through here (the moving frame-lands loop
+ * goes through FrameLands, which puts the kit's file in the page so it keeps time with the footer). Never redraw them.
+ * The files live in public/brand, with the kit's own names.
  *
  * Each piece comes in a file for dark grounds and one for light (the -light files in deep cyan and
  * deep gold, or the ink names). Both are in the page and the theme shows one (globals.css), so a
@@ -21,10 +22,6 @@ const ART = {
   "word-kreative": { dark: "wordmarks/kreative-condiment.svg", light: "wordmarks/kreative-condiment-light.svg", w: 274.9, h: 103.2 },
   // photo and film's name, kay.the.kreative in Condiment, in ink: for paper that stays paper in both modes (the call sheet)
   "name-kreative-ink": { dark: "wordmarks/kay-the-kreative-ink.svg", light: "wordmarks/kay-the-kreative-ink.svg", w: 543.3, h: 152.9 },
-  // the frame lands in motion: the logo, the first K, the K of kreative, the whole name, and back (9.8s, still with reduced motion).
-  // Each side's loop carries that side's own wordmark: kaythekreative in Big Shoulders, kay.the.kreative in Condiment
-  "motion-engineering": { dark: "motion/frame-lands-motion-engineering.svg", light: "motion/frame-lands-motion-engineering-light.svg", w: 612.83, h: 177.53 },
-  "motion-photo-and-film": { dark: "motion/frame-lands-motion-photo-and-film.svg", light: "motion/frame-lands-motion-photo-and-film-light.svg", w: 690.75, h: 234.25 },
 } as const;
 
 export type LogoVariant = "logo" | keyof typeof ART;

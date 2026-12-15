@@ -2,14 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import { mainLine, taglines, type Side } from "@/lib/content";
+import { onBeat } from "./footerBeat";
 
 /*
  * The main line, moving: "I build things that work and frame things that matter." Its two words
- * change together every 2.5 seconds (a full loop is 10), fading out, swapping and fading back in,
- * the engineering word in cyan and the photo and film word in gold. It only runs while it is on
- * screen. Reduced motion stays on the first pair; screen readers get the one sentence.
+ * change together, fading out, swapping and fading back in, the engineering word in cyan and the photo
+ * and film word in gold. They change as the frame-lands loop above moves (footerBeat.ts): its four
+ * stops, the line's four pairs, so the logo has "things" and "things". Reduced motion stays on the
+ * first pair; screen readers get the one sentence.
  */
-const HOLD_MS = 2500;
 const FADE_MS = 350;
 
 export default function MainLine({ side, className = "" }: { side: Side; className?: string }) {
@@ -20,27 +21,28 @@ export default function MainLine({ side, className = "" }: { side: Side; classNa
   useEffect(() => {
     const el = root.current;
     if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let tick = 0;
+    let seen = false;
     let swap = 0;
-    const stop = () => {
-      window.clearInterval(tick);
-      window.clearTimeout(swap);
-    };
-    const io = new IntersectionObserver(([en]) => {
-      stop();
-      if (!en.isIntersecting) return;
-      tick = window.setInterval(() => {
-        setShown(false);
-        swap = window.setTimeout(() => {
-          setAt((n) => (n + 1) % mainLine.pairs.length);
-          setShown(true);
-        }, FADE_MS);
-      }, HOLD_MS);
-    });
+    const io = new IntersectionObserver(([en]) => (seen = en.isIntersecting));
     io.observe(el);
+    const off = onBeat((stop, move) => {
+      window.clearTimeout(swap);
+      const pair = stop % mainLine.pairs.length;
+      if (!move || !seen) {
+        setAt(pair);
+        setShown(true);
+        return;
+      }
+      setShown(false);
+      swap = window.setTimeout(() => {
+        setAt(pair);
+        setShown(true);
+      }, FADE_MS);
+    });
     return () => {
       io.disconnect();
-      stop();
+      off();
+      window.clearTimeout(swap);
     };
   }, []);
 

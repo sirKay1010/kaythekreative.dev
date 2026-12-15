@@ -53,7 +53,7 @@ export function Torn({ text, apart = false }: { text: string; apart?: boolean })
         {text}
       </span>
       <span
-        className={`${half} font-serif text-[clamp(90px,21vw,250px)] italic rec-word [clip-path:inset(-10%_-10%_-10%_50%)]`}
+        className={`${half} font-serif text-[clamp(90px,21vw,250px)] italic text-rec-ink [clip-path:inset(-10%_-10%_-10%_50%)]`}
         style={{ transform: apart ? "translate(calc(-50% + 0.05em), -46%) rotate(4deg)" : "translate(-50%, -52%)" }}
       >
         {text}

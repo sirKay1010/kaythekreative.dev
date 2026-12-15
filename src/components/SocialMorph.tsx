@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import ScrambleText from "@/components/ScrambleText";
 import { socials, type Side } from "@/lib/content";
 import { runTable, SIDE, type TablePalette } from "./socialTable";
+import { onBeat } from "./site/footerBeat";
 
 /*
  * "Find me elsewhere": the socials as particle sculptures on a turntable, all on display at
@@ -11,7 +12,7 @@ import { runTable, SIDE, type TablePalette } from "./socialTable";
  * wait either side, smaller and further back. Next (an arrow, a click on a neighbour, or the
  * arrow keys) turns the table a stop and brings a neighbour forward. The name in focus sits in
  * the corner-bracket frame and scrambles to the next (after igloo.inc's footer), with each
- * neighbour's name under it. The table turns on its own every few seconds until it is pointed
+ * neighbour's name under it. The table turns on its own, on the footer's beat (footerBeat.ts), until it is pointed
  * at, and holds still with reduced motion.
  */
 
@@ -26,7 +27,6 @@ const PALETTE: Record<Side, TablePalette> = {
   },
 };
 
-const AUTO_MS = 3800; // between turns, when left alone
 const SIDE_PCT = `${Math.round((0.5 - SIDE) * 100)}%`; // where the neighbours stand, for their labels
 
 export default function SocialMorph({ side }: { side: Side }) {
@@ -62,8 +62,8 @@ export default function SocialMorph({ side }: { side: Side }) {
   useEffect(() => {
     if (paused || !visible) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = window.setInterval(() => go(1), AUTO_MS);
-    return () => window.clearInterval(id);
+    // left alone, it turns a place as the frame-lands loop below moves, with the main line (footerBeat.ts)
+    return onBeat((_, move) => move && go(1));
   }, [paused, visible, go]);
 
   const prev = items[(index - 1 + n) % n];
