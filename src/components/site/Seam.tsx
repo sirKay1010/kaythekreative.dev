@@ -42,6 +42,7 @@ export default function Seam({ children }: { children: ReactNode }) {
  * them further, for when something broke.
  */
 export function Torn({ text, apart = false }: { text: string; apart?: boolean }) {
+  if (text === "K") return <TornLogo apart={apart} />;
   const half = "absolute left-1/2 top-1/2 whitespace-nowrap leading-none";
   return (
     <span aria-hidden className="relative block h-[clamp(96px,22vw,250px)] w-full">
@@ -56,6 +57,24 @@ export function Torn({ text, apart = false }: { text: string; apart?: boolean })
         style={{ transform: apart ? "translate(calc(-50% + 0.05em), -46%) rotate(4deg)" : "translate(-50%, -52%)" }}
       >
         {text}
+      </span>
+    </span>
+  );
+}
+
+/* The logo torn along its own seam: the stem and the square crop marks on the left, the "<", the
+   round brackets and the dot on the right (the gap is 39% across the file). The kit's file as it is,
+   in two clipped pieces, pulled apart but never rotated. */
+function TornLogo({ apart }: { apart: boolean }) {
+  const piece = "absolute left-1/2 top-1/2 h-[clamp(120px,22vw,230px)]";
+  const pull = apart ? "clamp(8px, 2.2vw, 22px)" : "0px";
+  return (
+    <span aria-hidden className="relative block h-[clamp(130px,24vw,250px)] w-full">
+      <span className={`${piece} [clip-path:inset(-5%_61%_-5%_-5%)]`} style={{ transform: `translate(calc(-50% - ${pull}), calc(-50% - ${apart ? "4%" : "0%"}))` }}>
+        <Logo variant="logo-large" className="h-full" />
+      </span>
+      <span className={`${piece} [clip-path:inset(-5%_-5%_-5%_39%)]`} style={{ transform: `translate(calc(-50% + ${pull}), calc(-50% + ${apart ? "4%" : "0%"}))` }}>
+        <Logo variant="logo-large" className="h-full" />
       </span>
     </span>
   );

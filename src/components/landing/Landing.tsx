@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { marks, samplePaths, shapePaths, shapeStroke } from "@/lib/shapes";
+import { marks, sampleLogo, samplePaths } from "@/lib/shapes";
+import { dark } from "@/lib/brand";
 import type { Side } from "@/lib/content";
 import ScrambleText from "@/components/ScrambleText";
 import { Chrome, KayThe, clamp, easeInOut, fitCanvas, getStill, glowSprite, smooth, subscribeStill, type Word } from "./kit";
@@ -34,7 +35,7 @@ import { EngineerWorld, KreativeWorld } from "./Peek";
 
 const ENG = ["#eaf7ff", "#9fdcff", "#4b7a93"];
 const KRE = ["#fff1df", "#f2b562", "#c2603a"];
-const K_SCALE = 0.82; // the K is the hinge, not the hero
+const K_SCALE = 0.7; // the K (the logo, frame and all) is the hinge, not the hero
 const MARK_SCALE = 0.8;
 // Going in: the mark comes apart over ENTER_MS. Each particle leaves in turn (the outer edge
 // first), flies FLY_MS: quick off the mark, then a long glide. The page is asked for at PUSH_MS,
@@ -219,7 +220,11 @@ export default function Landing() {
     const N = small ? 1500 : 2800;
     const A = samplePaths(marks.code, N, { stroke: 2.4, res: 180 });
     const B = samplePaths(marks.camera, N, { stroke: 1.8, res: 200 });
-    const K = samplePaths(shapePaths.k, N, { stroke: shapeStroke.k ?? 3.4, res: 180 });
+    // the K is the kit's logo, frame and all: as the mark reaches it, each particle takes its part's
+    // colour (cyan stem and crop marks, gold "<" and brackets, the rec red dot), each at its own moment
+    const logo = sampleLogo(N);
+    const K = logo.pts;
+    const kq = new Float32Array(N).map(() => 0.15 + Math.random() * 0.7);
 
     // Three poses per particle, each stored so that the turn angle at that pose shows it face on:
     // </> at 0, K at a quarter turn, camera at a half turn.
@@ -264,7 +269,8 @@ export default function Landing() {
     resize();
     window.addEventListener("resize", resize);
 
-    const buckets: number[][] = Array.from({ length: 6 }, () => []);
+    const buckets: number[][] = Array.from({ length: 7 }, () => []);
+    const recSprite = glowSprite(dark.rec, 14);
     const sx = new Float32Array(N), sy = new Float32Array(N), ss = new Float32Array(N);
     let tilt = 0;
     const slosh = { x: 0, y: 0, vx: 0, vy: 0 };
@@ -412,6 +418,7 @@ export default function Landing() {
       const fade = 1 - smooth(0.45, 1, ek);
       const repelR = mobile || st.entering ? 0 : 80;
       const f2 = f * 2;
+      const kNear = 1 - smooth(0.03, 0.11, Math.abs(f - 0.5)); // 1 with the K face on
 
       for (const b of buckets) b.length = 0;
       for (let i = 0; i < N; i++) {
@@ -481,7 +488,8 @@ export default function Landing() {
         sy[i] = py;
         ss[i] = persp;
         const depth = rz < -0.08 ? 0 : rz < 0.08 ? 1 : 2;
-        buckets[(px < seamX ? 0 : 3) + depth].push(i);
+        const p = logo.part[i];
+        buckets[kNear > kq[i] ? (p === 2 ? 6 : p * 3 + depth) : (px < seamX ? 0 : 3) + depth].push(i);
       }
 
       ctx.clearRect(0, 0, W, H);
@@ -502,6 +510,11 @@ export default function Landing() {
           const sz = (3.2 + ss[i] * 2.4) * sk[i];
           ctx.drawImage(sprites[b], sx[i] - sz / 2, sy[i] - sz / 2, sz, sz);
         }
+      }
+      ctx.globalAlpha = fade;
+      for (const i of buckets[6]) {
+        const sz = (3.6 + ss[i] * 2.4) * sk[i];
+        ctx.drawImage(recSprite, sx[i] - sz / 2, sy[i] - sz / 2, sz, sz);
       }
       ctx.globalCompositeOperation = "source-over";
       ctx.globalAlpha = 1;

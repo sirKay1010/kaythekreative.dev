@@ -1,5 +1,6 @@
 import type { SocialShape } from "@/lib/content";
-import { sampleShape } from "@/lib/shapes";
+import { sampleLogo, sampleShape } from "@/lib/shapes";
+import { dark } from "@/lib/brand";
 
 /*
  * The turntable under "Find me elsewhere" (SocialMorph.tsx draws the labels and buttons; this
@@ -38,9 +39,10 @@ export function runTable({ canvas, shapes: kinds, pal, onSide, onVisible }: Opti
   const N = small ? 1000 : 1900;
   const count = kinds.length;
 
-  // every sculpture, sampled once
-  const shapes = kinds.map((kind) => {
-    const pts = sampleShape(kind, N);
+  // every sculpture, sampled once. Kay's own is the kit's logo, frame and all, its dot in rec red.
+  const parts = kinds.map((kind) => (kind === "k" ? sampleLogo(N) : null));
+  const shapes = kinds.map((kind, k) => {
+    const pts = parts[k]?.pts ?? sampleShape(kind as Exclude<typeof kind, "k">, N);
     const out = new Float32Array(N * 3);
     for (let i = 0; i < N; i++) {
       out[i * 3] = pts[i * 2];
@@ -111,6 +113,7 @@ export function runTable({ canvas, shapes: kinds, pal, onSide, onVisible }: Opti
   canvas.addEventListener("click", onClick);
 
   const buckets: number[][] = [[], [], [], []];
+  const dots: number[] = [];
   const sx = new Float32Array(N);
   const sy = new Float32Array(N);
   const ss = new Float32Array(N);
@@ -186,6 +189,7 @@ export function runTable({ canvas, shapes: kinds, pal, onSide, onVisible }: Opti
       const sn = Math.sin(st.yaw);
       const kept = Math.pow(st.scale, 1.2);
       for (const b of buckets) b.length = 0;
+      dots.length = 0;
       for (let i = 0; i < N; i++) {
         if (keep[i] > kept) continue;
         const j = i * 3;
@@ -209,7 +213,8 @@ export function runTable({ canvas, shapes: kinds, pal, onSide, onVisible }: Opti
         sx[i] = st.x + rx * st.s * persp;
         sy[i] = st.y + y * st.s * persp;
         ss[i] = persp;
-        buckets[rz < -0.12 ? 3 : rz < 0 ? 2 : rz < 0.12 ? 1 : 0].push(i);
+        if (parts[st.k]?.part[i] === 2) dots.push(i);
+        else buckets[rz < -0.12 ? 3 : rz < 0 ? 2 : rz < 0.12 ? 1 : 0].push(i);
       }
       const fine = 0.5 + 0.5 * st.scale;
       for (let b = 0; b < 4; b++) {
@@ -219,6 +224,12 @@ export function runTable({ canvas, shapes: kinds, pal, onSide, onVisible }: Opti
           const s = (1.15 + ss[i] * 0.9 + (b === 3 ? 0.4 : 0)) * fine;
           ctx.fillRect(sx[i] - s / 2, sy[i] - s / 2, s, s);
         }
+      }
+      ctx.fillStyle = dark.rec;
+      ctx.globalAlpha = st.alpha;
+      for (const i of dots) {
+        const s = (1.15 + ss[i] * 0.9) * fine;
+        ctx.fillRect(sx[i] - s / 2, sy[i] - s / 2, s, s);
       }
     }
     ctx.globalAlpha = 1;

@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { marks, samplePaths, shapePaths, shapeStroke } from "@/lib/shapes";
+import { marks, sampleLogo, samplePaths } from "@/lib/shapes";
+import { dark } from "@/lib/brand";
 import type { Side } from "@/lib/content";
 import { clamp, easeInOut, fitCanvas, glowSprite, smooth } from "@/components/landing/kit";
 import { TURN_EVENT, type TurnDetail } from "./TurnLink";
@@ -23,7 +24,7 @@ import { TURN_EVENT, type TurnDetail } from "./TurnLink";
 const ENG = ["#eaf7ff", "#9fdcff", "#4b7a93"];
 const KRE = ["#fff1df", "#f2b562", "#c2603a"];
 const MARK_SCALE = 0.8;
-const K_SCALE = 0.82;
+const K_SCALE = 0.7;
 
 const GATHER_MS = 420; // the particles' flight from the click to the mark
 const TURN_AT = 360; // when the turn starts
@@ -40,7 +41,9 @@ function build(small: boolean) {
   const N = small ? 1000 : 1800;
   const A = samplePaths(marks.code, N, { stroke: 2.4, res: 180 });
   const B = samplePaths(marks.camera, N, { stroke: 1.8, res: 200 });
-  const K = samplePaths(shapePaths.k, N, { stroke: shapeStroke.k ?? 3.4, res: 180 });
+  // the K is the kit's logo, frame and all; at the K each particle takes its part's colour (as on the landing)
+  const logo = sampleLogo(N);
+  const K = logo.pts;
   const f32 = () => new Float32Array(N);
   const p = {
     N,
@@ -48,8 +51,11 @@ function build(small: boolean) {
     d1: f32(), d2: f32(), seed: f32(), wx: f32(), wy: f32(),
     gather: f32(), leave: f32(), spread: f32(), curl: f32(), startX: f32(), startY: f32(),
     sx: f32(), sy: f32(), ss: f32(), sk: f32(),
-    buckets: Array.from({ length: 6 }, () => [] as number[]),
+    buckets: Array.from({ length: 7 }, () => [] as number[]),
     sprites: KRE.map((c) => glowSprite(c, 14)),
+    rec: glowSprite(dark.rec, 14),
+    part: logo.part,
+    kq: new Float32Array(N).map(() => 0.15 + Math.random() * 0.7),
   };
   for (let i = 0; i < N; i++) {
     // </> face on at no turn, the K at a quarter turn, the camera at a half turn
@@ -166,6 +172,7 @@ export default function TurnOver() {
       const ca = Math.cos(a);
       const sa = Math.sin(a);
       const f2 = f * 2;
+      const kNear = 1 - smooth(0.03, 0.11, Math.abs(f - 0.5)); // 1 with the K face on
       for (const b of p.buckets) b.length = 0;
 
       for (let i = 0; i < p.N; i++) {
@@ -216,7 +223,9 @@ export default function TurnOver() {
         p.sx[i] = px;
         p.sy[i] = py;
         p.ss[i] = persp;
-        p.buckets[(px < seamX ? 0 : 3) + (rz < -0.08 ? 0 : rz < 0.08 ? 1 : 2)].push(i);
+        const depth = rz < -0.08 ? 0 : rz < 0.08 ? 1 : 2;
+        const part = p.part[i];
+        p.buckets[kNear > p.kq[i] ? (part === 2 ? 6 : part * 3 + depth) : (px < seamX ? 0 : 3) + depth].push(i);
       }
 
       ctx.clearRect(0, 0, W, H);
@@ -237,6 +246,11 @@ export default function TurnOver() {
           const sz = (3.2 + p.ss[i] * 2.4) * p.sk[i];
           ctx.drawImage(p.sprites[b], p.sx[i] - sz / 2, p.sy[i] - sz / 2, sz, sz);
         }
+      }
+      ctx.globalAlpha = fade;
+      for (const i of p.buckets[6]) {
+        const sz = (3.6 + p.ss[i] * 2.4) * p.sk[i];
+        ctx.drawImage(p.rec, p.sx[i] - sz / 2, p.sy[i] - sz / 2, sz, sz);
       }
       ctx.globalCompositeOperation = "source-over";
       ctx.globalAlpha = 1;
