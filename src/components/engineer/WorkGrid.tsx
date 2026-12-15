@@ -105,7 +105,7 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
         ))}
 
         {/* the blank sheet at the end of the set, held for the next build */}
-        <li className="group relative flex flex-col border border-dashed border-eng-accent/35 bg-eng-bg/80 transition duration-300 hover:-translate-y-1 hover:border-eng-mark-ink/70">
+        <li className="group relative flex flex-col border border-dashed border-eng-accent/35 bg-eng-bg/80 transition duration-300 hover:-translate-y-1 hover:border-eng-mark/70">
           <Corners />
           <div className="relative">
             <div className="relative grid aspect-[16/10] place-items-center overflow-hidden border-b border-dashed border-eng-line">

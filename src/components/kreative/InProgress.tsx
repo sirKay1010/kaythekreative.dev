@@ -112,7 +112,7 @@ export default function InProgress() {
   const corner = "absolute size-7 md:size-11";
   const left = "border-eng-accent/75";
   const right = "border-kre-gold/85";
-  const link = "underline decoration-kre-ink/30 underline-offset-4 transition hover:text-kre-gold hover:decoration-kre-gold";
+  const link = "underline decoration-kre-ink/30 underline-offset-4 transition hover:text-kre-gold-ink hover:decoration-kre-gold";
 
   return (
     <main ref={root} onClick={onTap} className="stay-dark relative h-svh min-h-[560px] overflow-hidden bg-kre-bg text-kre-ink">
@@ -167,7 +167,7 @@ export default function InProgress() {
         </h1>
         <p className="mt-9 max-w-[33rem] text-pretty type-body text-kre-ink/80 md:mt-11">{copy.body}</p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-x-7 gap-y-3 text-sm">
-          <a href={`mailto:${person.email}?subject=%5BKreate%5D%20`} className="rounded-full bg-kre-ink px-6 py-3 font-semibold text-kre-bg transition hover:bg-kre-gold">
+          <a href={`mailto:${person.email}?subject=%5BKreate%5D%20`} className="rounded-full bg-kre-ink px-6 py-3 font-semibold text-kre-bg transition hover:bg-kre-gold hover:text-graphite">
             {copy.book}
           </a>
           {instagram && (

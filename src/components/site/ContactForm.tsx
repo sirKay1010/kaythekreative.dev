@@ -32,7 +32,7 @@ export default function ContactForm({ side }: { side: Side }) {
 
   if (state === "sent") {
     return (
-      <p role="status" className={eng ? "border border-eng-accent/50 p-6 font-mono text-sm text-eng-accent" : "rounded-2xl border border-kre-gold/40 p-6 font-serif text-xl italic text-kre-gold"}>
+      <p role="status" className={eng ? "border border-eng-accent/50 p-6 font-mono text-sm text-eng-accent" : "rounded-2xl border border-kre-gold/40 p-6 font-serif text-xl italic text-kre-gold-ink"}>
         {c.sent}
       </p>
     );
@@ -64,7 +64,7 @@ export default function ContactForm({ side }: { side: Side }) {
           className={
             eng
               ? "bg-eng-mark px-6 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.2em] text-graphite transition hover:bg-eng-ink disabled:opacity-60"
-              : "rounded-full bg-kre-ink px-7 py-3.5 text-sm font-medium text-kre-bg transition hover:bg-kre-gold disabled:opacity-60"
+              : "rounded-full bg-kre-ink px-7 py-3.5 text-sm font-medium text-kre-bg transition hover:bg-kre-gold hover:text-graphite disabled:opacity-60"
           }
         >
           {state === "sending" ? "Sending..." : c.cta}

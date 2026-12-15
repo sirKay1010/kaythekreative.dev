@@ -93,13 +93,20 @@
     height: 144%;
     mask-image: linear-gradient(#000 56%, transparent 75%);
   }
+  /* the viewfinder's ground: a little darker than ember at night, and in daylight (light mode) the
+     page's own cream, so the frame and its marks sit on the page as engineering's do on its paper */
+  :root { --focus-ground: #0f0705; --place-glow: 0 0 28px color-mix(in srgb, var(--color-kre-gold) 45%, transparent); }
+  [data-theme="light"] { --focus-ground: var(--color-kre-bg); --place-glow: none; } /* My kreative place's name glows at night, and has its band by day */
   /* the low sun behind Kay (after the shoot day's): centred a little under his face, which is at
-     about a quarter of the way down this space */
+     about a quarter of the way down this space. In daylight it glows gold on the paper */
   .focus-sun {
     top: -52%;
     height: 164%;
     aspect-ratio: 4 / 3;
     background: radial-gradient(closest-side, #ffcf8f 0%, #f08a4a 13%, #c2552a 25%, #8a3218 37%, rgb(92 32 16 / 0.55) 58%, rgb(40 15 8 / 0.25) 80%, transparent 100%);
+  }
+  [data-theme="light"] .focus-sun {
+    background: radial-gradient(closest-side, #fff4e0 0%, #ffe0ae 16%, #fbc987 32%, rgb(242 181 98 / 0.5) 54%, rgb(242 181 98 / 0.14) 78%, transparent 100%);
   }
   @media (min-width: 640px) {
     .focus-title { font-size: clamp(56px, min(8.2vw, 14svh), 140px); }
@@ -111,10 +118,19 @@
   .focus-square { color: var(--color-kre-ink); opacity: 0; transition: color 0.15s, opacity 0.2s; }
   .focus-square[data-state="hunt"] { opacity: 0.85; }
   .focus-square[data-state="lock"] { opacity: 1; color: var(--color-kre-gold); }
+  /* in daylight the square locks gold, and its reading stays ink */
+  [data-theme="light"] .focus-square[data-state="lock"] .focus-label { color: var(--color-kre-ink); }
   .focus-label { top: 100%; left: 0; margin-top: 6px; opacity: 0; transition: opacity 0.15s; }
   .focus-square[data-state="lock"] .focus-label { opacity: 1; }
   /* on Kay it is read beside the square, where the ground is dark */
   .focus-square:is([data-on="kay"], [data-on="sax"]) .focus-label { top: 0; left: 100%; margin: 0 0 0 8px; }
+
+  /* My kreative place: low light at night, daylight on paper (light mode), where its light is
+     gentler and multiplies into the cream. Real footage stays as shot either way; only the shade
+     at its top and bottom, which keeps the words clear, turns with the ground */
+  .place { --place-ground: #170c08; --place-mix: 36%; --place-light: 1; --place-blend: normal; --place-leak: 1; --place-shade: 23 12 8; }
+  [data-theme="light"] .place { --place-ground: var(--color-kre-bg); --place-mix: 18%; --place-light: 0.5; --place-blend: multiply; --place-leak: 0.36; --place-shade: 243 237 228; }
+  .place-shade { background: linear-gradient(180deg, rgb(var(--place-shade) / 0.9) 0%, transparent 30%, transparent 60%, rgb(var(--place-shade) / 0.95) 100%); }
 
   /* the pills in the work story: they stop under the pointer, and stand where they can be seen
      when reached with the keyboard or with reduced motion. Each hangs from its lane by its bottom

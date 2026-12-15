@@ -28,7 +28,7 @@ const LIMIT = 0.32; // and never past this, idle drift included
 const INTRO_MS = 2200;
 const CAM = 3.2; // camera distance, in portrait units
 const TONES = ["#eaf7ff", "#a8e1ff", "#6fd3ff", "#3f6f88"];
-const TONES_LIGHT = ["#00344d", "#004f73", "#0071a3", "#7aa9c4"]; // on paper: deep cyan, darkest for the brightest
+const TONES_LIGHT = ["#00344d", "#004f73", "#0071a3", "#7aa9c4"]; // on paper, for the ink sets: deep cyan, darkest where the photo is darkest
 const ALPHA = [0.5, 0.78, 1]; // far, middle, near
 
 export const SMALL_SET = "/kay/kay-5000.bin";
@@ -90,9 +90,17 @@ function build(buf: ArrayBuffer): Points {
   return p;
 }
 
+/**
+ * The set for the page's ground. The usual sets are stippled by light, which reads as a photo in
+ * light on a dark ground but as a negative in ink on paper; on paper (light mode) each has an ink
+ * twin, kay-ink-*, stippled where the photo is dark (scripts/portrait/ink.py).
+ */
+export const forGround = (url: string) => (isLight() ? url.replace("/kay-", "/kay-ink-") : url);
+
 // each set is fetched and decoded once, however many figures use it
 const sets = new Map<string, Promise<Points>>();
-export function loadSet(url: string): Promise<Points> {
+export function loadSet(base: string): Promise<Points> {
+  const url = forGround(base);
   let p = sets.get(url);
   if (!p) {
     p = fetch(url)
@@ -334,24 +342,34 @@ export function runPortrait(o: PortraitOptions): Portrait {
     if (!reduced) wake();
   };
 
-  const load = (): Promise<void> =>
-    loadSet(o.src)
-      .then((p) => {
-        if (pts) return;
+  let held = ""; // the set pts holds: light, or its ink twin on paper
+  const load = (): Promise<void> => {
+    const src = forGround(o.src);
+    return loadSet(o.src)
+      .then((p): Promise<void> | void => {
+        if (held === src) return;
+        if (forGround(o.src) !== src) return load(); // the ground changed while it loaded
+        const swap = !!pts;
         pts = p;
+        held = src;
         const n = p.n;
-        order = new Int32Array(n);
-        bucket = new Uint8Array(n);
-        offX = new Float32Array(n);
-        offY = new Float32Array(n);
-        screenX = new Float32Array(n);
-        screenY = new Float32Array(n);
-        sizes = new Float32Array(n);
+        if (order.length !== n) {
+          order = new Int32Array(n);
+          bucket = new Uint8Array(n);
+          offX = new Float32Array(n);
+          offY = new Float32Array(n);
+          screenX = new Float32Array(n);
+          screenY = new Float32Array(n);
+          sizes = new Float32Array(n);
+        }
+        // light or dark switched: a figure that formed on arrival forms again, in its new ink
+        if (swap && st.introT0 >= 0) st.introT0 = performance.now();
         redraw();
       })
       .catch(() => {
         /* the frame and caption stay; the figure just isn't drawn */
       });
+  };
 
   const resize = () => {
     ({ W, H } = fitCanvas(canvas, ctx));
@@ -372,6 +390,12 @@ export function runPortrait(o: PortraitOptions): Portrait {
     { rootMargin: "200px 0px" },
   );
   io.observe(o.box);
+
+  // light or dark switched: change sets (the next showing picks it up if it's off screen now)
+  const ground = new MutationObserver(() => {
+    if (pts && active && visible) load();
+  });
+  ground.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
   // ---------- input: where to look ----------
   // the mouse, anywhere on the page: the head turns toward it
@@ -458,6 +482,7 @@ export function runPortrait(o: PortraitOptions): Portrait {
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();
+      ground.disconnect();
       window.removeEventListener("pointermove", onMove);
       document.documentElement.removeEventListener("pointerleave", onLeave);
       o.touch.removeEventListener("pointerdown", onDown);

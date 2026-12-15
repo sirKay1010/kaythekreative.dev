@@ -31,7 +31,7 @@ const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 
 
 const COLOURS = {
   dark: { left: "rgb(111 211 255 / 0.8)", right: "#f2b562" },
-  light: { left: "rgb(0 113 163 / 0.85)", right: "#995c09" },
+  light: { left: "rgb(0 113 163 / 0.85)", right: "#e9a646" }, // gold stays gold on paper, a touch deeper to hold a thin line
 };
 
 type Frame = { x: number; y: number; born: number; leftAt: number; dark: boolean };

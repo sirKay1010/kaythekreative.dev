@@ -679,7 +679,7 @@ export default function Landing() {
             style={{ transform: "translate3d(var(--pan), 0, 0)", ["--tv" as string]: "var(--tv-kre)" }}
           >
             <p
-              className="absolute right-5 top-1/2 hidden -translate-y-1/2 font-serif text-lg italic text-kre-gold md:block"
+              className="absolute right-5 top-1/2 hidden -translate-y-1/2 font-serif text-lg italic text-kre-gold-ink md:block"
               style={{ opacity: "calc(1 - var(--tv-kre, 0) * 3)" }}
             >
               kreative →

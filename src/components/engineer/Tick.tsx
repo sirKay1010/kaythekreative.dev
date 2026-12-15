@@ -9,7 +9,7 @@ import type { ReactNode } from "react";
 
 export function Tick() {
   return (
-    <svg aria-hidden viewBox="0 0 16 16" className="tick inline-block size-[1.2em] align-[-0.25em] text-eng-mark-ink">
+    <svg aria-hidden viewBox="0 0 16 16" className="tick inline-block size-[1.2em] align-[-0.25em] text-eng-mark">
       <path d="M2.5 8.5 6.5 12.5 13.5 3" pathLength={1} fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="square" />
     </svg>
   );

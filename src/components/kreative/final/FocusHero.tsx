@@ -203,7 +203,7 @@ export default function FocusHero() {
   const line = "absolute bg-eng-accent/[0.1]"; // the thirds, a camera's grid in faint cyan
 
   return (
-    <section ref={root} onClick={onTap} data-own-focus className="stay-dark grain relative h-svh min-h-[600px] cursor-crosshair overflow-hidden bg-[#0f0705] text-kre-ink">
+    <section ref={root} onClick={onTap} data-own-focus className="grain relative h-svh min-h-[600px] cursor-crosshair overflow-hidden bg-[var(--focus-ground)] text-kre-ink">
       {/* ---------- the frame: a mat the colour of the page all round it, the thirds inside ---------- */}
       <div aria-hidden className={`${FRAME} pointer-events-none z-[5] rounded-lg border border-kre-ink/[0.07] shadow-[0_0_0_100vmax_var(--kre-page)]`}>
         <span className={`${line} inset-y-0 left-1/3 w-px`} />
@@ -283,7 +283,7 @@ export default function FocusHero() {
           <strong className="font-semibold text-kre-ink">{hero.lead}</strong> {hero.body}
         </p>
         <div className="relative z-10 mt-5 flex items-center justify-center gap-7 md:mt-6">
-          <a href="#contact" className="rounded-full bg-kre-ink px-6 py-3 text-sm font-semibold text-kre-bg transition hover:bg-kre-gold">
+          <a href="#contact" className="rounded-full bg-kre-ink px-6 py-3 text-sm font-semibold text-kre-bg transition hover:bg-kre-gold hover:text-graphite">
             Book a shoot
           </a>
           <a href="#work" className="py-3 text-sm text-kre-ink/80 underline-offset-4 hover:text-kre-ink hover:underline">

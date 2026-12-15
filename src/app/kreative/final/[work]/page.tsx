@@ -39,7 +39,7 @@ export default async function WorkPage({ params }: Props) {
         <div className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
           <h1 className="type-kre-h1">{work.heading}</h1>
           {instagram && (
-            <a href={instagram.href} target="_blank" rel="noopener noreferrer" className="py-1 text-sm text-kre-dim hover:text-kre-gold">
+            <a href={instagram.href} target="_blank" rel="noopener noreferrer" className="py-1 text-sm text-kre-dim hover:text-kre-gold-ink">
               More on Instagram ↗
             </a>
           )}
@@ -48,10 +48,10 @@ export default async function WorkPage({ params }: Props) {
           <WorkWallFromAddress work={work} />
         </Suspense>
         <div className="mt-20 flex flex-wrap items-center justify-between gap-x-8 gap-y-6 md:mt-28">
-          <Link href={`${kreativeHome}/${next.slug}`} className="group font-serif text-[clamp(32px,4.4vw,60px)] italic leading-none text-kre-gold hover:text-kre-gold">
+          <Link href={`${kreativeHome}/${next.slug}`} className="group font-serif text-[clamp(32px,4.4vw,60px)] italic leading-none gold-band text-kre-gold-ink">
             Next, {next.name.toLowerCase()} <span className="inline-block transition-transform duration-300 group-hover:translate-x-2">→</span>
           </Link>
-          <Link href={`${kreativeHome}#contact`} className="rounded-full bg-kre-ink px-6 py-3 text-sm font-semibold text-kre-bg transition hover:bg-kre-gold">
+          <Link href={`${kreativeHome}#contact`} className="rounded-full bg-kre-ink px-6 py-3 text-sm font-semibold text-kre-bg transition hover:bg-kre-gold hover:text-graphite">
             Book a shoot
           </Link>
         </div>

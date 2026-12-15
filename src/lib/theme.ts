@@ -7,7 +7,8 @@ export const isLight = () => typeof document !== "undefined" && document.documen
 // The canvases' particle tones: lightest first on dark (they glow), darkest first on light (ink on paper)
 export const tones = {
   eng: { dark: ["#eaf7ff", "#9fdcff", "#4b7a93"], light: ["#004a6b", "#0071a3", "#6a9fbd"] },
-  kre: { dark: ["#fff1df", "#f2b562", "#c2603a"], light: ["#6b3f05", "#995c09", "#c9934a"] },
+  // on paper, gold stays gold: warm ink for the shape, the real gold and a pale gold for the light
+  kre: { dark: ["#fff1df", "#f2b562", "#c2603a"], light: ["#1f1a14", "#e9a646", "#efc98e"] },
 };
 
 // For components that pick a file by theme (FrameLands): follows the switch as it happens

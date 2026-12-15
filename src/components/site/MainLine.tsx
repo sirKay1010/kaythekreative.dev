@@ -54,7 +54,7 @@ export default function MainLine({ side, className = "" }: { side: Side; classNa
       <span className="sr-only">{taglines.landing}</span>
       <span aria-hidden>
         {mainLine.build} <span className={`text-eng-accent ${word}`}>{eng}</span> {mainLine.work}{" "}
-        <span className={`text-kre-gold ${word}`}>{kre}</span> {mainLine.matter}
+        <span className={`gold-band text-kre-gold-ink ${word}`}>{kre}</span> {mainLine.matter}
       </span>
     </p>
   );
