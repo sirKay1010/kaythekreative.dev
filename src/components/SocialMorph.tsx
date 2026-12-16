@@ -23,7 +23,7 @@ const PALETTE: Record<Side, TablePalette> = {
   },
   kreative: {
     near: "#fff1df", mid: "#f2b562", far: "#8a4a2c", ring: "rgba(255,94,62,0.35)", mono: false,
-    light: { near: "#1f1a14", mid: "#e9a646", far: "#e8cfa4", ring: "rgba(242,181,98,0.5)" },
+    light: { near: "#95681b", mid: "#c98c25", far: "#debc84", ring: "rgba(201,140,37,0.4)" },
   },
 };
 

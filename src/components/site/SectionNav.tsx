@@ -67,7 +67,7 @@ export default function SectionNav({ side, links, home }: { side: Side; links: N
         <li key={l.href}>
           <A
             href={`${home ?? ""}${l.href}`}
-            className={`transition-colors ${eng ? "hover:text-eng-accent aria-[current=true]:text-eng-accent" : "hover:text-kre-gold-ink aria-[current=true]:text-kre-gold-ink"}`}
+            className={`transition-colors ${eng ? "hover:text-eng-accent aria-[current=true]:text-eng-accent" : "hover:text-kre-gold aria-[current=true]:text-kre-gold"}`}
           >
             {l.label}
           </A>

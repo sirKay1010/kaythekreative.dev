@@ -33,15 +33,14 @@
   --color-eng-accent: #6fd3ff; /* cyan: lines, links, the drawing */
   /* the checker's highlighter: gold, as a band under graphite words (Mark.tsx, calls to act) */
   --color-eng-mark: #f2b562;
-  --color-eng-mark-ink: #f2b562; /* gold as words (sheet numbers, labels): ink on paper, where gold is never text */
+  --color-eng-mark-ink: #f2b562; /* gold as text or a line: amber in light mode */
 
   /* Photo and film: ember and candlelight */
   --color-kre-bg: #170c08; /* ember */
   --color-kre-raise: #22130d; /* cards */
   --color-kre-ink: #f3ede4; /* cream */
   --color-kre-dim: #b39a86; /* grey: secondary text */
-  --color-kre-gold: #f2b562; /* gold: the side's accent, lines and links; gold in both modes */
-  --color-kre-gold-ink: #f2b562; /* gold as words: ink on paper (accent words get the band there, .gold-band) */
+  --color-kre-gold: #f2b562; /* gold: the side's accent, lines and links */
 
   /* Rec red: the logo's recording dot, the REC light, and photo and film's marker. Markers are
      rare: one thing at a time. */
@@ -58,12 +57,12 @@
 /* ---------- Light mode ----------
    Dark is the default for everyone; the switch (ThemeSwitch.tsx) sets data-theme="light" on <html>,
    remembered between visits, and a line in the layout puts it back before the first paint.
-   Engineering sits on cool paper and photo and film on cream, text turns ink, cyan deepens, and
-   gold stays gold (Kay's pick): lines, rims, marks and bands keep the real gold, and words that were
-   gold turn ink, the side's accent words on a gold band (.gold-band), like engineering's highlighter.
-   Rec red's words turn deep red. Photo and film is daylight on paper too: its viewfinder and My
-   kreative place go light with it. A .stay-dark piece keeps the dark values: /kreative's
-   "Kreativity in progress", a camera's screen filling the page. */
+   Engineering sits on cool paper and photo and film on cream, text turns ink, the accents deepen
+   (deep cyan, and amber for gold: Kay's pick over the kit's deep gold), and the logo's dot and the
+   gold band stay as they are.
+   Photo and film is daylight on paper too: its viewfinder hero, My kreative place and "Kreativity in
+   progress" go light with the page. The engineer's portrait brings its own dark ground, cut to his
+   outline (portrait.ts). A .stay-dark piece would keep the dark values; none does at the moment. */
 :root {
   color-scheme: dark;
   --kre-page: var(--color-kre-bg); /* the page around a viewfinder, even one that stays dark */
@@ -80,12 +79,12 @@
   --color-eng-line: rgb(11 13 15 / 0.1);
   --color-eng-line-fine: rgb(11 13 15 / 0.045);
   --color-eng-accent: #0071a3; /* deep cyan */
-  --color-eng-mark-ink: #0b0d0f; /* gold stays gold on paper, but never as words: they turn ink */
+  --color-eng-mark-ink: #c98c25; /* amber, gold on paper (Kay's pick) */
   --color-kre-bg: #f3ede4; /* cream paper */
   --color-kre-raise: #f9f5ee;
   --color-kre-ink: #0b0d0f;
   --color-kre-dim: #5f6770;
-  --color-kre-gold-ink: #0b0d0f;
+  --color-kre-gold: #c98c25; /* amber, gold on paper (Kay's pick) */
   --color-rec-ink: #bd361a; /* deep red, Kay's pick for rec red's words on paper (rec red itself reads 2.6:1 there; this 4.9:1) */
   --color-cream: #0b0d0f; /* the shared main text: ink on light */
   --kre-page: #f3ede4;
@@ -108,7 +107,6 @@
   --color-kre-ink: #f3ede4;
   --color-kre-dim: #b39a86;
   --color-kre-gold: #f2b562;
-  --color-kre-gold-ink: #f2b562;
   --color-rec-ink: #ff5e3e;
   --color-cream: #f3ede4;
 }
@@ -425,17 +423,6 @@ body {
     .write-in {
       animation: none;
     }
-  }
-
-  /* Gold stays gold on paper but is never words there: the side's accent words (the main line's
-     "things", My kreative place, the story's picks) turn ink on a gold band, as engineering's
-     highlighter does. The band is an underline drawn behind the letters, so it hugs the words. */
-  [data-theme="light"] .gold-band:not(.stay-dark *) {
-    text-decoration-line: underline;
-    text-decoration-color: var(--color-kre-gold);
-    text-decoration-thickness: 0.42em;
-    text-underline-offset: -0.22em;
-    text-decoration-skip-ink: none;
   }
 
   /* Engineer: the checker's highlighter (Mark.tsx). The stroke is a copy of the words laid

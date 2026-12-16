@@ -6,9 +6,9 @@ import { useRouter } from "next/navigation";
 import { marks, sampleLogo, samplePaths } from "@/lib/shapes";
 import { dark } from "@/lib/brand";
 import { isLight, tones } from "@/lib/theme";
-import type { Side } from "@/lib/content";
+import { landingHint, type Side } from "@/lib/content";
 import ScrambleText from "@/components/ScrambleText";
-import { Chrome, KayThe, clamp, easeInOut, fitCanvas, getStill, glowSprite, smooth, subscribeStill, type Word } from "./kit";
+import { Chrome, KayThe, Transport, clamp, easeInOut, fitCanvas, getStill, glowSprite, smooth, subscribeStill, type Word } from "./kit";
 import { getTiltMode, listenTilt, requestTiltPermission, type TiltMode } from "./tilt";
 import { EngineerWorld, KreativeWorld } from "./Peek";
 
@@ -29,8 +29,8 @@ import { EngineerWorld, KreativeWorld } from "./Peek";
  * shrinks a little, and pieces of that side fade in at different depths as the view reaches
  * them (Peek.tsx). Leaning further keeps panning, out to three times as far. On desktop the
  * cursor leans: toward a side turns the mark, and on toward the edge goes further out.
- * A small gauge at the top shows the lean, as a phone on phones and a mouse on desktop.
- * The pause by the hint holds it all still: the mark settles on the nearest face and only turns
+ * A small gauge at the top shows the lean, as a phone on phones and a mouse on desktop, with
+ * what to do under it (click a side, or tap one). The pause at the foot holds it all still: the mark settles on the nearest face and only turns
  * when it is leaned, and the sway, light, grain and timecode stop (kit.tsx, getStill).
  */
 
@@ -679,7 +679,7 @@ export default function Landing() {
             style={{ transform: "translate3d(var(--pan), 0, 0)", ["--tv" as string]: "var(--tv-kre)" }}
           >
             <p
-              className="absolute right-5 top-1/2 hidden -translate-y-1/2 font-serif text-lg italic text-kre-gold-ink md:block"
+              className="absolute right-5 top-1/2 hidden -translate-y-1/2 font-serif text-lg italic text-kre-gold md:block"
               style={{ opacity: "calc(1 - var(--tv-kre, 0) * 3)" }}
             >
               kreative →
@@ -704,31 +704,42 @@ export default function Landing() {
 
       {/* A tiny gauge of the lean, a live hint of what to do: on phones with tilt it is a phone
           leaning as yours does, on desktop a mouse leaning with the cursor. Ticks mark the full
-          turn (14 degrees), the dots the far ends of each world (38). */}
+          turn (14 degrees), the dots the far ends of each world (38). Under it, the one thing to
+          do: pick a side (Kay's call: the turning shows itself). It waits while the iPhone's
+          motion pill is up, which says the same. Either side of the gauge, the pause and the light
+          or dark switch. */}
       <div
-        aria-hidden
-        className={`pointer-events-none absolute left-1/2 top-10 -translate-x-1/2 animate-[fade-in_0.8s_ease-out] transition-opacity duration-500 md:top-6 ${
-          tiltLive ? "" : "max-md:hidden"
-        }`}
+        className="pointer-events-none absolute left-1/2 top-10 flex -translate-x-1/2 animate-[fade-in_0.8s_ease-out] flex-col items-center gap-2 transition-opacity duration-500 md:top-6"
         style={{ opacity: entering ? 0 : 1 }}
       >
-        <svg viewBox="0 0 64 26" className="h-[26px] w-16 overflow-visible md:h-[32px] md:w-[79px]" fill="none" strokeLinecap="round">
-          <path d="M18.21 10.43A18 18 0 0 1 45.79 10.43" stroke="currentColor" className="text-cream/20" strokeWidth="1" />
-          <path d="M28.25 6.96L27.28 3.08M35.75 6.96l.97-3.88" stroke="currentColor" className="text-cream/45" strokeWidth="1" />
-          <circle cx="20.92" cy="7.82" r="1.4" className="fill-eng-accent" />
-          <circle cx="43.08" cy="7.82" r="1.4" className="fill-kre-gold" />
-          <path ref={gaugeArcRef} d="" strokeWidth="1.5" />
-          <g ref={gaugeNeedleRef} stroke="currentColor" className="text-cream">
-            <g className={tiltLive ? "" : "md:hidden"}>
-              <rect x="28.5" y="9" width="7" height="12.5" rx="1.6" strokeWidth="1.1" />
-              <path d="M31 19.3h2" strokeWidth="1" />
+        <div className="flex items-center gap-3 md:gap-4">
+          <Transport still={still} side="pause" />
+          <svg aria-hidden viewBox="0 0 64 26" className={`h-[26px] w-16 overflow-visible md:h-[32px] md:w-[79px] ${tiltLive ? "" : "max-md:hidden"}`} fill="none" strokeLinecap="round">
+            <path d="M18.21 10.43A18 18 0 0 1 45.79 10.43" stroke="currentColor" className="text-cream/20" strokeWidth="1" />
+            <path d="M28.25 6.96L27.28 3.08M35.75 6.96l.97-3.88" stroke="currentColor" className="text-cream/45" strokeWidth="1" />
+            <circle cx="20.92" cy="7.82" r="1.4" className="fill-eng-accent" />
+            <circle cx="43.08" cy="7.82" r="1.4" className="fill-kre-gold" />
+            <path ref={gaugeArcRef} d="" strokeWidth="1.5" />
+            <g ref={gaugeNeedleRef} stroke="currentColor" className="text-cream">
+              <g className={tiltLive ? "" : "md:hidden"}>
+                <rect x="28.5" y="9" width="7" height="12.5" rx="1.6" strokeWidth="1.1" />
+                <path d="M31 19.3h2" strokeWidth="1" />
+              </g>
+              <g className={tiltLive ? "hidden" : "hidden md:inline"}>
+                <rect x="28.25" y="10" width="7.5" height="11.5" rx="3.75" strokeWidth="1.1" />
+                <path d="M32 12.4v2.2" strokeWidth="1.1" />
+              </g>
             </g>
-            <g className={tiltLive ? "hidden" : "hidden md:inline"}>
-              <rect x="28.25" y="10" width="7.5" height="11.5" rx="3.75" strokeWidth="1.1" />
-              <path d="M32 12.4v2.2" strokeWidth="1.1" />
-            </g>
-          </g>
-        </svg>
+          </svg>
+          <Transport still={still} side="theme" />
+        </div>
+        <p
+          className="whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.25em] text-cream/60 transition-opacity duration-500"
+          style={{ opacity: tiltMode === "ask" && !(tiltAsked && !tiltGranted) && !pillFaded ? 0 : 1 }}
+        >
+          <span className="hidden md:inline">{landingHint.desktop}</span>
+          <span className="md:hidden">{landingHint.mobile}</span>
+        </p>
       </div>
 
       {/* iPhone: motion access needs a tap and a system prompt. Saying no keeps swipe.
@@ -763,13 +774,7 @@ export default function Landing() {
       )}
 
       <KayThe word={word} hidden={!!entering} />
-      <Chrome
-        hint={{
-          desktop: "← TURN IT OVER · CLICK A SIDE →",
-          mobile: tiltLive ? "← TILT TO TURN · TAP A SIDE →" : "← SWIPE TO TURN · TAP A SIDE →",
-        }}
-        still={still}
-      />
+      <Chrome />
     </main>
   );
 }

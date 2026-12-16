@@ -30,7 +30,7 @@ export default function WorkBar({ at, onPick, fills }: Props) {
   return (
     <ViewTransition name="work-bar" share="glide" default="none">
       <div>
-        <Name id="kreative-place" className="text-center text-[22px] font-semibold leading-tight tracking-[-0.01em] gold-band text-kre-gold-ink [text-shadow:var(--place-glow)] md:text-[32px]">
+        <Name id="kreative-place" className="text-center text-[22px] font-semibold leading-tight tracking-[-0.01em] text-kre-gold [text-shadow:0_0_28px_color-mix(in_srgb,var(--color-kre-gold)_45%,transparent)] md:text-[32px]">
           {kreativePlace}
         </Name>
         <ul className="mt-3 flex gap-1.5 md:mt-4">

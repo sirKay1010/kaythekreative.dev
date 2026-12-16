@@ -7,7 +7,8 @@ import { kreativeHome, kreativeInProgress as copy, landingPeek, person, socials 
 
 /*
  * The kreative side while it is being made: the camera is rolling, but it hasn't settled on its
- * picture yet. The whole screen is the viewfinder, and its focus goes from word to word, each
+ * picture yet. The whole screen is the viewfinder (on the page's own ground, so it follows light
+ * and dark with the nav), and its focus goes from word to word, each
  * coming up sharp as the others go soft, and never rests. Tap a word to pull focus there. The
  * words that matter (what this is, how to book) are always sharp. It sleeps while the tab is
  * hidden; with reduced motion everything stands still and in focus.
@@ -112,10 +113,10 @@ export default function InProgress() {
   const corner = "absolute size-7 md:size-11";
   const left = "border-eng-accent/75";
   const right = "border-kre-gold/85";
-  const link = "underline decoration-kre-ink/30 underline-offset-4 transition hover:text-kre-gold-ink hover:decoration-kre-gold";
+  const link = "underline decoration-kre-ink/30 underline-offset-4 transition hover:text-kre-gold hover:decoration-kre-gold";
 
   return (
-    <main ref={root} onClick={onTap} className="stay-dark relative h-svh min-h-[560px] overflow-hidden bg-kre-bg text-kre-ink">
+    <main ref={root} onClick={onTap} className="relative h-svh min-h-[560px] overflow-hidden bg-kre-bg text-kre-ink">
       {/* ---------- the camera's own marks ---------- */}
       <div aria-hidden className="pointer-events-none absolute inset-0 font-mono text-[10px] text-kre-ink/85 md:text-[11px]">
         <div className="absolute inset-x-4 bottom-4 top-[4.5rem] md:inset-x-8 md:bottom-7 md:top-[5.25rem]">

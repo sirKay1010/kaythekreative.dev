@@ -32,7 +32,7 @@ export default function ContactForm({ side }: { side: Side }) {
 
   if (state === "sent") {
     return (
-      <p role="status" className={eng ? "border border-eng-accent/50 p-6 font-mono text-sm text-eng-accent" : "rounded-2xl border border-kre-gold/40 p-6 font-serif text-xl italic text-kre-gold-ink"}>
+      <p role="status" className={eng ? "border border-eng-accent/50 p-6 font-mono text-sm text-eng-accent" : "rounded-2xl border border-kre-gold/40 p-6 font-serif text-xl italic text-kre-gold"}>
         {c.sent}
       </p>
     );

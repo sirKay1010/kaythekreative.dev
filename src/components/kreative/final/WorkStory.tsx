@@ -237,7 +237,7 @@ export default function WorkStory() {
                     <span className="flex items-center gap-3 whitespace-nowrap py-2.5 pl-2.5 pr-4">
                       <Thumb cover={coverOf(here, s.id)} tone={pillTone(here.light, j)} className="size-11 max-sm:motion-reduce:size-8" />
                       <span>
-                        <span className="block text-sm font-semibold text-kre-gold-ink">{s.title}</span>
+                        <span className="block text-sm font-semibold text-kre-gold">{s.title}</span>
                         <span className="block text-xs text-kre-dim max-sm:motion-reduce:hidden">{s.sub}</span>
                       </span>
                       <svg viewBox="0 0 8 12" aria-hidden className="ml-1 h-3 w-2 fill-none stroke-kre-ink/60" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
@@ -285,7 +285,7 @@ export default function WorkStory() {
               {w.because.map((b, j) => (
                 <span key={b}>
                   {j > 0 && (j === w.because.length - 1 ? " and " : ", ")}
-                  <b className="gold-band font-semibold text-kre-gold-ink">{b}</b>
+                  <b className="font-semibold text-kre-gold">{b}</b>
                 </span>
               ))}
               . {w.mood}.

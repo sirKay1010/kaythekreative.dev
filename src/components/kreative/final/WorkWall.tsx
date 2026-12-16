@@ -59,7 +59,7 @@ export default function WorkWall({ work, set }: { work: Work; set: string | null
               >
                 <span
                   className={`flex items-center gap-2.5 whitespace-nowrap rounded-[14px] py-2 pl-2 pr-4 text-sm font-semibold transition-colors ${
-                    on ? "chip-rim text-kre-gold-ink" : "bg-kre-raise text-kre-ink/75 hover:text-kre-ink"
+                    on ? "chip-rim text-kre-gold" : "bg-kre-raise text-kre-ink/75 hover:text-kre-ink"
                   }`}
                 >
                   <Thumb cover={coverOf(work, s.id)} tone={pillTone(work.light, j)} className="size-8" />
@@ -70,7 +70,7 @@ export default function WorkWall({ work, set }: { work: Work; set: string | null
           );
         })}
         {set && (
-          <button type="button" onClick={() => choose(null)} className="px-2 py-3 text-sm text-kre-dim underline-offset-4 hover:text-kre-gold-ink hover:underline">
+          <button type="button" onClick={() => choose(null)} className="px-2 py-3 text-sm text-kre-dim underline-offset-4 hover:text-kre-gold hover:underline">
             Show everything
           </button>
         )}
@@ -95,7 +95,7 @@ export default function WorkWall({ work, set }: { work: Work; set: string | null
                     {moving && <Play />}
                     <span className="pointer-events-none absolute inset-x-3 bottom-3 flex translate-y-2 opacity-0 transition duration-500 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
                       <span className="chip-rim inline-flex flex-col px-3 py-2 text-left">
-                        <span className="text-sm font-semibold text-kre-gold-ink">{s.title}</span>
+                        <span className="text-sm font-semibold text-kre-gold">{s.title}</span>
                         <span className="text-xs text-kre-dim">
                           {setName(s)}
                           {!s.src && " · placeholder"}
@@ -143,7 +143,7 @@ function Lifted({ shot, set, moving, onStep, onClose }: LiftedProps) {
     if (e.target === e.currentTarget) onClose();
   };
   const [w, h] = shot.ratio.split("/").map(Number);
-  const round = "grid size-11 place-items-center rounded-full border border-kre-ink/25 text-kre-ink transition hover:border-kre-gold hover:text-kre-gold-ink";
+  const round = "grid size-11 place-items-center rounded-full border border-kre-ink/25 text-kre-ink transition hover:border-kre-gold hover:text-kre-gold";
 
   return (
     <dialog

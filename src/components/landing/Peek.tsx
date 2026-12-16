@@ -167,7 +167,7 @@ export function KreativeWorld({ timecodeRef }: { timecodeRef: Ref<HTMLSpanElemen
   return (
     <div aria-hidden>
       {/* beside the mark: the viewfinder, recording */}
-      <Bit side="kreative" spot={{ at: 1, c: 0.4, z: 1, y: 40, yd: 40, gone: 1.1, goneD: 1.6 }} className="brackets px-3 py-2.5 font-mono text-[8px] tracking-[0.14em] text-kre-gold-ink/60">
+      <Bit side="kreative" spot={{ at: 1, c: 0.4, z: 1, y: 40, yd: 40, gone: 1.1, goneD: 1.6 }} className="brackets px-3 py-2.5 font-mono text-[8px] tracking-[0.14em] text-kre-gold/60">
         <span className="flex items-center gap-1.5 text-kre-ink/85">
           <Dot className="bg-rec shadow-[0_0_6px_var(--color-rec)]" />
           REC
@@ -202,16 +202,16 @@ export function KreativeWorld({ timecodeRef }: { timecodeRef: Ref<HTMLSpanElemen
       </Bit>
 
       <Bit side="kreative" spot={{ at: 2.2, c: 1, z: 0.8, y: 27.5, yd: 29 }} className="text-center">
-        <p className="font-serif text-[22px] italic leading-none text-kre-gold-ink">{p.craft}</p>
+        <p className="font-serif text-[22px] italic leading-none text-kre-gold">{p.craft}</p>
         <p className="mt-2 font-sans text-[11px] text-kre-dim">{p.offers}</p>
       </Bit>
 
       <Bit side="kreative" spot={{ at: 1.9, c: 0.85, z: 0.8, y: 68, yd: 71 }}>
         <p className="font-mono text-[7.5px] uppercase tracking-[0.18em] text-kre-dim">On Instagram</p>
-        <p className="mt-1.5 font-serif text-[20px] italic leading-none text-kre-gold-ink">{p.handle}</p>
+        <p className="mt-1.5 font-serif text-[20px] italic leading-none text-kre-gold">{p.handle}</p>
       </Bit>
 
-      <Bit side="kreative" spot={{ at: 2.6, c: 0.95, cd: 0.31, z: 1.1, y: 58, yd: 56 }} className="brackets px-3 py-2.5 font-mono text-[8px] tracking-[0.14em] text-kre-gold-ink/60">
+      <Bit side="kreative" spot={{ at: 2.6, c: 0.95, cd: 0.31, z: 1.1, y: 58, yd: 56 }} className="brackets px-3 py-2.5 font-mono text-[8px] tracking-[0.14em] text-kre-gold/60">
         <span className="block text-kre-ink/80">{p.exif}</span>
         <span className="mt-1.5 block uppercase text-kre-dim">{p.reach}</span>
       </Bit>

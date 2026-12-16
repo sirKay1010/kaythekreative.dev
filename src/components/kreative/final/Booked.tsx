@@ -49,7 +49,7 @@ export default function Booked() {
               {CORNERS.map(([at, x, y]) => (
                 <span key={at} aria-hidden className={`book-corner absolute size-5 border-current text-kre-ink ${at}`} style={{ ["--x" as string]: x, ["--y" as string]: y }} />
               ))}
-              <p aria-hidden className="book-letter relative font-serif text-6xl italic text-kre-gold-ink/80">
+              <p aria-hidden className="book-letter relative font-serif text-6xl italic text-kre-gold/80">
                 {o.code}
               </p>
               <h3 className="relative mt-4 type-kre-h2">{o.title}</h3>

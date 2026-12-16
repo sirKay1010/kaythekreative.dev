@@ -200,7 +200,7 @@ export default function FocusHero() {
   const corner = "absolute size-7 md:size-11";
   const left = "border-eng-accent/75";
   const right = "border-kre-gold/85";
-  const line = "absolute bg-eng-accent/[0.1]"; // the thirds, a camera's grid in faint cyan
+  const line = "absolute bg-eng-accent/[0.15]"; // the thirds, a camera's grid in light cyan
 
   return (
     <section ref={root} onClick={onTap} data-own-focus className="grain relative h-svh min-h-[600px] cursor-crosshair overflow-hidden bg-[var(--focus-ground)] text-kre-ink">
