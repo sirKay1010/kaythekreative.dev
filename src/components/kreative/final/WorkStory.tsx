@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, ViewTransition, type FocusEvent, type MouseEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, ViewTransition, type CSSProperties, type FocusEvent, type MouseEvent, type PointerEvent } from "react";
 import { kreativeHome, kreativeWork as work, type Shot } from "@/lib/content";
 import { aspect, coverOf, Picture, pillTone, Play, Thumb } from "./pictures";
 import WorkBar, { lastSeen } from "./WorkBar";
@@ -27,7 +27,8 @@ import WorkBar, { lastSeen } from "./WorkBar";
 
 const PLACE_MS = 9000;
 const HOLD_MS = 260; // pressed longer than this, it was a hold, not a tap
-const DARK = "#170c08";
+// the places' ground and light, low at night and daylight on paper (.place in wip.css)
+const GROUND = "var(--place-ground)";
 const LANES = [49, 59, 69]; // % down, clear of the title above and the caption below
 const DEPTH = [0.9, 0.75, 0.6]; // nearer lanes: bigger and faster
 const REST = [28, 70, 46]; // where a lane's first pill stops while it has the keyboard, % across
@@ -167,7 +168,7 @@ export default function WorkStory() {
   const pills = here.sets.slice(0, MOST);
 
   return (
-    <section ref={root} id="work" data-own-focus aria-labelledby="kreative-place" className="stay-dark grain relative h-svh min-h-[640px] overflow-hidden bg-kre-bg text-kre-ink">
+    <section ref={root} id="work" data-own-focus aria-labelledby="kreative-place" className="place grain relative h-svh min-h-[640px] overflow-hidden bg-kre-bg text-kre-ink">
       {/* ---------- the places ---------- */}
       {work.map((w, i) => (
         <div key={w.slug} aria-hidden className="absolute inset-0 transition-opacity duration-[900ms]" style={{ opacity: i === at ? 1 : 0 }}>
@@ -175,22 +176,22 @@ export default function WorkStory() {
             {w.video ? (
               i === at && <video className="size-full object-cover" src={w.video} autoPlay muted loop playsInline />
             ) : (
-              <div className="absolute inset-0" style={{ background: `radial-gradient(90% 70% at 50% 60%, color-mix(in srgb, ${w.ground} 36%, ${DARK}) 0%, ${DARK} 70%)` }}>
+              <div className="absolute inset-0" style={{ background: `radial-gradient(90% 70% at 50% 60%, color-mix(in srgb, ${w.ground} var(--place-mix), ${GROUND}) 0%, ${GROUND} 70%)` }}>
                 {BOKEH.map(([x, y, r, c, o, bl], j) => (
                   <span
                     key={j}
                     className="absolute rounded-full"
-                    style={{ left: `${(x + i * 13) % 96}%`, top: `${y + ((i * 7) % 12) - 4}%`, width: r, height: r, background: w.light[c], opacity: o, filter: `blur(${bl}px)` }}
+                    style={{ left: `${(x + i * 13) % 96}%`, top: `${y + ((i * 7) % 12) - 4}%`, width: r, height: r, background: w.light[c], opacity: `calc(${o} * var(--place-light))`, mixBlendMode: "var(--place-blend)" as CSSProperties["mixBlendMode"], filter: `blur(${bl}px)` }}
                   />
                 ))}
-                <span className="leak" style={{ left: "26%", top: "18%", width: "44vw", height: "44vw", background: w.ground, opacity: 0.5 }} />
-                <span className="leak" style={{ left: "60%", top: "50%", width: "34vw", height: "34vw", background: `color-mix(in srgb, ${w.light[1]} 55%, ${DARK})`, opacity: 0.35, ["--dur" as string]: "26s" }} />
+                <span className="leak" style={{ left: "26%", top: "18%", width: "44vw", height: "44vw", background: w.ground, opacity: "calc(0.5 * var(--place-leak))" }} />
+                <span className="leak" style={{ left: "60%", top: "50%", width: "34vw", height: "34vw", background: `color-mix(in srgb, ${w.light[1]} 55%, ${GROUND})`, opacity: "calc(0.35 * var(--place-leak))", ["--dur" as string]: "26s" }} />
               </div>
             )}
           </div>
         </div>
       ))}
-      <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgb(23_12_8/0.9)_0%,transparent_30%,transparent_60%,rgb(23_12_8/0.95)_100%)]" />
+      <div aria-hidden className="place-shade absolute inset-0" />
 
       {/* ---------- tap: left goes back, right goes on, hold to stay ---------- */}
       <button
@@ -291,7 +292,7 @@ export default function WorkStory() {
             </p>
           ))}
         </div>
-        <Link href={`${kreativeHome}/${here.slug}`} className="pointer-events-auto mt-5 rounded-full bg-kre-ink px-6 py-3 text-sm font-semibold text-kre-bg transition hover:bg-kre-gold">
+        <Link href={`${kreativeHome}/${here.slug}`} className="pointer-events-auto mt-5 rounded-full bg-kre-ink px-6 py-3 text-sm font-semibold text-kre-bg transition hover:bg-kre-gold hover:text-graphite">
           {here.open}
         </Link>
       </div>

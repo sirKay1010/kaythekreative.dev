@@ -22,6 +22,6 @@ export const light = {
   deepCyan: "#0071a3",
   gold: "#f2b562",
   cream: "#f3ede4",
-  deepGold: "#995c09",
+  amber: "#c98c25", // gold on paper (Kay's pick, December 2026)
   rec: "#ff5e3e",
 };

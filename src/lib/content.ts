@@ -684,6 +684,13 @@ export const landingPeek = {
   },
 };
 
+// The landing's one instruction, under the gauge at the top: the turning shows itself, so it only
+// says how to go in
+export const landingHint = {
+  desktop: "Click a side",
+  mobile: "Tap a side",
+};
+
 // The landing's pause: it stops the motion that runs by itself (the mark turning, its sway, the
 // light and the grain). Phones show only the icon, so the word is read out with "the motion".
 export const landingStill = {

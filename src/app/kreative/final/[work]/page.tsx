@@ -51,7 +51,7 @@ export default async function WorkPage({ params }: Props) {
           <Link href={`${kreativeHome}/${next.slug}`} className="group font-serif text-[clamp(32px,4.4vw,60px)] italic leading-none text-kre-gold hover:text-kre-gold">
             Next, {next.name.toLowerCase()} <span className="inline-block transition-transform duration-300 group-hover:translate-x-2">→</span>
           </Link>
-          <Link href={`${kreativeHome}#contact`} className="rounded-full bg-kre-ink px-6 py-3 text-sm font-semibold text-kre-bg transition hover:bg-kre-gold">
+          <Link href={`${kreativeHome}#contact`} className="rounded-full bg-kre-ink px-6 py-3 text-sm font-semibold text-kre-bg transition hover:bg-kre-gold hover:text-graphite">
             Book a shoot
           </Link>
         </div>

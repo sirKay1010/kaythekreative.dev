@@ -107,7 +107,7 @@ export function KayThe({ word, hidden }: { word: Word; hidden?: boolean }) {
   );
 }
 
-export function Chrome({ hint, still }: { hint: { desktop: string; mobile: string }; still: boolean }) {
+export function Chrome() {
   return (
     <>
       <header className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between p-4 md:p-6">
@@ -115,33 +115,34 @@ export function Chrome({ hint, still }: { hint: { desktop: string; mobile: strin
         <p className="type-label text-cream">{person.name}</p>
         <Logo variant="name-kreative" alt="kay.the.kreative" className="h-[28px] md:h-[34px]" />
       </header>
-      {/* The hint, and the pause beside it, like the transport on a player. With reduced motion
-          nothing moves by itself, so there is nothing to pause. */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-[7svh] flex items-center justify-center font-mono text-[10px] tracking-[0.25em] text-cream/60 md:bottom-4">
-        <p>
-          <span className="hidden md:inline">{hint.desktop}</span>
-          <span className="md:hidden">{hint.mobile}</span>
-        </p>
-        <span aria-hidden className="ml-3 motion-reduce:hidden max-md:hidden">
-          ·
-        </span>
-        <button
-          type="button"
-          onClick={() => setStill(!still)}
-          onPointerDown={(e) => e.stopPropagation()}
-          className="pointer-events-auto -my-2 ml-1 inline-flex max-md:ml-0.5 items-center gap-2 px-2 py-2 uppercase transition-colors hover:text-cream focus-visible:text-cream motion-reduce:hidden"
-        >
-          <svg viewBox="0 0 8 8" aria-hidden className="size-2 shrink-0 fill-current">
-            {still ? <path d="M1.5 0.5L7.5 4L1.5 7.5Z" /> : <path d="M1 0.5h2v7H1zM5 0.5h2v7H5z" />}
-          </svg>
-          <span className="max-md:sr-only">{still ? landingStill.play : landingStill.pause}</span>
-          <span className="sr-only">{landingStill.said}</span>
-        </button>
-        {/* light or dark, beside the pause */}
-        <span onPointerDown={(e) => e.stopPropagation()} className="pointer-events-auto -my-2 ml-1">
-          <ThemeSwitch className="size-7 transition-colors hover:text-cream" />
-        </span>
-      </div>
     </>
+  );
+}
+
+/*
+ * The pause and the light or dark switch, as two icons either side of the gauge at the top (Kay's
+ * call), the same size so the gauge stays centred. A press on them never reaches the landing as a
+ * pick of a side. With reduced motion nothing moves by itself, so the pause keeps its place, empty.
+ */
+export function Transport({ still, side }: { still: boolean; side: "pause" | "theme" }) {
+  const cell = "pointer-events-auto grid size-8 place-items-center text-cream/60 transition-colors hover:text-cream focus-visible:text-cream";
+  if (side === "theme")
+    return (
+      <span onPointerDown={(e) => e.stopPropagation()} className="pointer-events-auto">
+        <ThemeSwitch className={cell} />
+      </span>
+    );
+  return (
+    <span className="size-8">
+      <button type="button" onClick={() => setStill(!still)} onPointerDown={(e) => e.stopPropagation()} className={`${cell} motion-reduce:hidden`}>
+        <svg viewBox="0 0 8 8" aria-hidden className="size-2.5 fill-current">
+          {still ? <path d="M1.5 0.5L7.5 4L1.5 7.5Z" /> : <path d="M1 0.5h2v7H1zM5 0.5h2v7H5z" />}
+        </svg>
+        <span className="sr-only">
+          {still ? landingStill.play : landingStill.pause}
+          {landingStill.said}
+        </span>
+      </button>
+    </span>
   );
 }

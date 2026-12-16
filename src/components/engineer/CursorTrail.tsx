@@ -29,14 +29,17 @@ export default function CursorTrail() {
     let W = 0, H = 0;
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = window.innerWidth;
-      H = window.innerHeight;
+      // the canvas's own size: the window's less any scrollbar, or the drawing is squeezed into it
+      // and drifts off the pointer toward the right
+      W = canvas.clientWidth;
+      H = canvas.clientHeight;
       canvas.width = W * dpr;
       canvas.height = H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resize();
-    window.addEventListener("resize", resize);
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
 
     const bits: Bit[] = [];
     const snaps: { x: number; y: number; life: number }[] = [];
@@ -130,7 +133,7 @@ export default function CursorTrail() {
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("resize", resize);
+      ro.disconnect();
     };
   }, []);
 

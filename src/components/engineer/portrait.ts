@@ -28,7 +28,17 @@ const LIMIT = 0.32; // and never past this, idle drift included
 const INTRO_MS = 2200;
 const CAM = 3.2; // camera distance, in portrait units
 const TONES = ["#eaf7ff", "#a8e1ff", "#6fd3ff", "#3f6f88"];
-const TONES_LIGHT = ["#00344d", "#004f73", "#0071a3", "#7aa9c4"]; // on paper: deep cyan, darkest for the brightest
+// The figure is drawn in light, so it always sits on a dark ground: on paper (light mode) it brings its
+// own, cut out to his outline (`cutout` below). Only in flight between two places does it cross bare
+// paper, and there it deepens toward these and back, so it can still be seen
+const GROUND = "#0b0d0f";
+// the vignette at the foot of the cut-out, in figure units: an oval from his brow down past his chest,
+// clear inside `from` of its radius, gone by its edge
+const FADE = { x: -0.03, y: -0.2, rx: 1.1, ry: 1.12, from: 0.7 };
+const TONES_LIGHT = ["#00344d", "#004f73", "#0071a3", "#7aa9c4"];
+const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const TONES_RGB = TONES.map(rgb);
+const LIGHT_RGB = TONES_LIGHT.map(rgb);
 const ALPHA = [0.5, 0.78, 1]; // far, middle, near
 
 export const SMALL_SET = "/kay/kay-5000.bin";
@@ -46,6 +56,7 @@ type Points = {
   delay: Float32Array; // 0 to 1: when it sets off, the head before the shoulders
   seed: Float32Array;
   arc: Float32Array; // -1 to 1: which way, and how far, its flight bows
+  edge: Float32Array; // his outline, as x, y, depth, clockwise from his top left
 };
 
 const easeOut = (p: number) => 1 - Math.pow(1 - p, 3);
@@ -65,6 +76,7 @@ function build(buf: ArrayBuffer): Points {
     delay: arr(),
     seed: arr(),
     arc: arr(),
+    edge: new Float32Array(0),
   };
   for (let i = 0; i < n; i++) {
     const w = v.getUint32(32 + i * 4, true);
@@ -87,7 +99,102 @@ function build(buf: ArrayBuffer): Points {
     p.seed[i] = Math.random() * 100;
     p.arc[i] = Math.random() * 2 - 1;
   }
+  p.edge = outline(p, x0, x1, y0, y1);
   return p;
+}
+
+// His outline, for the cut-out on paper. The points are spread onto a fine grid and blurred, and the
+// edge of where they are is followed all the way round (Moore-neighbour tracing), so it holds whichever
+// way it runs: down the sides, over the crown and along the shoulders alike. It sits a little out from
+// him, as a cut-out print does, and is eased along its length so it runs smooth. It is kept as points
+// in his own space, with the depth there, so it turns with him and flies with him.
+function outline(p: Points, x0: number, x1: number, y0: number, y1: number): Float32Array {
+  const C = 0.02; // a cell, in figure units
+  const PAD = 0.14;
+  const R = 2; // the blur, in cells, run twice
+  const T = 0.15; // where the edge is, in points per cell (as if there were 10,000)
+  const gx0 = x0 - PAD, gy0 = y0 - PAD;
+  const nx = Math.ceil((x1 - x0 + 2 * PAD) / C) + 1;
+  const ny = Math.ceil((y1 - y0 + 2 * PAD) / C) + 1;
+  const cnt = new Float32Array(nx * ny), dep = new Float32Array(nx * ny);
+  const w = 10000 / p.n;
+  for (let i = 0; i < p.n; i++) {
+    const k = Math.round((p.fy[i] - gy0) / C) * nx + Math.round((p.fx[i] - gx0) / C);
+    cnt[k] += w;
+    dep[k] += w * p.fz[i];
+  }
+  const blur = (a: Float32Array) => {
+    let src = a;
+    for (let pass = 0; pass < 4; pass++) {
+      const out = new Float32Array(nx * ny);
+      const across = pass % 2 === 0;
+      for (let y = 0; y < ny; y++)
+        for (let x = 0; x < nx; x++) {
+          let sum = 0;
+          for (let d = -R; d <= R; d++) {
+            const xx = across ? x + d : x, yy = across ? y : y + d;
+            if (xx >= 0 && yy >= 0 && xx < nx && yy < ny) sum += src[yy * nx + xx];
+          }
+          out[y * nx + x] = sum / (2 * R + 1);
+        }
+      src = out;
+    }
+    return src;
+  };
+  const f = blur(cnt), fz = blur(dep);
+  const inside = (x: number, y: number) => x >= 0 && y >= 0 && x < nx && y < ny && f[y * nx + x] > T;
+
+  // from his top left, clockwise round him
+  let sx = -1, sy = -1;
+  find: for (let y = 0; y < ny; y++)
+    for (let x = 0; x < nx; x++)
+      if (inside(x, y)) {
+        sx = x;
+        sy = y;
+        break find;
+      }
+  if (sx < 0) return new Float32Array(0);
+  const DX = [1, 1, 0, -1, -1, -1, 0, 1], DY = [0, 1, 1, 1, 0, -1, -1, -1]; // E, SE, S, ... NE
+  const cells: number[] = [];
+  for (let x = sx, y = sy, look = 7, steps = 0; steps < nx * ny; steps++) {
+    cells.push(x, y);
+    let d = -1;
+    for (let k = 0; k < 8; k++) {
+      const dd = (look + k) % 8;
+      if (inside(x + DX[dd], y + DY[dd])) {
+        d = dd;
+        break;
+      }
+    }
+    if (d < 0) break;
+    x += DX[d];
+    y += DY[d];
+    look = (d + (d % 2 ? 6 : 7)) % 8;
+    if (x === sx && y === sy) break;
+  }
+
+  // eased along its length (twice over nine cells), then every other point kept
+  const m = cells.length / 2;
+  let ex = new Float32Array(m), ey = new Float32Array(m), ez = new Float32Array(m);
+  for (let j = 0; j < m; j++) {
+    const k = cells[j * 2 + 1] * nx + cells[j * 2];
+    ex[j] = gx0 + cells[j * 2] * C;
+    ey[j] = gy0 + cells[j * 2 + 1] * C;
+    ez[j] = fz[k] / f[k];
+  }
+  const ease = (a: Float32Array) => {
+    const o = new Float32Array(m);
+    for (let j = 0; j < m; j++) {
+      let sum = 0;
+      for (let d = -4; d <= 4; d++) sum += a[(j + d + m) % m];
+      o[j] = sum / 9;
+    }
+    return o;
+  };
+  for (let pass = 0; pass < 2; pass++) [ex, ey, ez] = [ease(ex), ease(ey), ease(ez)];
+  const e = new Float32Array(Math.floor(m / 2) * 3);
+  for (let j = 0; j < e.length / 3; j++) e.set([ex[j * 2], ey[j * 2], ez[j * 2]], j * 3);
+  return e;
 }
 
 // each set is fetched and decoded once, however many figures use it
@@ -300,11 +407,45 @@ export function runPortrait(o: PortraitOptions): Portrait {
     const fill = starts.slice();
     for (let i = 0; i < n; i++) order[fill[bucket[i]]++] = i;
 
+    // On paper, his own dark ground, cut out round him a little wide, as a print is cut out: a smooth
+    // curve through his outline (each point a control point, through the midpoints). It turns with him
+    // and fades in as he forms, and in flight it leaves with him from one place and settles under him at
+    // the other. The foot of it, with him, is dissolved into the paper after he is drawn (vignette)
+    let underA = 0, underB = 0;
+    if (isLight() && p.edge.length) {
+      const formed = reduced || st.introT0 === -2 ? 1 : easeOut(clamp((introAt - 500) / 1400, 0, 1));
+      underA = flying ? 1 - clamp(mix / 0.4, 0, 1) : 0;
+      underB = flying ? clamp((mix - 0.6) / 0.4, 0, 1) : formed;
+    }
+    const cutout = (L: Layout, alpha: number) => {
+      if (alpha < 0.01) return;
+      const e = p.edge, m = e.length / 3;
+      const at = (j: number, xy: 0 | 1) => {
+        const k = (j % m) * 3;
+        const ex = e[k] * cyw + e[k + 2] * syw;
+        const persp = CAM / (CAM - (-e[k] * syw + e[k + 2] * cyw));
+        return xy ? L.cy + e[k + 1] * L.U * persp : L.cx + ex * L.U * persp;
+      };
+      ctx.beginPath();
+      ctx.moveTo((at(0, 0) + at(1, 0)) / 2, (at(0, 1) + at(1, 1)) / 2);
+      for (let j = 1; j <= m; j++) ctx.quadraticCurveTo(at(j, 0), at(j, 1), (at(j, 0) + at(j + 1, 0)) / 2, (at(j, 1) + at(j + 1, 1)) / 2);
+      ctx.closePath();
+      ctx.fillStyle = GROUND;
+      ctx.globalAlpha = alpha;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    };
+    if (underA) cutout(A, underA);
+    if (underB) cutout(B, underB);
+
+    // over bare paper in flight: deeper toward the middle of the trip, light again as it lands
+    const paper = flying && isLight() ? Math.sin(Math.PI * mix) : 0;
+    const tones = paper ? TONES_RGB.map((c, k) => `rgb(${c.map((v, j) => Math.round(v + (LIGHT_RGB[k][j] - v) * paper)).join(" ")})`) : TONES;
     for (const depth of [0, 1, 2]) {
       for (let tone = 3; tone >= 0; tone--) {
         const b = tone * 3 + depth;
         if (!counts[b]) continue;
-        ctx.fillStyle = (isLight() ? TONES_LIGHT : TONES)[tone];
+        ctx.fillStyle = tones[tone];
         ctx.globalAlpha = ALPHA[depth] * fade;
         for (let k = starts[b], end = starts[b] + counts[b]; k < end; k++) {
           const i = order[k];
@@ -315,6 +456,26 @@ export function runPortrait(o: PortraitOptions): Portrait {
       }
     }
     ctx.globalAlpha = 1;
+
+    // the vignette: below his chest and out past his shoulders, the ground and he fade into the paper
+    // together, on an oval, as an old portrait is vignetted (on paper only)
+    const vignette = (L: Layout, alpha: number) => {
+      if (alpha < 0.01) return;
+      ctx.save();
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.globalAlpha = alpha;
+      ctx.translate(L.cx + FADE.x * L.U, L.cy + FADE.y * L.U);
+      ctx.scale(FADE.rx * L.U, FADE.ry * L.U);
+      const g = ctx.createRadialGradient(0, 0, FADE.from, 0, 0, 1);
+      g.addColorStop(0, "rgb(0 0 0 / 0)");
+      g.addColorStop(0.45, "rgb(0 0 0 / 0.3)");
+      g.addColorStop(1, "#000");
+      ctx.fillStyle = g;
+      ctx.fillRect(-3, -3, 6, 6);
+      ctx.restore();
+    };
+    if (underA) vignette(A, underA);
+    if (underB) vignette(B, underB);
 
     if (flight && mix >= 1) {
       const done = flight.done;
@@ -372,6 +533,10 @@ export function runPortrait(o: PortraitOptions): Portrait {
     { rootMargin: "200px 0px" },
   );
   io.observe(o.box);
+
+  // a switch of light or dark brings the cut-out in or out, still figures included
+  const ground = new MutationObserver(redraw);
+  ground.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
   // ---------- input: where to look ----------
   // the mouse, anywhere on the page: the head turns toward it
@@ -458,6 +623,7 @@ export function runPortrait(o: PortraitOptions): Portrait {
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();
+      ground.disconnect();
       window.removeEventListener("pointermove", onMove);
       document.documentElement.removeEventListener("pointerleave", onLeave);
       o.touch.removeEventListener("pointerdown", onDown);

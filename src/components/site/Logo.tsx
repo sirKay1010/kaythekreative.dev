@@ -4,7 +4,7 @@
  * The files live in public/brand, with the kit's own names.
  *
  * Each piece comes in a file for dark grounds and one for light (the -light files in deep cyan and
- * deep gold, or the ink names). Both are in the page and the theme shows one (globals.css), so a
+ * amber, or the ink names). Both are in the page and the theme shows one (globals.css), so a
  * switch of theme never waits on a download. The light one is lazy, so a dark page never fetches it.
  *
  * The wrapper sets the height (a class such as h-8); the width follows the file's own proportions.

@@ -25,13 +25,18 @@ const ARM = 9; // each corner's arm
 const ROUND = 4; // the right corners' radius, as in the logo
 const SPREAD = 22; // how far out the corners start
 const TRAIL = { x: 13, y: 15 }; // where the dot follows, just past the arrow's tip
-const SEAT = 0.62; // the logo's dot, as a share of the frame's half size, up and right of the centre
+// the logo's dot, from the kit's small cut (the cut for frames this size): its centre 0.745 of the
+// frame's half size right of the centre and 0.725 up, its radius 0.108 of it. Following, the dot is
+// bigger (DOT px) so it can be seen; seated, it shrinks to the logo's own size
+const SEAT = { x: 0.745, y: 0.725 };
+const DOT = 7;
+const DOT_SEATED = HALF * 0.108 * 2;
 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 const COLOURS = {
   dark: { left: "rgb(111 211 255 / 0.8)", right: "#f2b562" },
-  light: { left: "rgb(0 113 163 / 0.85)", right: "#995c09" },
+  light: { left: "rgb(0 113 163 / 0.85)", right: "#c98c25" },
 };
 
 type Frame = { x: number; y: number; born: number; leftAt: number; dark: boolean };
@@ -51,18 +56,21 @@ export default function FrameCursor() {
     let W = 0, H = 0;
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = window.innerWidth;
-      H = window.innerHeight;
+      // the canvas's own size: the window's less any scrollbar, or the drawing is squeezed into it
+      // and drifts off the pointer toward the right
+      W = canvas.clientWidth;
+      H = canvas.clientHeight;
       canvas.width = W * dpr;
       canvas.height = H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resize();
-    window.addEventListener("resize", resize);
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
 
     let frame: Frame | null = null;
     let px = -1, py = -1; // the pointer
-    let dx = 0, dy = 0; // the dot
+    let dx = 0, dy = 0, ds = 1; // the dot: where, and how big
     let raf = 0, running = false, last = 0, rest = 0, drawn = false;
     let dark = true, blocked = false;
 
@@ -144,13 +152,15 @@ export default function FrameCursor() {
 
       // the dot: just behind the cursor, or seated in the frame's top-right corner while it holds
       const seated = frame && !frame.leftAt;
-      const tx = seated ? frame!.x + HALF * SEAT : px + TRAIL.x;
-      const ty = seated ? frame!.y - HALF * SEAT : py + TRAIL.y;
+      const tx = seated ? frame!.x + HALF * SEAT.x : px + TRAIL.x;
+      const ty = seated ? frame!.y - HALF * SEAT.y : py + TRAIL.y;
+      const ts = seated ? DOT_SEATED / DOT : 1;
       const k = 1 - Math.pow(seated ? 0.8 : 0.62, dt / 16.7);
       dx += (tx - dx) * k;
       dy += (ty - dy) * k;
-      dot.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
-      const still = Math.abs(tx - dx) < 0.1 && Math.abs(ty - dy) < 0.1;
+      ds += (ts - ds) * k;
+      dot.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${ds})`;
+      const still = Math.abs(tx - dx) < 0.1 && Math.abs(ty - dy) < 0.1 && Math.abs(ts - ds) < 0.01;
 
       if (frame || drawn || !still) raf = requestAnimationFrame(tick);
       else running = false;
@@ -198,7 +208,7 @@ export default function FrameCursor() {
       window.removeEventListener("scroll", letGo);
       window.removeEventListener("keydown", letGo);
       document.documentElement.removeEventListener("pointerleave", onLeave);
-      window.removeEventListener("resize", resize);
+      ro.disconnect();
     };
   }, []);
 
@@ -206,7 +216,7 @@ export default function FrameCursor() {
     <>
       <canvas ref={ref} aria-hidden className="pointer-events-none fixed inset-0 z-30 size-full" />
       {/* the dot: the outer piece follows and fades, the inner one blinks like the viewfinder's REC light */}
-      <span ref={dotRef} aria-hidden style={{ opacity: 0 }} className="pointer-events-none fixed left-0 top-0 z-30 transition-opacity duration-300">
+      <span ref={dotRef} aria-hidden style={{ opacity: 0 }} className="pointer-events-none fixed left-0 top-0 z-30 origin-top-left transition-opacity duration-300">
         <span className="vf-rec -ml-[3.5px] -mt-[3.5px] block size-[7px] rounded-full bg-rec" />
       </span>
     </>

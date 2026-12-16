@@ -33,7 +33,7 @@
   --color-eng-accent: #6fd3ff; /* cyan: lines, links, the drawing */
   /* the checker's highlighter: gold, as a band under graphite words (Mark.tsx, calls to act) */
   --color-eng-mark: #f2b562;
-  --color-eng-mark-ink: #f2b562; /* gold as text or a line: deep gold in light mode, where gold is for bands only */
+  --color-eng-mark-ink: #f2b562; /* gold as text or a line: amber in light mode */
 
   /* Photo and film: ember and candlelight */
   --color-kre-bg: #170c08; /* ember */
@@ -58,9 +58,11 @@
    Dark is the default for everyone; the switch (ThemeSwitch.tsx) sets data-theme="light" on <html>,
    remembered between visits, and a line in the layout puts it back before the first paint.
    Engineering sits on cool paper and photo and film on cream, text turns ink, the accents deepen
-   (deep cyan, deep gold), and the logo's dot and the gold band stay as they are.
-   A .stay-dark piece keeps the dark values in light mode: a camera's screen (the viewfinders) and
-   the low light of My kreative place. */
+   (deep cyan, and amber for gold: Kay's pick over the kit's deep gold), and the logo's dot and the
+   gold band stay as they are.
+   Photo and film is daylight on paper too: its viewfinder hero, My kreative place and "Kreativity in
+   progress" go light with the page. The engineer's portrait brings its own dark ground, cut to his
+   outline (portrait.ts). A .stay-dark piece would keep the dark values; none does at the moment. */
 :root {
   color-scheme: dark;
   --kre-page: var(--color-kre-bg); /* the page around a viewfinder, even one that stays dark */
@@ -77,12 +79,12 @@
   --color-eng-line: rgb(11 13 15 / 0.1);
   --color-eng-line-fine: rgb(11 13 15 / 0.045);
   --color-eng-accent: #0071a3; /* deep cyan */
-  --color-eng-mark-ink: #995c09; /* deep gold */
+  --color-eng-mark-ink: #c98c25; /* amber, gold on paper (Kay's pick) */
   --color-kre-bg: #f3ede4; /* cream paper */
   --color-kre-raise: #f9f5ee;
   --color-kre-ink: #0b0d0f;
   --color-kre-dim: #5f6770;
-  --color-kre-gold: #995c09; /* deep gold */
+  --color-kre-gold: #c98c25; /* amber, gold on paper (Kay's pick) */
   --color-rec-ink: #bd361a; /* deep red, Kay's pick for rec red's words on paper (rec red itself reads 2.6:1 there; this 4.9:1) */
   --color-cream: #0b0d0f; /* the shared main text: ink on light */
   --kre-page: #f3ede4;
