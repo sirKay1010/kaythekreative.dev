@@ -5,6 +5,7 @@ import SiteFooter from "@/components/site/SiteFooter";
 import WorkBar from "@/components/kreative/final/WorkBar";
 import WorkWall, { WorkWallFromAddress } from "@/components/kreative/final/WorkWall";
 import { kreativeHome, kreativeWork, socials } from "@/lib/content";
+import { getWork } from "@/lib/work";
 
 /*
  * One kind of work on its own page: /photography or /filmmaking. Reached from the
@@ -18,8 +19,9 @@ type Props = { params: Promise<{ work: string }> };
 
 const find = async (params: Props["params"]) => {
   const { work } = await params;
-  const at = kreativeWork.findIndex((w) => w.slug === work);
-  return { at, work: kreativeWork[at], next: kreativeWork[(at + 1) % kreativeWork.length] };
+  const all = await getWork();
+  const at = all.findIndex((w) => w.slug === work);
+  return { at, work: all[at], next: all[(at + 1) % all.length] };
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

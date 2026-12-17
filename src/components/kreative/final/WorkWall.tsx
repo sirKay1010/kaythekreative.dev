@@ -1,9 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { addTransitionType, startTransition, useEffect, useLayoutEffect, useRef, useState, ViewTransition, type KeyboardEvent, type MouseEvent } from "react";
-import type { Shot, Work } from "@/lib/content";
+import type { Link as To, Shot, Work } from "@/lib/content";
+import { at } from "@/lib/studio/types";
 import { aspect, coverOf, Picture, pillTone, Play, Thumb } from "./pictures";
+import Player from "./Player";
 
 /*
  * The wall of one kind of work, after "Selected frames" on the first /kreative: everything at its
@@ -11,8 +14,13 @@ import { aspect, coverOf, Picture, pillTone, Play, Thumb } from "./pictures";
  * pills from the story, which have glided in from the scene; the lit one is the set on show, and
  * the rest of the wall closes up around it.
  *
+ * Before a set is chosen the wall hangs the shots Kay circled in the studio, or all of them if
+ * none are. A shoot with both photos and a video links the two: the album says "Watch the video",
+ * the video says "See the photos".
+ *
  * Opening a shot lifts it off the wall, leaving its place empty until it goes back.
- * The set is in the address (?set=portraits), so a pill can open it and a link can be shared.
+ * What is on show is in the address, so a pill can open it and a link can be shared:
+ *   ?set=portraits   a set     ?shoot=vintage   one shoot's videos     &open=<id>   a shot, opened
  */
 
 // how many across, by what hangs on it: all wide (the films) two across at most, so they stay
@@ -21,18 +29,35 @@ const WIDE = { columns: "columns-1 md:columns-2", sizes: "(min-width: 768px) 50v
 const MIXED = { columns: "columns-2 md:columns-3 lg:columns-4", sizes: "(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw" };
 const wide = (s: Shot) => aspect(s) > 1.2;
 
-// with the set from the address, once there is one to read
+const quiet = "px-2 py-3 text-sm text-kre-dim underline-offset-4 hover:text-kre-gold hover:underline";
+const FOLD = 6; // the pills the story shows; past a couple more, the rest wait behind "All 24"
+
+// with what the address asks for, once there is one to read
 export function WorkWallFromAddress({ work }: { work: Work }) {
-  const set = useSearchParams().get("set");
-  return <WorkWall work={work} set={work.sets.some((s) => s.id === set) ? set : null} />;
+  const asks = useSearchParams();
+  const set = work.sets.find((s) => s.id === asks.get("set"))?.id ?? null;
+  const shoot = work.shoots?.find((s) => s.id === asks.get("shoot"))?.id ?? null;
+  return <WorkWall work={work} set={set} shoot={shoot} first={work.shots.find((s) => s.id === asks.get("open"))?.id} />;
 }
 
-export default function WorkWall({ work, set }: { work: Work; set: string | null }) {
-  const [open, setOpen] = useState<string | null>(null);
-  const shots = set ? work.shots.filter((s) => s.set === set) : work.shots;
+type WallProps = { work: Work; set: string | null; shoot?: string | null; first?: string };
+
+export default function WorkWall({ work, set, shoot = null, first }: WallProps) {
+  const [open, setOpen] = useState<string | null>(first ?? null);
+  const [unfolded, setUnfolded] = useState(false);
+  const picks = work.shots.filter((s) => s.pick);
+  const shots = set ? work.shots.filter((s) => s.set === set) : shoot ? work.shots.filter((s) => s.shoot === shoot) : picks.length ? picks : work.shots;
   const { moving } = work;
+  const folds = work.sets.length > FOLD + 2;
+  const pills = folds && !unfolded ? work.sets.filter((s, j) => j < FOLD || s.id === set) : work.sets;
+  const chosen = work.sets.find((s) => s.id === set);
+  const from = work.shoots?.find((s) => s.id === shoot);
   const hang = shots.length && shots.every(wide) ? WIDE : MIXED;
-  const setName = (s: Shot) => work.sets.find((x) => x.id === s.set)?.title;
+  // what it belongs to; a photo named after its album says the line under the album's name instead
+  const setName = (s: Shot) => {
+    const of = work.sets.find((x) => x.id === s.set);
+    return of?.title === s.title ? of.sub : of?.title;
+  };
 
   const show = (id: string | null) =>
     startTransition(() => {
@@ -47,7 +72,8 @@ export default function WorkWall({ work, set }: { work: Work; set: string | null
   return (
     <>
       <div role="group" aria-label="Show" className="mb-8 flex flex-wrap items-center gap-x-3 gap-y-3 md:mb-10">
-        {work.sets.map((s, j) => {
+        {pills.map((s) => {
+          const j = work.sets.indexOf(s);
           const on = s.id === set;
           return (
             <ViewTransition key={s.id} name={`pill-${s.id}`} share="glide" default="none">
@@ -69,11 +95,18 @@ export default function WorkWall({ work, set }: { work: Work; set: string | null
             </ViewTransition>
           );
         })}
-        {set && (
-          <button type="button" onClick={() => choose(null)} className="px-2 py-3 text-sm text-kre-dim underline-offset-4 hover:text-kre-gold hover:underline">
-            Show everything
+        {folds && (
+          <button type="button" aria-expanded={unfolded} onClick={() => setUnfolded(!unfolded)} className={quiet}>
+            {unfolded ? "Fewer" : `All ${work.sets.length}`}
           </button>
         )}
+        {from && <p className="px-2 text-sm font-semibold text-kre-gold">{from.title}</p>}
+        {(set || shoot) && (
+          <button type="button" onClick={() => choose(null)} className={quiet}>
+            {picks.length ? `Back to ${work.heading.toLowerCase()}` : "Show everything"}
+          </button>
+        )}
+        {chosen?.other && <Other to={chosen.other} moving={moving} />}
       </div>
 
       <ul className={`gap-3 md:gap-4 ${hang.columns}`}>
@@ -114,6 +147,18 @@ export default function WorkWall({ work, set }: { work: Work; set: string | null
     </>
   );
 }
+
+// from a shoot's photos to its video, or back again
+const Other = ({ to, moving }: { to: To; moving: boolean }) => (
+  <Link href={to.href} className="inline-flex items-center gap-2 whitespace-nowrap py-2 text-sm font-semibold text-kre-gold underline-offset-4 hover:underline">
+    {!moving && (
+      <svg viewBox="0 0 10 10" aria-hidden className="size-2.5 fill-current">
+        <path d="M1.5 0.5v9l8-4.5z" />
+      </svg>
+    )}
+    {to.label}
+  </Link>
+);
 
 type LiftedProps = { shot: Shot; set?: string; moving: boolean; onStep: (d: number) => void; onClose: () => void };
 
@@ -164,19 +209,22 @@ function Lifted({ shot, set, moving, onStep, onClose }: LiftedProps) {
           style={{ aspectRatio: shot.ratio }}
         >
           {shot.video ? (
-            <video key={shot.video} src={shot.video} poster={shot.src ?? undefined} controls autoPlay playsInline className="size-full object-contain" />
+            <Player key={shot.video} video={shot.video} poster={shot.src ? at(shot.src, 960) : undefined} label={shot.title} />
           ) : (
-            <Picture shot={shot} sizes="92vw" />
+            <Picture shot={shot} sizes={`(max-aspect-ratio: ${shot.ratio}) 92vw, ${Math.round((76 * w) / h)}vh`} under />
           )}
           {moving && !shot.video && <Play />}
         </div>
       </ViewTransition>
       <div className="mt-4 flex items-center justify-between gap-4">
         <div className="min-w-0">
-          <p className="truncate font-serif text-2xl italic">{shot.title}</p>
-          <p className="text-sm text-kre-dim">
+          <p className="line-clamp-2 font-serif text-2xl italic">{shot.title}</p>
+          <p className="flex flex-wrap items-center gap-x-4 text-sm text-kre-dim">
             {set}
             {!shot.src && " · placeholder"}
+            {shot.other && (
+              <Other to={shot.other} moving={moving} />
+            )}
           </p>
         </div>
         <div className="flex shrink-0 gap-2">
