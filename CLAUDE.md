@@ -97,22 +97,31 @@ public/kay/                   the portrait's points (4 bytes each: x, y, depth, 
                               round and eased) and cuts a graphite ground to it, a little wide, and below the chest he and it fade
                               into the paper on an oval, as a vignetted portrait does, so he looks as he does at night (Kay's call: in ink on paper
                               he read as a negative, a darkness-stippled twin wasn't him, and a square plate was too boxy)
-src/components/kreative/final/   FocusHero: the viewfinder, a frame inside the page as on the shoot day (December 2026: Kay found the
+src/components/kreative/final/   FocusHero: the viewfinder, a frame inside the page (December 2026: Kay found the
                               plain full-screen ground too plain), with the thirds, the camera's marks and a low sun (`.focus-sun`)
                               behind Kay that follows him at every size; a mat the page's colour covers what falls outside the frame.
                               In light mode it is daylight: the frame on the page's cream, the sun glowing gold on the paper.
-                              "Kreative with a K." at the top, Kay with the sax in the middle (public/kay/kay-sax.webp, cut out of
-                              Kay's photo, its tones as shot; Kay's choice for now), the words below, and real focus between them
-                              (tap to choose). Keep Kay and the order. Copy and focus points in `kreativeHero`.
+                              "Kreative with a K." at the top, Kay in the middle, the words below, and real focus between them
+                              (tap to choose). Keep Kay and the order. Copy in `kreativeHero`. Kay picks the photo in the studio
+                              (HeroPicture draws it): one cut out of its background stands in front of the sun, a whole one fills
+                              the frame, placed by his face, its edges drawn out to the sides. The one with the sax
+                              (public/kay/kay-sax.webp) is the site's own, for when none is picked
                               Booked ("What I'm booked for", `kreativeOffers`): the first version's four cards; a card's letter is
                               soft until the card is looked at (hover, or the middle of a phone's screen), then brackets lock on and
-                              it pulls sharp. The full Kay card carries a little of the engineer's blueprint.
-                              CallSheet (the booking form; golden hour for Banjul worked out in src/lib/goldenHour.ts),
-                              FrameCursor (the side's cursor, from the logo), WorkStory (the story; low light, daylight on paper, pills stop under the pointer and grow upward into a preview of their
-                              set: an album's first photos, a set's first video playing; mouse and keyboard only, loaded on opening),
+                              it pulls sharp. The full Kay card carries a little of the engineer's blueprint. Each card leads to the
+                              call sheet with itself written in (booking.ts is what the two share).
+                              CallSheet (the booking form, approved by Kay December 2026: no Crew box, and kay.the.kreative signs it at
+                              the foot. Its golden hour, from src/lib/goldenHour.ts, is today's in Banjul until a shoot day is picked,
+                              then that day's, with the evening drawn to scale. The full Kay brings in the blueprint and asks about the
+                              website; its email's subject is [Kreate] [Build]),
+                              FrameCursor (the side's cursor, from the logo), WorkStory (the story; low light, daylight on paper. Its pills are cards showing what is in their set as they float, in
+                              two lanes between the title and the caption; Kay, December 2026), FloatCard (what a card carries: an
+                              album's photos, which move on as if swiped while the pointer is on it, or five silent seconds of a video,
+                              which plays on with its sound. Browsers hold sound back until a visitor clicks something, so the card says
+                              "Click for sound" until then; on phones the speaker on the card turns it on),
                               WorkBar (the tracking bar, shared with the work pages), WorkWall (the wall, its sets as pills, a shot
-                              lifting off it to open), Player (a Mux stream: Apple's browsers play it, the rest load
-                              hls.js when a video is opened), pictures.tsx (shared: a shot or its stand-in, the play mark, and a pill's
+                              lifting off it to open), Player and stream.ts (a Mux stream: Apple's browsers play it, the rest load
+                              hls.js when one is needed. Never hls.js/light: Mux sends the sound apart, and that one plays it silently), pictures.tsx (shared: a shot or its stand-in, the play mark, and a pill's
                               square, which shows its set's first picture once there is one). The pills glide from the story to the
                               page with React's ViewTransition (styles in src/app/kreative/wip.css)
 src/components/studio/        the studio's pages: a light table, each shoot a strip of film, picks circled in rec red pencil
@@ -153,6 +162,8 @@ Kay's brand brief and logo kit (December 2026) are the source; see the memory no
 - **Circled** frames are the Selected frames wall, shown before an album is chosen. The first six shoots with photos drift through My kreative place; past eight, the photography page folds the rest behind "All 24".
 - **Draft and live.** Changes save to a draft (`studio/draft.json` in the private bucket). Localhost and the preview site show the draft. kaythekreative.dev shows `studio/live.json`, which only Publish writes (each one is also kept in `studio/history`). Publishing is Kay's to do, or with his yes: it changes what the live site shows, once the studio's code is on `main` (until then the live site doesn't read the list).
 - **Blur and watermark** are made into the public pictures and videos, never laid over by the page, and always from the clean original, so either can be changed or taken off (`remake.ts`, through the `/studio/again` route). A blur is boxes in parts of the photo (`Photo.blurs`), photos only. Kay keeps as many watermarks as he likes (`list.watermarks`, at `/studio/watermark`), each with its own place, size and strength, and one is in use for the whole site (`list.watermark`). A change to one gives it a new id, and anything whose `mark` isn't the id in use still has to be made again (`toMark`). Publish is refused until none is left. On videos it is a Mux overlay, and changing it makes a new copy of the video, so its playback address changes.
+- **Hero** (`/studio/hero-photo`) keeps the photos of Kay the kreative side can open on (`list.heroes`, one in use in
+  `list.hero`). He puts a square on his face and says how close. They carry no watermark. A see-through PNG counts as cut out.
 - What a remake replaces goes on `list.old` and is cleared by `clearOld` (when the studio opens, through `/studio/tidy`) after ten minutes, once neither the draft nor the live list shows it.
 - **One set of stores.** Localhost, the preview and the live site share the same buckets and Mux environment, so a test upload on localhost is a real one. To test, run a build with `STUDIO_HOME=<a test name>`: it keeps a list of its own, apart from Kay's. Clear up after testing, and never touch what isn't a test.
 - Originals are in the private bucket. The public one has WebP sizes only (160, 480, 960, 1600, 2400 wide), with camera details such as location stripped, at addresses nobody can guess.

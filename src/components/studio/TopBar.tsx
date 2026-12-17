@@ -38,21 +38,22 @@ export default function TopBar({ changes, binned }: { changes: number; binned: n
       },
     );
   const links = [
-    { href: "/studio", label: "Shoots", on: path === "/studio" || !["/studio/film", "/studio/watermark", "/studio/bin"].includes(path) },
+    { href: "/studio", label: "Shoots", on: path === "/studio" || !["/studio/film", "/studio/hero-photo", "/studio/watermark", "/studio/bin"].includes(path) },
     { href: "/studio/film", label: "Film", on: path === "/studio/film" },
+    { href: "/studio/hero-photo", label: "Hero", on: path === "/studio/hero-photo" },
     { href: "/studio/watermark", label: "Watermark", short: "Mark", on: path === "/studio/watermark" },
     ...(binned ? [{ href: "/studio/bin", label: `Bin (${binned})`, on: path === "/studio/bin" }] : []),
   ];
   return (
     <header className="fixed inset-x-0 top-0 z-40 border-b border-kre-ink/10 bg-kre-bg/80 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-[96rem] items-center gap-4 px-4 md:gap-8 md:px-8">
-        <Link href="/studio" className="flex items-center gap-2.5" aria-label="The studio">
+        <Link href="/studio" className="flex items-center gap-2.5 max-sm:hidden" aria-label="The studio">
           <Logo variant="logo" size={32} />
-          <span className="font-serif text-xl italic leading-none max-sm:hidden">Studio</span>
+          <span className="font-serif text-xl italic leading-none">Studio</span>
         </Link>
-        <nav className="flex gap-4 text-sm md:gap-6">
+        <nav className="flex min-w-0 gap-3.5 overflow-x-auto py-2 text-sm [scrollbar-width:none] sm:gap-4 md:gap-6">
           {links.map((l) => (
-            <Link key={l.href} href={l.href} aria-current={l.on ? "page" : undefined} className={l.on ? "font-semibold text-kre-gold" : "text-kre-ink/75 hover:text-kre-ink"}>
+            <Link key={l.href} href={l.href} aria-current={l.on ? "page" : undefined} className={`whitespace-nowrap ${l.on ? "font-semibold text-kre-gold" : "text-kre-ink/75 hover:text-kre-ink"}`}>
               {"short" in l ? (
                 <>
                   <span className="sm:hidden">{l.short}</span>

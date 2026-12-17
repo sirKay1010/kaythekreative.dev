@@ -77,6 +77,38 @@ export type Watermark = {
 export const sameMark = (a: Omit<Watermark, "id">, b: Omit<Watermark, "id">) => a.key === b.key && a.spot === b.spot && a.size === b.size && a.strength === b.strength;
 export const marksOf = (c: Catalogue) => c.watermarks ?? (c.watermark ? [c.watermark] : []);
 
+/*
+ * A photo of Kay the kreative side can open on. The viewfinder finds his face in it, so that is
+ * kept with it. A see-through one (cut out of its background) stands in front of the sun; any
+ * other fills the frame. They carry no watermark.
+ */
+export type Hero = {
+  id: string;
+  key: string;
+  original: string;
+  w: number;
+  h: number;
+  tone: string;
+  name: string; // what the file was called
+  alt: string; // what is in it, for people who can't see it
+  cut: boolean;
+  face: { x: number; y: number; w: number }; // its middle and its width, in parts of the photo
+  close: number; // how near: for a whole photo, its height over the frame's
+  blurs?: Box[];
+};
+export const CLOSE = [0.7, 2.6] as const; // as far and as near as it goes
+// near enough for his face to be about a fifth of the frame, and to sit between the title and the words
+export const closeFor = (h: Pick<Hero, "w" | "h" | "cut">, { y, w }: Hero["face"]) => {
+  if (h.cut) return 1;
+  const reach = Math.max(0.46 / Math.max(y, 0.01), 0.54 / Math.max(1 - y, 0.01));
+  return Math.round(Math.min(2.4, Math.max(Math.min(1.4, reach), 0.2 / ((w * h.w) / h.h))) * 100) / 100;
+};
+// a new one, until Kay shows where his face is
+export const newHero = (h: Omit<Hero, "alt" | "face" | "close"> & Partial<Hero>): Hero => {
+  const face = h.face ?? { x: 0.5, y: h.cut ? 0.16 : 0.32, w: 0.3 };
+  return { alt: "", close: closeFor(h, face), ...h, face };
+};
+
 // pictures and videos something newer has taken the place of. They go once nothing shows them
 export type Old = { key: string; w: number; original?: string; at: number } | { asset: string; at: number };
 
@@ -88,6 +120,8 @@ export type Catalogue = {
   shoots: Shoot[]; // in the order the site shows them
   watermark?: Watermark | null; // the one in use
   watermarks?: Watermark[]; // every one Kay keeps to choose from, each with its own place, size and strength
+  heroes?: Hero[]; // the photos of himself Kay can open the kreative side on
+  hero?: string | null; // the one in use; none: the site's own, with the sax (kreativeHero in content.ts)
   old?: Old[];
 };
 

@@ -54,6 +54,18 @@ export async function sendPhoto(shoot: string, file: File, tell: Tell, what: { t
   tell(1);
 }
 
+// a photo of Kay, for the kreative side to open on. Gives back its id
+export async function sendHero(file: File, tell: Tell) {
+  const start = await startPhoto("hero", file.name, file.type);
+  if (!start.ok) throw new Error(start.error);
+  const { url, key, original } = start.data;
+  await steady(() => send(url, file, { "content-type": file.type }, (b) => tell((b / file.size) * 0.9)), good);
+  const r = await fetch("/studio/hero", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ key, original, name: file.name }) });
+  const made = (await r.json().catch(() => null)) as { id?: string; error?: string } | null;
+  if (!r.ok || !made?.id) throw new Error(made?.error ?? `The photo could not be developed (${r.status}).`);
+  return made.id;
+}
+
 // makes something again from its original: a photo with new blurs, or anything whose watermark has changed
 export async function makeAgain(what: { shoot: string; id: string; video?: boolean; blurs?: Box[] }) {
   for (let i = 1; ; i++) {

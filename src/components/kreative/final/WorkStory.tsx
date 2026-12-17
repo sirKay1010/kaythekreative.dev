@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, ViewTransition, type CSSProperties, type FocusEvent, type MouseEvent, type PointerEvent } from "react";
-import { kreativeHome, type Shot, type Work } from "@/lib/content";
-import { aspect, coverOf, Picture, pillTone, Play, Thumb } from "./pictures";
+import { useCallback, useEffect, useRef, useState, ViewTransition, type CSSProperties, type FocusEvent, type MouseEvent, type PointerEvent } from "react";
+import { kreativeHome, type Work } from "@/lib/content";
+import FloatCard from "./FloatCard";
+import { coverOf, pillTone, Thumb } from "./pictures";
 import WorkBar, { lastSeen } from "./WorkBar";
 
 /*
@@ -18,35 +19,23 @@ import WorkBar, { lastSeen } from "./WorkBar";
  * too. With reduced motion it only moves when tapped, and the pills stand together in the
  * middle. The light is kept low, so the pills are the brightest thing here.
  *
- * The pills are placed here, not in the content, so a set can be added or renamed freely: three
- * lanes, nearer ones bigger and faster, and a second pill in a lane half a lap behind the first.
- * Point at a pill (or reach it with the keyboard) and it stops and grows upward into a preview of
- * its set: the album's first photos, or the set's first video playing with the next ones beside
- * it. Nothing in a preview loads until it opens. Phones go straight to the page.
+ * Each pill carries what is in its set (FloatCard): an album's first photos, or a few silent
+ * seconds of a video. Point at one (or reach it with the keyboard) and it stops: the photos move on
+ * as if swiped, and the video plays on with its sound. Browsers keep sound back until a visitor has
+ * clicked or tapped something, so until then the pill says so. Phones have no pointer: there the
+ * speaker on a video's pill turns its sound on, and a tap anywhere else on a pill opens the page.
+ *
+ * The pills are placed here, not in the content, so a set can be added or renamed freely: two lanes,
+ * the nearer one bigger, lower and faster, with the pills in a lane spread evenly along it.
  */
 
 const PLACE_MS = 9000;
 const HOLD_MS = 260; // pressed longer than this, it was a hold, not a tap
 // the places' ground and light, low at night and daylight on paper (.place in wip.css)
 const GROUND = "var(--place-ground)";
-const LANES = [49, 59, 69]; // % down, clear of the title above and the caption below
-const DEPTH = [0.9, 0.75, 0.6]; // nearer lanes: bigger and faster
-const REST = [28, 70, 46]; // where a lane's first pill stops while it has the keyboard, % across
-const MOST = 6; // two to a lane; the page has every set
-const PEEK_RATIO = 1.7; // a preview's shape, about a pill's width over its height
-
-// what a pill shows when it opens: its set's first shots, as many as sit side by side in it
-const peekOf = (shots: Shot[]) => {
-  const out: Shot[] = [];
-  let across = 0;
-  for (const s of shots) {
-    if (out.length && across + aspect(s) > PEEK_RATIO * 1.15) continue;
-    out.push(s);
-    across += aspect(s);
-    if (out.length === 3) break;
-  }
-  return out;
-};
+const DEPTH = [1, 0.86]; // the lanes, the nearer first: bigger, lower and faster
+const START = [0.3, 0.46]; // how far along a lane's first pill sets off
+const MOST = 6; // three to a lane; the page has every set
 
 // PLACEHOLDER footage: [left %, top %, size px, which of the place's lights, opacity, blur px]
 const BOKEH: [number, number, number, number, number, number][] = [
@@ -69,14 +58,19 @@ export default function WorkStory({ work }: { work: Work[] }) {
   const fills = useRef<(HTMLSpanElement | null)[]>([]);
   const [at, setAt] = useState(lastSeen.at);
   const [paused, setPaused] = useState(false);
-  const [peek, setPeek] = useState<string | null>(null); // the pill open on its preview
-  const [shown, setShown] = useState<string | null>(null); // what that preview holds, kept while it closes
+  const [seen, setSeen] = useState(false); // it is on screen
+  const [peek, setPeek] = useState<string | null>(null); // the pill under the pointer, or with the keyboard
+  const [loud, setLoud] = useState<string | null>(null); // the pill whose video has its sound on
+  const [quiet, setQuiet] = useState(false); // the visitor turned the sound off: it stays off
+  const [blocked, setBlocked] = useState(false); // the browser is keeping sound back until a click
   // the clock lives outside React, so the bar fills without re-rendering
   const run = useRef({ p: 0, held: false, downT: 0 });
 
   const pick = (i: number) => {
     run.current.p = 0;
     setAt((i + work.length) % work.length);
+    setPeek(null);
+    setLoud(null);
   };
 
   useEffect(() => {
@@ -87,7 +81,7 @@ export default function WorkStory({ work }: { work: Work[] }) {
     fills.current.forEach((f, i) => {
       if (f) f.style.transform = `scaleX(${i < at || (reduced && i === at) ? 1 : i === at ? run.current.p : 0})`;
     });
-    if (reduced) return;
+    if (reduced) return; // nothing moves or plays by itself, so it needn't know it is on screen
     let raf = 0;
     let last = 0;
     const tick = (now: number) => {
@@ -107,8 +101,13 @@ export default function WorkStory({ work }: { work: Work[] }) {
       ([e]) => {
         cancelAnimationFrame(raf);
         last = 0;
-        el.toggleAttribute("data-live", e.isIntersecting);
+        setSeen(e.isIntersecting);
         if (e.isIntersecting) raf = requestAnimationFrame(tick);
+        else {
+          run.current.held = false;
+          setPeek(null);
+          setLoud(null);
+        }
       },
       { threshold: 0.35 },
     );
@@ -122,13 +121,13 @@ export default function WorkStory({ work }: { work: Work[] }) {
   const hold = (held: boolean) => {
     run.current.held = held;
   };
-  const press = () => {
+  const press = (e: PointerEvent) => {
     hold(true);
-    run.current.downT = performance.now();
+    run.current.downT = e.timeStamp;
   };
   const tap = (e: MouseEvent, d: number) => {
     // a keyboard press always counts; a long press was a hold
-    if (e.detail !== 0 && performance.now() - run.current.downT > HOLD_MS) return;
+    if (e.detail !== 0 && e.timeStamp - run.current.downT > HOLD_MS) return;
     pick(at + d);
   };
   const side = {
@@ -138,37 +137,63 @@ export default function WorkStory({ work }: { work: Work[] }) {
     onPointerLeave: () => hold(false),
     onPointerCancel: () => hold(false),
   };
-  const open = (id: string) => {
-    setPeek(id);
-    setShown(id);
+  const meant = useRef(0); // the moment it takes to tell resting on a pill from passing over it
+  const close = (id: string) => {
+    clearTimeout(meant.current);
+    hold(false);
+    setPeek((p) => (p === id ? null : p));
+    setLoud((p) => (p === id ? null : p));
   };
-  const close = (id: string) => setPeek((p) => (p === id ? null : p));
-  // only a mouse or the keyboard opens a preview: a tap goes straight to the page
-  const set = (e: { currentTarget: HTMLElement }) => e.currentTarget.dataset.set ?? "";
-  const onPill = {
+  // a mouse or the keyboard stops a pill and brings it to life: a tap goes straight to the page
+  const onPill = (id: string) => ({
     onPointerEnter: (e: PointerEvent<HTMLElement>) => {
-      hold(e.pointerType === "mouse");
-      if (e.pointerType === "mouse") open(set(e));
+      if (e.pointerType !== "mouse") return;
+      hold(true);
+      setPeek(id);
+      if (!quiet) meant.current = window.setTimeout(() => setLoud(id), 200);
     },
     onPointerLeave: (e: PointerEvent<HTMLElement>) => {
-      hold(false);
-      close(set(e));
+      if (e.pointerType === "mouse") close(id);
     },
     onFocus: (e: FocusEvent<HTMLElement>) => {
+      if (!e.target.matches(":focus-visible")) return;
       hold(true);
-      if (e.currentTarget.matches(":focus-visible")) open(set(e));
+      setPeek(id);
     },
     onBlur: (e: FocusEvent<HTMLElement>) => {
-      hold(false);
-      close(set(e));
+      if (!e.currentTarget.contains(e.relatedTarget) && !e.currentTarget.matches(":hover")) close(id);
     },
+  });
+  // the speaker on a video's pill: the way to its sound on a phone, and the way to turn it off anywhere
+  const sound = (id: string) => {
+    const on = loud !== id || blocked;
+    const stay = on || window.matchMedia("(hover: hover)").matches; // a mouse is still on the pill
+    clearTimeout(meant.current);
+    setBlocked(false);
+    setQuiet(!on);
+    setLoud(on ? id : null);
+    setPeek(stay ? id : null);
+    hold(stay);
   };
+  // after any click or key the browser lets sound through, so the pill under the pointer gets its own
+  const onBlocked = useCallback(() => setBlocked(true), []);
+  useEffect(() => {
+    if (!blocked) return;
+    const free = () => setBlocked(false);
+    window.addEventListener("click", free);
+    window.addEventListener("keydown", free);
+    return () => {
+      window.removeEventListener("click", free);
+      window.removeEventListener("keydown", free);
+    };
+  }, [blocked]);
 
   const here = work[at];
   const pills = here.sets.slice(0, MOST);
+  const live = seen && !paused;
 
   return (
-    <section ref={root} id="work" data-own-focus aria-labelledby="kreative-place" className="place grain relative h-svh min-h-[640px] overflow-hidden bg-kre-bg text-kre-ink">
+    <section ref={root} id="work" data-live={live || undefined} data-own-focus aria-labelledby="kreative-place" className="place grain relative h-svh min-h-[640px] overflow-hidden bg-kre-bg text-kre-ink">
       {/* ---------- the places ---------- */}
       {work.map((w, i) => (
         <div key={w.slug} aria-hidden className="absolute inset-0 transition-opacity duration-[900ms]" style={{ opacity: i === at ? 1 : 0 }}>
@@ -210,46 +235,52 @@ export default function WorkStory({ work }: { work: Work[] }) {
       {/* ---------- the pills, at their own depths ---------- */}
       <div
         key={here.slug}
-        className="pointer-events-none absolute inset-0 z-[25] [animation:fade-in_0.9s] motion-reduce:inset-x-4 motion-reduce:top-[47%] motion-reduce:bottom-[22%] motion-reduce:flex motion-reduce:flex-wrap motion-reduce:content-center motion-reduce:justify-center motion-reduce:gap-x-4 motion-reduce:gap-y-3"
+        className="story-pills pointer-events-none absolute inset-x-0 z-[25] [animation:fade-in_0.9s] motion-reduce:inset-x-4 motion-reduce:top-[47%] motion-reduce:bottom-[22%] motion-reduce:flex motion-reduce:flex-wrap motion-reduce:content-center motion-reduce:justify-center motion-reduce:gap-x-4 motion-reduce:gap-y-3"
       >
-        {pills.map((s, j) => (
-          <div key={s.id} data-peek={peek === s.id || undefined} className="story-pill absolute motion-reduce:static" style={place(j, pills.length)}>
-            <Link href={`${kreativeHome}/${here.slug}?set=${s.id}`} data-set={s.id} {...onPill} className="pointer-events-auto -m-3 block touch-manipulation rounded-3xl p-3">
-              <ViewTransition name={`pill-${s.id}`} share="glide" default="none">
-                <span className="story-pill-face isolate block">
-                  <span className="chip-rim block">
-                    <span aria-hidden className="story-peek block overflow-hidden motion-reduce:hidden">
-                      {shown === s.id && (
-                        <span className="flex h-[120px] gap-1.5 px-2.5 pt-2.5">
-                          {peekOf(here.shots.filter((sh) => sh.set === s.id)).map((sh, k) => (
-                            <span key={sh.id} className="relative overflow-hidden rounded-md" style={{ flex: `${aspect(sh)} 1 0` }}>
-                              <Picture shot={sh} sizes="160px" />
-                              {k === 0 && sh.clip && peek === s.id && (
-                                // eslint-disable-next-line @next/next/no-img-element -- a few seconds of the video, as a moving picture
-                                <img src={sh.clip} alt="" className="absolute inset-0 size-full object-cover" />
-                              )}
-                              {here.moving && k === 0 && !sh.clip && <Play className="left-2 top-2 size-4" />}
-                            </span>
-                          ))}
+        {pills.map((s, j) => {
+          const cover = coverOf(here, s.id);
+          const shots = here.shots.filter((x) => x.set === s.id);
+          const strip = cover ? [cover, ...shots.filter((x) => x !== cover)] : shots;
+          const on = loud === s.id && !blocked;
+          return (
+            <div key={s.id} data-peek={peek === s.id || undefined} data-near={j % DEPTH.length === 0 || undefined} {...onPill(s.id)} className="story-pill pointer-events-auto absolute motion-reduce:static" style={place(j, pills.length)}>
+              <Link href={`${kreativeHome}/${here.slug}?set=${s.id}`} className="block touch-manipulation rounded-2xl">
+                <ViewTransition name={`pill-${s.id}`} share="glide" default="none">
+                  <span className="story-pill-face isolate block">
+                    <span className="chip-rim block">
+                      {strip.length > 0 && (
+                        <span className="block p-2 pb-0 motion-reduce:hidden">
+                          <FloatCard shots={strip} moving={Boolean(here.moving)} open={peek === s.id} live={live} loud={on} onBlocked={onBlocked} />
                         </span>
                       )}
-                    </span>
-                    <span className="flex items-center gap-3 whitespace-nowrap py-2.5 pl-2.5 pr-4">
-                      <Thumb cover={coverOf(here, s.id)} tone={pillTone(here.light, j)} className="size-11 max-sm:motion-reduce:size-8" />
-                      <span>
-                        <span className="block text-sm font-semibold text-kre-gold">{s.title}</span>
-                        <span className="block text-xs text-kre-dim max-sm:motion-reduce:hidden">{s.sub}</span>
+                      <span className="flex w-0 min-w-full items-center gap-3 whitespace-nowrap py-2.5 pl-3.5 pr-4 motion-reduce:w-auto motion-reduce:pl-2.5">
+                        <span className="hidden motion-reduce:block">
+                          <Thumb cover={cover} tone={pillTone(here.light, j)} className="size-11 max-sm:size-8" />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block truncate text-base font-semibold leading-snug text-kre-gold">{s.title}</span>
+                          <span className="story-sub block truncate text-[13px] text-kre-dim max-sm:motion-reduce:hidden">{s.sub}</span>
+                        </span>
+                        <svg viewBox="0 0 8 12" aria-hidden className="ml-auto h-3 w-2 shrink-0 fill-none stroke-kre-ink/60" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M1.5 1.5 6 6l-4.5 4.5" />
+                        </svg>
                       </span>
-                      <svg viewBox="0 0 8 12" aria-hidden className="ml-1 h-3 w-2 fill-none stroke-kre-ink/60" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M1.5 1.5 6 6l-4.5 4.5" />
-                      </svg>
                     </span>
                   </span>
-                </span>
-              </ViewTransition>
-            </Link>
-          </div>
-        ))}
+                </ViewTransition>
+              </Link>
+              {here.moving && strip[0]?.video && (
+                <button type="button" onClick={() => sound(s.id)} aria-pressed={on} aria-label={`Sound for ${s.title}`} className="story-sound absolute left-3.5 top-3.5 flex h-8 items-center gap-2 rounded-full bg-[#0b0604]/70 px-2 text-xs font-semibold text-[#f3ede4] backdrop-blur-sm transition-colors hover:bg-[#f2b562] hover:text-graphite motion-reduce:hidden">
+                  <svg viewBox="0 0 20 16" aria-hidden className="h-4 w-5 fill-none stroke-current" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M2 5.8v4.4h2.8L8.6 13V3L4.8 5.8z" className="fill-current" />
+                    {on ? <path d="M11.6 5.6a3.4 3.4 0 0 1 0 4.8M14 3.2a6.8 6.8 0 0 1 0 9.6" /> : <path d="m12.4 6 4 4m0-4-4 4" />}
+                  </svg>
+                  <span className={loud === s.id && blocked ? "pr-1" : "hidden"}>Click for sound</span>
+                </button>
+              )}
+            </div>
+          );
+        })}
       </div>
 
       {/* ---------- the place's name and the tracking bar, then the story's words ---------- */}
@@ -312,21 +343,20 @@ export default function WorkStory({ work }: { work: Work[] }) {
   );
 }
 
-// pill j of n: its lane, its size, and how far along it sets off. Nearer lanes pass faster. The
-// lanes set off spread across the screen, so there are pills to click for most of a place's
-// time, and a lane's second pill is half a lap behind its first, so the two never meet
+// pill j of n: its lane, its size, and how far along it sets off. The nearer lane passes faster, and
+// the pills in a lane are spread evenly along it, on a path long enough that they never meet
 const place = (j: number, n: number) => {
-  const lane = j % LANES.length;
-  const lap = Math.floor(j / LANES.length);
-  const laps = Math.ceil((n - lane) / LANES.length); // pills in this lane
-  const t = 42 - DEPTH[lane] * 12;
-  const along = (0.22 + lane * 0.2 + lap / laps) % 1;
+  const lane = j % DEPTH.length;
+  const lap = Math.floor(j / DEPTH.length);
+  const laps = Math.ceil((n - lane) / DEPTH.length); // pills in this lane
+  const t = 64 - DEPTH[lane] * 26;
+  const along = (START[lane] + lap / laps) % 1;
   return {
-    ["--y" as string]: LANES[lane],
-    ["--rest" as string]: `${lap ? 100 - REST[lane] : REST[lane]}%`,
-    ["--s" as string]: String(0.7 + DEPTH[lane] * 0.45),
+    ["--rest" as string]: `${[50, 26, 74][lap]}%`, // where it stops while it has the keyboard
+    ["--laps" as string]: laps,
+    ["--s" as string]: DEPTH[lane],
     ["--t" as string]: `${t}s`,
     ["--d" as string]: `${(-t * along).toFixed(1)}s`,
-    ["--z" as string]: LANES.length - lane, // where lanes cross (short screens), the nearer passes in front
+    ["--z" as string]: DEPTH.length - lane, // where the lanes cross (short screens), the nearer passes in front
   };
 };

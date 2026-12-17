@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { kreativeOffers } from "@/lib/content";
+import { booking } from "./booking";
 
 /*
  * What Kay is booked for: four plain cards, the full Kay last. Made a
@@ -10,6 +11,8 @@ import { kreativeOffers } from "@/lib/content";
  * computer that is the card under the pointer; on a phone, the card crossing the middle of the
  * screen. The full Kay is both sides at once: the engineer's blueprint fading into the ember.
  * With reduced motion the letters are simply sharp.
+ *
+ * A card is also the way to book it: it leads to the call sheet, with itself written in as the shoot.
  */
 
 // each corner, and which way is in
@@ -52,9 +55,19 @@ export default function Booked() {
               <p aria-hidden className="book-letter relative font-serif text-6xl italic text-kre-gold/80">
                 {o.code}
               </p>
-              <h3 className="relative mt-4 type-kre-h2">{o.title}</h3>
+              <h3 className="relative mt-4 type-kre-h2">
+                {/* the whole card is the link */}
+                <a href="#call-sheet" onClick={() => booking.fromCard(o.code)} aria-label={`${o.title}: put it on the call sheet`} className="rounded outline-offset-8 after:absolute after:-inset-x-10 after:-bottom-96 after:-top-40 after:z-10">
+                  {o.title}
+                </a>
+              </h3>
               <p className="relative mt-3 type-body text-kre-ink/75">{o.body}</p>
-              <p className="relative mt-6 font-serif text-sm italic text-kre-dim">{o.proof}</p>
+              <p className="relative mt-6 flex items-baseline justify-between gap-6">
+                <span className="font-serif text-sm italic text-kre-dim">{o.proof}</span>
+                <span aria-hidden className="book-go whitespace-nowrap text-sm font-semibold text-kre-gold">
+                  {full ? "Book both" : "Book this"} <span className="inline-block transition-transform">↓</span>
+                </span>
+              </p>
             </article>
           );
         })}

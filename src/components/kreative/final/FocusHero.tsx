@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, type MouseEvent } from "react";
 import { kreativeHero as hero, landingPeek } from "@/lib/content";
+import { Figure, Scene, type HeroPhoto } from "./HeroPicture";
 
 /*
  * The kreative hero, seen through the viewfinder: a frame set inside the page (after the shoot
@@ -10,22 +10,24 @@ import { kreativeHero as hero, landingPeek } from "@/lib/content";
  * Kay in the middle and the words below. The sun follows Kay at every size: it sits with him, and
  * a mat the colour of the page covers whatever of it falls outside the frame.
  *
+ * Kay chooses the photo in the studio (HeroPicture.tsx). Cut out of its background, it stands in
+ * front of the sun; a whole one fills the frame, its own light in the sun's place.
+ *
  * The focus is real. It looks about, finds Kay, and everything comes up sharp. Now and then it
- * tries the sax, then comes back. Tap a word of the title, the paragraph or the empty dark to
+ * tries the sax (or what is behind Kay, or the K), then comes back. Tap a word of the title, the paragraph or the empty dark to
  * focus there instead, and Kay goes soft. It is all done on the DOM in one loop, which sleeps
  * while the hero is off screen. With reduced motion everything stands still, in focus on Kay.
  */
 
 const WORDS = hero.title.split(" ");
-const { photo } = hero;
 
 const FPS = 24;
 const HUNT_MS = 420; // from setting off to locking
 const AWAY_MS = 2600; // how long it stays wherever it was tapped
-const TRY_MS = 1900; // how long it stays on the sax when it goes there by itself
+const TRY_MS = 1900; // how long it stays on something else when it goes there by itself
 const REST_MS = 7000; // how long it stays on Kay before it does
 
-type Target = { on: "kay" } | { on: "sax"; own?: boolean } | { on: "word"; i: number } | { on: "body" } | { on: "dark"; x: number; y: number };
+type Target = ({ on: "kay" } | { on: "sax" } | { on: "word"; i: number } | { on: "body" } | { on: "dark"; x: number; y: number }) & { own?: boolean };
 
 const KAY: Target = { on: "kay" };
 // the viewfinder's frame, inside the page: the mat and the camera's marks both sit on it
@@ -33,10 +35,11 @@ const FRAME = "absolute inset-x-2.5 bottom-2.5 top-[4.25rem] md:inset-x-6 md:bot
 const pad = (n: number) => String(n).padStart(2, "0");
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export default function FocusHero() {
+export default function FocusHero({ photo }: { photo: HeroPhoto }) {
   const root = useRef<HTMLElement>(null);
   const words = useRef<(HTMLSpanElement | null)[]>([]);
   const figure = useRef<HTMLImageElement>(null);
+  const haze = useRef<HTMLSpanElement>(null); // Kay gone soft in a whole photo, with what is behind him still sharp
   const body = useRef<HTMLParagraphElement>(null);
   const square = useRef<HTMLDivElement>(null);
   const label = useRef<HTMLSpanElement>(null);
@@ -46,6 +49,7 @@ export default function FocusHero() {
   useEffect(() => {
     const el = root.current;
     const fig = figure.current;
+    const mist = haze.current;
     const para = body.current;
     const sq = square.current;
     const tag = label.current;
@@ -59,7 +63,7 @@ export default function FocusHero() {
       const o = el.getBoundingClientRect();
       if (t.on === "kay" || t.on === "sax") {
         const r = fig.getBoundingClientRect();
-        const [x, y, w] = t.on === "kay" ? photo.face : photo.sax;
+        const [x, y, w] = (t.on === "sax" && photo.sax) || photo.face;
         return { x: r.left - o.left + r.width * x, y: r.top - o.top + r.height * y, w: r.width * w, h: r.width * w };
       }
       const r = (t.on === "word" ? title[t.i] : para).getBoundingClientRect();
@@ -74,7 +78,9 @@ export default function FocusHero() {
       };
       const near = t.on === "kay" || t.on === "sax";
       title.forEach((w, i) => soft(w, near ? 0 : t.on === "word" ? Math.abs(i - t.i) * 1.5 : t.on === "body" ? 5 : 8));
-      soft(fig, near ? 0 : t.on === "dark" ? 8 : 5);
+      const behind = t.on === "dark" && mist !== null; // looking past Kay, at the rest of the photo
+      soft(fig, near || behind ? 0 : t.on === "dark" ? 8 : 5);
+      if (mist) mist.style.opacity = behind ? "1" : "";
       soft(para, t.on === "dark" ? 3 : 0);
     };
     // how far off it is, as a lens would say; Kay it knows by name
@@ -141,8 +147,9 @@ export default function FocusHero() {
           looking = 2;
         }
       } else if (target.on === "kay") {
-        if (held > REST_MS) set({ on: "sax", own: true }, now);
-      } else if (held > (target.on === "sax" && target.own ? TRY_MS : AWAY_MS)) set(KAY, now);
+        if (held > REST_MS)
+          set(photo.sax ? { on: "sax", own: true } : mist ? { on: "dark", x: el.clientWidth * 0.8, y: el.clientHeight * 0.4, own: true } : { on: "word", i: title.length - 1, own: true }, now);
+      } else if (held > (target.own ? TRY_MS : AWAY_MS)) set(KAY, now);
 
       if (!locked && now - since > HUNT_MS) {
         locked = true;
@@ -172,18 +179,25 @@ export default function FocusHero() {
       io.disconnect();
       aim.current = () => {};
     };
-  }, []);
+  }, [photo]);
 
   // tap to focus on whatever is under the finger
   const onTap = (e: MouseEvent<HTMLElement>) => {
     const el = root.current;
     if (!el || (e.target as Element).closest("a")) return;
-    // in the picture: the sax is the right of it, below Kay's chin; either side of the head is dark
+    // in the picture: Kay is his head, and his shoulders and below. With the sax, that is the right of
+    // it, below Kay's chin, and either side of the head is dark
     const inPicture = (): Target | null => {
       const r = figure.current?.getBoundingClientRect();
       if (!r) return null;
       const x = (e.clientX - r.left) / r.width;
       const y = (e.clientY - r.top) / r.height;
+      if (!photo.sax) {
+        const [fx, fy, fw] = photo.face;
+        const across = Math.abs(x - fx) / fw; // in widths of his face
+        const down = ((y - fy) * r.height) / (fw * r.width);
+        return (across < 0.75 && Math.abs(down) < 0.9) || (across < 1.5 && down > 0.5 && down < 4.5) ? KAY : null;
+      }
       if (x < 0.03 || x > 0.98 || y < 0.02 || y > 0.76 || (y < 0.26 && (x < 0.33 || x > 0.67))) return null;
       return { on: x > 0.73 || (x > 0.55 && y > 0.56) ? "sax" : "kay" };
     };
@@ -204,6 +218,11 @@ export default function FocusHero() {
 
   return (
     <section ref={root} onClick={onTap} data-own-focus className="grain relative h-svh min-h-[600px] cursor-crosshair overflow-hidden bg-[var(--focus-ground)] text-kre-ink">
+      {!photo.cut && (
+        <div className={FRAME}>
+          <Scene photo={photo} figure={figure} haze={haze} first />
+        </div>
+      )}
       {/* ---------- the frame: a mat the colour of the page all round it, the thirds inside ---------- */}
       <div aria-hidden className={`${FRAME} pointer-events-none z-[5] rounded-lg border border-kre-ink/[0.07] shadow-[0_0_0_100vmax_var(--kre-page)]`}>
         <span className={`${line} inset-y-0 left-1/3 w-px`} />
@@ -245,7 +264,7 @@ export default function FocusHero() {
             </span>
           </div>
         </div>
-        <div ref={square} data-state="idle" className="focus-square absolute left-0 top-0">
+        <div ref={square} data-state="idle" data-whole={!photo.cut || undefined} className="focus-square absolute left-0 top-0">
           <span className="absolute left-0 top-0 size-3.5 border-l-2 border-t-2 border-current" />
           <span className="absolute right-0 top-0 size-3.5 border-r-2 border-t-2 border-current" />
           <span className="absolute bottom-0 left-0 size-3.5 border-b-2 border-l-2 border-current" />
@@ -273,11 +292,7 @@ export default function FocusHero() {
         </h1>
         {/* Kay takes whatever height is left, and fades out behind the words */}
         <div className="relative min-h-0 w-full flex-1">
-          {/* the low sun, behind Kay's head and shoulders */}
-          <div aria-hidden className="focus-sun absolute left-1/2 -translate-x-1/2" />
-          <div className="focus-kay absolute left-1/2 -translate-x-1/2" style={{ aspectRatio: `${photo.w}/${photo.h}` }}>
-            <Image ref={figure} src={photo.src} alt={photo.alt} fill preload sizes="(min-width: 768px) 420px, 320px" className="select-none transition-[filter] duration-300" draggable={false} />
-          </div>
+          {photo.cut && <Figure photo={photo} figure={figure} first />}
         </div>
         <p ref={body} className="relative z-10 max-w-[37rem] text-pretty type-body text-kre-ink/80 lg:max-w-[50rem] transition-[filter] duration-300">
           <strong className="font-semibold text-kre-ink">{hero.lead}</strong> {hero.body}

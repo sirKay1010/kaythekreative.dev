@@ -56,6 +56,36 @@
   [data-theme="light"] .focus-sun {
     background: radial-gradient(closest-side, #fff4e0 0%, #ffe0ae 16%, #fbc987 32%, rgb(242 181 98 / 0.5) 54%, rgb(242 181 98 / 0.14) 78%, transparent 100%);
   }
+  /* a whole photo in the frame. It is sized from the frame's height (--z) and placed by his face
+     (--fx, --fy), then kept from showing an edge it needn't. Its first and last 18% are drawn out to
+     the sides of the frame, soft, so a tall photo fills a wide screen; and the ground comes up behind
+     the title and the words */
+  .hero-scene { container-type: size; }
+  .hero-scene > div {
+    --w: calc(var(--r) * var(--z) * 100cqh);
+    --h: calc(var(--z) * 100cqh);
+    --l: clamp(min(0px, 100cqw - var(--w)), 50cqw - var(--fx) * var(--w), max(0px, 100cqw - var(--w)));
+    --t: clamp(min(0px, 100cqh - var(--h)), 46cqh - var(--fy) * var(--h), max(0px, 100cqh - var(--h)));
+  }
+  .hero-photo {
+    width: var(--w);
+    height: var(--h);
+    left: var(--l);
+    top: var(--t);
+    mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent), linear-gradient(transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+    mask-composite: intersect;
+  }
+  .hero-side { --s: calc(var(--out) + 0.18 * var(--w) + 60px); top: var(--t); height: var(--h); width: max(0px, var(--s)); filter: blur(22px); }
+  .hero-side img { width: calc(var(--s) / 0.18); }
+  .hero-left { --out: var(--l); left: -60px; }
+  .hero-left img { left: 0; }
+  .hero-right { --out: calc(100cqw - var(--l) - var(--w)); right: -60px; }
+  .hero-right img { right: 0; }
+  .hero-haze { aspect-ratio: 3 / 4; translate: -50% -28%; opacity: 0; backdrop-filter: blur(6px); mask-image: radial-gradient(closest-side, #000 62%, transparent); transition: opacity 0.3s; }
+  .hero-shade { --from: 52%; --words: 74%; background: linear-gradient(var(--focus-ground) 0%, color-mix(in srgb, var(--focus-ground) 66%, transparent) 20%, transparent 40%, transparent var(--from), color-mix(in srgb, var(--focus-ground) 84%, transparent) var(--words), var(--focus-ground) 100%); }
+  @container (max-aspect-ratio: 1) {
+    .hero-shade { --from: 46%; --words: 64%; }
+  }
   @media (min-width: 640px) {
     .focus-title { font-size: clamp(56px, min(8.2vw, 14svh), 140px); }
   }
@@ -68,6 +98,9 @@
   .focus-square[data-state="lock"] { opacity: 1; color: var(--color-kre-gold); }
   .focus-label { top: 100%; left: 0; margin-top: 6px; opacity: 0; transition: opacity 0.15s; }
   .focus-square[data-state="lock"] .focus-label { opacity: 1; }
+  /* over a whole photo it is the camera's own gold in both modes, with a shadow, as a photo can be any colour */
+  .focus-square[data-whole]:is([data-on="kay"], [data-on="dark"])[data-state="lock"] { color: #f2b562; filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.7)); }
+  .focus-square[data-whole]:is([data-on="kay"], [data-on="dark"]) .focus-label { text-shadow: 0 0 3px rgb(0 0 0 / 0.9), 0 0 8px rgb(0 0 0 / 0.7); }
   /* on Kay it is read beside the square, where the ground is dark */
   .focus-square:is([data-on="kay"], [data-on="sax"]) .focus-label { top: 0; left: 100%; margin: 0 0 0 8px; }
 
@@ -78,26 +111,40 @@
   [data-theme="light"] .place { --place-ground: var(--color-kre-bg); --place-mix: 18%; --place-light: 0.5; --place-blend: multiply; --place-leak: 0.36; --place-shade: 243 237 228; }
   .place-shade { background: linear-gradient(180deg, rgb(var(--place-shade) / 0.9) 0%, transparent 30%, transparent 60%, rgb(var(--place-shade) / 0.95) 100%); }
 
-  /* the pills in the work story: they stop under the pointer, and stand where they can be seen
-     when reached with the keyboard or with reduced motion. Each hangs from its lane by its bottom
-     edge (a closed pill is 4rem tall), so opening its preview (data-peek) grows it upward */
-  .story-pill { left: 50%; top: calc(var(--y) * 1% + 4rem); translate: -50% -100%; transform-origin: 50% 100%; z-index: var(--z); animation: float-across var(--t) linear var(--d) infinite; }
+  /* the pills in the work story, each carrying a strip of its set (--strip is how tall it is). They
+     have the space between the title and the caption (both set in WorkStory), the far lane along its
+     top and the near one along its foot. They drift far enough past the edges that those in a lane
+     never meet; stop under the pointer; and stand where they can be seen with the keyboard */
+  .story-pills { --over: 13.2rem; top: calc(var(--over) + 0.95 * clamp(38px, min(6vw, 9.6svh), 88px)); bottom: 10.1rem; container-type: size; }
+  @media (min-width: 768px) {
+    .story-pills { --over: 14.6rem; bottom: 9.4rem; }
+  }
+  .story-pill {
+    --strip: clamp(84px, min(44cqh - 4px, 40vw), 236px);
+    --far: max(70vw, var(--laps) * (var(--strip) * 1.78 + 3rem) / 2);
+    left: 50%;
+    top: 0;
+    translate: -50%;
+    transform-origin: 50% 0;
+    z-index: var(--z);
+    animation: float-across var(--t) linear var(--d) infinite;
+  }
+  .story-pill[data-near] { top: auto; bottom: 0; transform-origin: 50% 100%; }
+  .story-pill .chip-rim { background: color-mix(in srgb, var(--color-kre-bg) 96%, transparent); }
+  @container (max-height: 300px) {
+    .story-sub { display: none; }
+  }
   .story-pill:hover,
   .story-pill[data-peek],
   #work:not([data-live]) .story-pill { animation-play-state: paused; }
   .story-pill[data-peek] { z-index: 10; }
-  .story-pill-face { transform-origin: 50% 100%; transition: scale 0.3s var(--ease-out-soft); }
-  .story-peek { height: 0; transition: height 0.45s var(--ease-out-soft); }
-  .story-pill[data-peek] .story-peek { height: calc(120px + 0.625rem); }
+  .story-pill-face { transition: scale 0.3s var(--ease-out-soft); }
   .story-pill .chip-rim::after { transition: opacity 0.3s; }
-  .story-pill a:is(:hover, :focus-visible) .story-pill-face { scale: 1.06; }
+  .story-pill a:is(:hover, :focus-visible) .story-pill-face { scale: 1.05; }
   .story-pill a:is(:hover, :focus-visible) .chip-rim::after { opacity: 0.85; }
-  /* short screens: less room between the title and the caption */
-  @media (max-height: 720px) {
-    .story-pill { top: calc(50% + (var(--y) - 49) * 0.78% + 4rem); scale: 0.88; }
-  }
-  .story-pill:has(:focus-visible) { left: var(--rest); animation: none; }
-  /* reduced motion: they stand together in the middle (WorkStory lays them out) */
+  .story-sound::before { content: ""; position: absolute; inset: -8px; } /* a thumb's worth to aim at */
+  .story-pill:has(:focus-visible) { left: clamp(11rem, var(--rest), 100% - 11rem); animation: none; }
+  /* reduced motion: they stand together in the middle (WorkStory lays them out), small and still */
   @media (prefers-reduced-motion: reduce) {
     .story-pill { translate: none; animation: none; }
   }
@@ -108,6 +155,7 @@
   .book-corner { opacity: 0.25; transition: translate 0.45s var(--ease-out-soft), opacity 0.3s, color 0.2s; }
   .book-card:is(:hover, [data-focus]) .book-letter { filter: none; opacity: 1; }
   .book-card:is(:hover, [data-focus]) .book-corner { translate: calc(var(--x) * 8px) calc(var(--y) * 8px); opacity: 1; color: var(--color-kre-gold); }
+  .book-card:is(:hover, [data-focus], :focus-within) .book-go > span { translate: 0 3px; }
   /* locked on, the brackets are the logo's frame: square crop marks in cyan on the left, round ones in gold on the right */
   .book-card:is(:hover, [data-focus]) .book-corner-l { color: var(--color-eng-accent); }
   /* the full Kay, both sides: the engineer's blueprint, fading into the ember */
@@ -124,8 +172,24 @@
 
   /* the call sheet: paper, ruled lines to write on, a rubber stamp once it has gone */
   .callsheet {
+    color-scheme: light; /* paper in both modes: the browser's own calendar and menus match it */
     background-image: radial-gradient(120% 80% at 20% 0%, rgb(255 255 255 / 0.5), transparent 60%);
   }
+  .evening > span { transition: width 0.8s var(--ease-out-soft); }
+  /* a card has filled in the shoot: it is written in, left to right */
+  .write-in { animation: write-in 0.9s 0.35s cubic-bezier(0.5, 0, 0.3, 1) backwards; }
+  /* the full Kay: the engineer's blueprint comes in from the sheet's corner, and the website's part opens on it */
+  .callsheet::before,
+  .other-side-sheet {
+    --ink: color-mix(in srgb, #0071a3 26%, transparent);
+    background-image: linear-gradient(var(--ink) 1px, transparent 1px), linear-gradient(90deg, var(--ink) 1px, transparent 1px);
+    background-size: 24px 24px;
+    background-position: -1px -1px;
+  }
+  .callsheet::before { content: ""; position: absolute; inset: 0; opacity: 0; mask-image: radial-gradient(75% 20rem at 100% 0%, #000 20%, transparent); transition: opacity 0.9s; pointer-events: none; }
+  .callsheet[data-both]::before { opacity: 1; }
+  .other-side { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.6s var(--ease-out-soft); }
+  .other-side[data-open] { grid-template-rows: 1fr; }
   .callsheet-lines {
     line-height: 2.1rem;
     background-image: linear-gradient(transparent calc(2.1rem - 1px), rgb(29 17 11 / 0.3) calc(2.1rem - 1px));
@@ -160,6 +224,10 @@
   0% { transform: translateX(-5px); }
   45% { transform: translateX(3px); }
   100% { transform: translateX(8px); }
+}
+@keyframes write-in {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 -1rem 0 0); }
 }
 @keyframes stamp {
   from { opacity: 0; transform: scale(1.8); }

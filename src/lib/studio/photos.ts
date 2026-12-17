@@ -29,6 +29,14 @@ export async function develop(input: Uint8Array, key: string, { blurs = [], mark
   return { w, h, tone: `#${[r, g, b].map((x) => x.toString(16).padStart(2, "0")).join("")}` };
 }
 
+// a photo of Kay for the kreative side's opening. Says if it has been cut out of its background, and then trims the empty space round it
+export async function developHero(input: Uint8Array, key: string, blurs: Box[] = []) {
+  const alpha = (await sharp(input, OPEN).metadata()).hasAlpha ? (await sharp(input, OPEN).extractChannel("alpha").stats()).channels[0].mean : 255;
+  const cut = alpha < 0.9 * 255;
+  const made = await develop(cut ? new Uint8Array(await sharp(input, OPEN).autoOrient().trim().png().toBuffer()) : input, key, { blurs });
+  return { ...made, cut };
+}
+
 export const undevelop = (key: string, w: number) => Promise.all(widthsFor(w).map((width) => remove("media", `${key}/${width}.webp`)));
 
 // the original, the right way up and nothing on it, small enough for a screen. For the studio's own eyes
