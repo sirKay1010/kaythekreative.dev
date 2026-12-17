@@ -47,8 +47,8 @@ src/app/engineer/page.tsx     drawing sheets on a fixed grid: cover (Kay's full 
                               tools and education folded shut until clicked, hire (schedule table), contact (request for build)
 src/app/kreative/page.tsx     "Kreativity in progress" (components/kreative/InProgress.tsx) until the real side is finished. Its red
                               REC dot is Kay's hidden way in to /kreative/final (see "Paused: the kreative side")
-src/app/kreative/final/       THE ONE BEING BUILT: the kreative side from the best of /kreative/first and /kreative/shoot-day, section by
-                              section as Kay specifies. Becomes /kreative when done, and the other two go. Settled: the hero, a
+src/app/kreative/final/       THE ONE BEING BUILT: the kreative side, section by
+                              section as Kay specifies. Becomes /kreative when done. Settled: the hero, a
                               viewfinder framed inside the page with a low sun behind Kay; then the work as a story, "My kreative place", whose tracking bar switches
                               between two kinds of work, Photography and Filmmaking (December 2026: Kay cut it from three, and
                               the purple Films place went with it). Photography's pills are its albums; Filmmaking's are Films,
@@ -60,11 +60,10 @@ src/app/kreative/final/       THE ONE BEING BUILT: the kreative side from the be
                               "My kreative place" (`kreativePlace`) is the name of this section, where the work lives: it sits
                               centred above the tabs (in WorkBar, so on the work pages too) and stays put while the places change. The
                               titles are Kay's: "Golden Hour" and "Rolling".
-                              Below the story, "What I'm booked for" from the first version (Kay's pick: simple, made a little
-                              livelier), then the shoot day's call sheet, standing in until Kay gets to it
-src/app/kreative/first/       the first version of the kreative side (scene, intro, gallery, booking offers, contact), kept to compare
-src/app/kreative/shoot-day/   DRAFT of the kreative side as a shoot day, the second version, kept to compare.
-                              Story hero, viewfinder intro, contact sheet, clapperboards, call sheet. Copy in `shootDay` (content.ts)
+                              Below the story, "What I'm booked for" (Kay's pick: simple, made a little
+                              livelier), then the call sheet, standing in until Kay gets to it
+src/app/studio/               Kay's private studio (see "The studio"). (desk)/ is the signed-in part: shoots, one shoot, film sets, the
+                              bin. actions.ts is everything it can do; photo/route.ts develops an uploaded photo
 src/app/robots.ts, sitemap.ts for search engines. The sitemap lists the three pages, never /old or the hidden kreative pages
 src/app/not-found.tsx, error.tsx  an address that isn't on the site (404 torn down the seam) and a page that broke
                               (the logo torn and pulled apart). Both stand on the landing's seam (components/site/Seam.tsx)
@@ -73,6 +72,10 @@ public/brand/                 the logo kit's files the site uses, with the kit's
 public/old/                   the old portfolio, a static export served at /old (see "The old site")
 src/app/opengraph-image.tsx   social preview image: the kit's both-sides frame-lands lockup over the two grounds
 src/lib/content.ts            ALL copy and data. Edit here first.
+src/lib/work.ts               getWork(): the kreative pages' work, from the studio's list, with content.ts's stand-ins until there is some
+src/lib/studio/               the studio's workings: types (shared with the site), r2 (signed requests), mux, photos (sharp makes the
+                              sizes), catalogue (the list), auth and session (the sign-in). Relative .ts imports, so scripts can use them
+scripts/studio/               password.ts and import.ts (see "The studio")
 src/lib/shapes.ts             particle shapes (Lucide outlines, marks: code, camera) and sampleLogo (the logo's own paths, in parts)
 src/lib/brand.ts              the brand's colours as hex, dark and light, for canvases and the preview image
 src/lib/theme.ts              isLight() and the canvases' particle tones in both modes
@@ -104,16 +107,15 @@ src/components/kreative/final/   FocusHero: the viewfinder, a frame inside the p
                               Booked ("What I'm booked for", `kreativeOffers`): the first version's four cards; a card's letter is
                               soft until the card is looked at (hover, or the middle of a phone's screen), then brackets lock on and
                               it pulls sharp. The full Kay card carries a little of the engineer's blueprint.
+                              CallSheet (the booking form; golden hour for Banjul worked out in src/lib/goldenHour.ts),
                               FrameCursor (the side's cursor, from the logo), WorkStory (the story; low light, daylight on paper, pills stop under the pointer and grow upward into a preview of their
                               set: an album's first photos, a set's first video playing; mouse and keyboard only, loaded on opening),
                               WorkBar (the tracking bar, shared with the work pages), WorkWall (the wall, its sets as pills, a shot
-                              lifting off it to open), pictures.tsx (shared: a shot or its stand-in, the play mark, and a pill's
+                              lifting off it to open), Player (a Mux stream: Apple's browsers play it, the rest load
+                              hls.js when a video is opened), pictures.tsx (shared: a shot or its stand-in, the play mark, and a pill's
                               square, which shows its set's first picture once there is one). The pills glide from the story to the
                               page with React's ViewTransition (styles in src/app/kreative/wip.css)
-src/components/kreative/shoot/   the shoot day: StoryScene (places tapped through like a Spotify story), Viewfinder (tap to focus),
-                              ContactSheet (film strips, picks circled in rec red, the loupe), FramePicture (a frame, or its
-                              drawn placeholder), Slates (offers as clapperboards), CallSheet (the booking form; golden hour for
-                              Banjul worked out in src/lib/goldenHour.ts)
+src/components/studio/        the studio's pages: a light table, each shoot a strip of film, picks circled in rec red pencil
 src/components/site/          Logo (every use of the kit: the logo, the wordmark, the frame-lands loops), SideNav, SectionNav
                               (sliding marker), ContactForm (Formspree), SiteFooter, FrameLands and MainLine (the footer's sign-off),
                               ThemeSwitch (light or dark), TurnLink and TurnOver (the particle flip to the other side), Seam (the 404
@@ -138,23 +140,39 @@ Kay's brand brief and logo kit (December 2026) are the source; see the memory no
 - **Kreative:** ember `#170c08`, film grain (`.grain`), gold `#f2b562`, Fraunces italic with the SOFT axis at 100 (set once in `@theme`, so every `font-serif` has it). Motifs: light leaks, viewfinder, REC timecode, glowing chips (`.chip-rim`). Rec red `#ff5e3e` (`rec`) is this side's accent and marker, where coral was: "Let's make **something.**", the turn-it-over pills to this side, the full Kay card, the 404's kreative half, the REC dot, warm light. It is the only red on the site: no other reds. On paper rec red is too faint for words (2.6:1), so words in it use `rec-ink`: rec red on dark, a deep red `#bd361a` on paper (Kay's pick, 4.9:1). That deep red is rec red's own light-mode shade, the way amber is gold's, not another red. Don't set it beside gold at the same size. Cyan is the reverse here: faint, and only to mark things: the left corners of the viewfinders and the booking cards (square, cyan; the right ones round, gold, as in the logo), the thirds, the chips' rims, the full Kay card's blueprint, and highlights (a selection is faint cyan).
 - **Shared:** cream `#f3ede4` for the main text on dark. Instrument Sans for body text. Graphite `#0b0d0f` (`graphite`) is for words on the gold band, in both modes.
 - **Type roles** (`@utility` in `globals.css`, from the brief): `type-label` (mono 11px, 0.18em), `type-body` (17/27), `type-eng-h1` (40/48), `type-eng-h2` (24/32), `type-eng-display` (the big cover and contact headings), `type-kre-h1` (64/66), `type-kre-h2` (36/42). Use them before a size of your own.
-- **Light mode:** dark is the default; the switch in the nav and right of the landing's gauge remembers light (`localStorage` "theme", `data-theme="light"` on `<html>`, put back before the first paint). Engineering on cool paper `#edf0f2`, photo and film on cream `#f3ede4`, text ink `#0b0d0f`, faded text grey `#5f6770`, cyan deepens to `#0071a3`. Gold on paper is one deeper gold, for words, lines, marks, the logo's light files and the particles alike (`kre-gold`, `eng-mark-ink`). Gold words stay gold: no bands behind them and no turning them ink (Kay, December 2026). That gold is **amber `#c98c25`** (Kay's pick, December 2026, over the kit's deep gold `#995c09`, which read brown): `kre-gold` and `eng-mark-ink` in light mode, the particles' tones, the cursor, and the kit's -light files in `public/brand`, recoloured to match. The brand kit and guide are to be updated to it. Rec red's words are deep red (`rec-ink`). Photo and film is **daylight** on paper (Kay's pick): the viewfinder hero (its ground `--focus-ground`, the sun gold on the paper) and My kreative place (`.place`'s variables) go light with the page, so it flows as engineering does on its paper. It is the same tokens with light values, so a new piece that uses the tokens works in both. /kreative's "Kreativity in progress" follows the switch too, so it matches its nav (Kay's note). A `.stay-dark` piece would keep the dark values; none does at the moment. The engineer's portrait brings its own dark ground on paper, cut out to his outline. Canvases ask `isLight()` each frame. The drafts (/kreative/first, /kreative/shoot-day) and /old have no light mode.
+- **Light mode:** dark is the default; the switch in the nav and right of the landing's gauge remembers light (`localStorage` "theme", `data-theme="light"` on `<html>`, put back before the first paint). Engineering on cool paper `#edf0f2`, photo and film on cream `#f3ede4`, text ink `#0b0d0f`, faded text grey `#5f6770`, cyan deepens to `#0071a3`. Gold on paper is one deeper gold, for words, lines, marks, the logo's light files and the particles alike (`kre-gold`, `eng-mark-ink`). Gold words stay gold: no bands behind them and no turning them ink (Kay, December 2026). That gold is **amber `#c98c25`** (Kay's pick, December 2026, over the kit's deep gold `#995c09`, which read brown): `kre-gold` and `eng-mark-ink` in light mode, the particles' tones, the cursor, and the kit's -light files in `public/brand`, recoloured to match. The brand kit and guide are to be updated to it. Rec red's words are deep red (`rec-ink`). Photo and film is **daylight** on paper (Kay's pick): the viewfinder hero (its ground `--focus-ground`, the sun gold on the paper) and My kreative place (`.place`'s variables) go light with the page, so it flows as engineering does on its paper. It is the same tokens with light values, so a new piece that uses the tokens works in both. /kreative's "Kreativity in progress" follows the switch too, so it matches its nav (Kay's note). A `.stay-dark` piece would keep the dark values; none does at the moment. The engineer's portrait brings its own dark ground on paper, cut out to his outline. Canvases ask `isLight()` each frame. /old has no light mode.
 - Fonts are self-hosted in `src/app/fonts` via `next/font/local`.
 - Keep custom CSS classes inside `@layer components` in `globals.css`, or they override Tailwind utilities. The hidden kreative pages' own classes are in `src/app/kreative/wip.css` (same layer), loaded only by those pages so the public ones stay light.
 - Respect `prefers-reduced-motion` everywhere. The landing also has a pause, left of the gauge at the top (`getStill` in `kit.tsx`, remembered between visits): it stops the mark turning by itself, its sway, the light leaks, the grain and the timecode. Anything new there that loops by itself should stop with it (`[data-still]` in `globals.css`). Keep pages light: many visitors are on mobile data in West Africa.
+
+## The studio
+
+`/studio` is where Kay manages his photos and videos (built December 2026; photos on Cloudflare R2, videos on Mux, $0 to run). Nothing links to it, it is noindex, and it is left out of the sitemap.
+
+- **A shoot** holds its photos and its videos together, so the site links them: an album says "Watch the video", a video says "See the photos". Its id is its file name and address and never changes; its **title is what people read, and Kay renames it by typing on it**. Photography's pills are the shoots; filmmaking's are the film sets (Films, Reels, Brand ads, Behind the scenes), edited under Film.
+- **Circled** frames are the Selected frames wall, shown before an album is chosen. The first six shoots with photos drift through My kreative place; past eight, the photography page folds the rest behind "All 24".
+- **Draft and live.** Changes save to a draft (`studio/draft.json` in the private bucket). Localhost and the preview site show the draft. kaythekreative.dev shows `studio/live.json`, which only Publish writes (each one is also kept in `studio/history`). Publishing is Kay's to do, or with his yes: it changes what the live site shows, once the studio's code is on `main` (until then the live site doesn't read the list).
+- **Blur and watermark** are made into the public pictures and videos, never laid over by the page, and always from the clean original, so either can be changed or taken off (`remake.ts`, through the `/studio/again` route). A blur is boxes in parts of the photo (`Photo.blurs`), photos only. Kay keeps as many watermarks as he likes (`list.watermarks`, at `/studio/watermark`), each with its own place, size and strength, and one is in use for the whole site (`list.watermark`). A change to one gives it a new id, and anything whose `mark` isn't the id in use still has to be made again (`toMark`). Publish is refused until none is left. On videos it is a Mux overlay, and changing it makes a new copy of the video, so its playback address changes.
+- What a remake replaces goes on `list.old` and is cleared by `clearOld` (when the studio opens, through `/studio/tidy`) after ten minutes, once neither the draft nor the live list shows it.
+- **One set of stores.** Localhost, the preview and the live site share the same buckets and Mux environment, so a test upload on localhost is a real one. To test, run a build with `STUDIO_HOME=<a test name>`: it keeps a list of its own, apart from Kay's. Clear up after testing, and never touch what isn't a test.
+- Originals are in the private bucket. The public one has WebP sizes only (160, 480, 960, 1600, 2400 wide), with camera details such as location stripped, at addresses nobody can guess.
+- Uploads go from the browser straight to the stores. The private bucket's CORS only allows kaythekreative.dev, next.kaythekreative.dev and localhost:3000, so uploads don't work from another port.
+- **Signing in:** one password, set by Kay with `npm run studio:password` (never ask for it). `STUDIO_PASSWORD_HASH` and `STUDIO_SECRET` are in `.env.local` and Vercel. Every page, action and route checks for itself (`requireKay`).
+- **Import:** `npm run studio:import -- "<content folder>"` lists what it would send; `--go` sends it to the draft. Titles come from the folder's `content-titles.json`. It skips what is there already, so it can be run again. Number plates to blur are in the same file (`blurs`), and the watermark goes on as things go in.
+- Videos are Mux "basic" quality, 1080p at most: free to prepare, about 25 cents a month to store the lot, inside the $20 credit. Don't turn on "plus" or MP4 downloads without asking: they cost.
+- A video's still is the middle of it, or the nearest clear moment if that is black or a title card (`clearMoment`); Kay moves it with the slider.
+- Waiting on permission before showing: `dbf` and `naming-ceremony` (children's faces).
 
 ## Placeholders waiting on Kay
 
 Search the code for `PLACEHOLDER`.
 
-- Kreative footage (the first version, /kreative/first): set `SCENE_VIDEO` in `KreativeScene.tsx` to a 10 to 20 second slow camera-move clip.
 - A 3:4 photo of Kay for the landing's kreative world: set `landingPeek.kreative.photo` (e.g. `/kay.jpg` in `public`).
-- Shoot-day draft: 12 frames (3:2) in `shootDay.rolls`, a clip per scene in `shootDay.scenes`, past clients for the slates.
-- The work (`kreativeWork` in `content.ts`): photos in any shape, and films (16:9), reels (9:16) and brand ads with a poster
-  each, and a clip for each of the two places. The album names, the sets' lines, the shot titles and the filmmaking place's
-  caption, button and page heading ("Selected cuts") are stand-ins too. The album and set names are to be editable from the file management Kay has planned.
-- Gallery photos (`gallery` in `content.ts`), YouTube or TikTok handle, kreative offer proof lines, intro wording.
-- Placeholder lines: "Golden hour, somewhere in Banjul" and "Booking shoots for 2027".
+- The work (`kreativeWork` in `content.ts`): the photos, videos, albums and sets come from the studio, and the stand-ins go as
+  soon as it has something to show. Still stand-ins: a clip for each of the two places, and the filmmaking place's caption,
+  button and page heading ("Selected cuts").
+- YouTube or TikTok handle, kreative offer proof lines.
+- Placeholder line: "Booking shoots for 2027".
 - The about card's words (`engineerAbout.body` in `content.ts`) are a first draft from Kay's details on the site. Kay to rewrite.
 - A relative measure for GTQR (for example a percentage improvement), if Kay wants one on the GTQR card.
 
@@ -170,8 +188,8 @@ It is on the live site, but hidden. The public `/kreative` is "Kreativity in pro
   behind him, "Kreative with a K." at the top), then "My kreative place" with the floating pills and a tracking bar
   (Photography, Filmmaking). A pill opens that kind's own page. Then "What I'm booked for"; the call sheet after it is a
   stand-in.
-- `/kreative/first` (the first version) and `/kreative/shoot-day` (the second) are there to compare against. Reach them by typing.
-- All of them are noindex (a meta tag and a header in `next.config.ts`) and out of the sitemap. Keep it that way until Kay swaps
+- The two drafts before it (`/kreative/first`, `/kreative/shoot-day`) were deleted in December 2026, when Kay was done with them. They are in git, up to `aae3164`.
+- It is noindex (a meta tag and a header in `next.config.ts`) and out of the sitemap. Keep it that way until Kay swaps
   the finished side in for "Kreativity in progress".
 - Still to settle: whether filmmaking keeps the photography page's layout.
 
@@ -181,7 +199,7 @@ It is on the live site, but hidden. The public `/kreative` is "Kreativity in pro
 
 ## Security and speed
 
-- `next.config.ts` sets the security headers. Its content security policy only allows the site itself and Formspree, so any new outside service (analytics, a video embed, a booking tool) must be added there first or the browser blocks it. It is off in `npm run dev`: test new services with a build.
+- `next.config.ts` sets the security headers. Its content security policy only allows the site itself, Formspree, the media address and Mux (and, in /studio, sending files to the stores), so any new outside service (analytics, a video embed, a booking tool) must be added there first or the browser blocks it. It is off in `npm run dev`: test new services with a build.
 - Every font in `layout.tsx` is sent to every visitor. Fraunces is italic only. Martian Mono's stand-in while it loads is "Martian stand-in" in `globals.css`.
 - Files in `public/kay` and `public/work` are kept by browsers for a week: give a changed file a new name.
 - The contact form's hidden `_gotcha` field is a spam trap. Leave it empty and hidden.
@@ -207,4 +225,6 @@ npm run dev         # http://localhost:3000
 npm run build
 npm run lint
 npm run type-check
+npm run studio:password   # set the studio's password
+npm run studio:import     # put the content folder into the studio (lists only, until --go)
 ```

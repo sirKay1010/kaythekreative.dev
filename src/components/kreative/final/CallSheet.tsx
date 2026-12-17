@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { person, shootDay } from "@/lib/content";
+import { callSheetSun, person } from "@/lib/content";
 import { clock, goldenHour } from "@/lib/goldenHour";
 import { useFormspree } from "@/components/site/useFormspree";
 import Logo from "@/components/site/Logo";
@@ -13,7 +13,7 @@ import Logo from "@/components/site/Logo";
  * sheet is stamped.
  */
 
-const { place, lat, lon } = shootDay.sun;
+const { place, lat, lon } = callSheetSun;
 const noop = () => () => {};
 const today = () => {
   const { start, sunset } = goldenHour(new Date(), lat, lon);

@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { kreativeOffers } from "@/lib/content";
 
 /*
- * What Kay is booked for, as on the first version: four plain cards, the full Kay last. Made a
+ * What Kay is booked for: four plain cards, the full Kay last. Made a
  * little more of a camera: a card's letter is out of focus until the card is looked at, then it
  * pulls sharp as brackets close in on the card, the way the hero's square locks on Kay. On a
  * computer that is the card under the pointer; on a phone, the card crossing the middle of the

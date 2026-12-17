@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, ViewTransition, type CSSProperties, type FocusEvent, type MouseEvent, type PointerEvent } from "react";
-import { kreativeHome, kreativeWork as work, type Shot } from "@/lib/content";
+import { kreativeHome, type Shot, type Work } from "@/lib/content";
 import { aspect, coverOf, Picture, pillTone, Play, Thumb } from "./pictures";
 import WorkBar, { lastSeen } from "./WorkBar";
 
@@ -64,7 +64,7 @@ const BOKEH: [number, number, number, number, number, number][] = [
   [93, 40, 96, 1, 0.22, 14],
 ];
 
-export default function WorkStory() {
+export default function WorkStory({ work }: { work: Work[] }) {
   const root = useRef<HTMLElement>(null);
   const fills = useRef<(HTMLSpanElement | null)[]>([]);
   const [at, setAt] = useState(lastSeen.at);
@@ -117,7 +117,7 @@ export default function WorkStory() {
       cancelAnimationFrame(raf);
       io.disconnect();
     };
-  }, [at, paused]);
+  }, [at, paused, work.length]);
 
   const hold = (held: boolean) => {
     run.current.held = held;
@@ -223,12 +223,12 @@ export default function WorkStory() {
                         <span className="flex h-[120px] gap-1.5 px-2.5 pt-2.5">
                           {peekOf(here.shots.filter((sh) => sh.set === s.id)).map((sh, k) => (
                             <span key={sh.id} className="relative overflow-hidden rounded-md" style={{ flex: `${aspect(sh)} 1 0` }}>
-                              {k === 0 && sh.video && peek === s.id ? (
-                                <video src={sh.video} poster={sh.src ?? undefined} autoPlay muted loop playsInline className="absolute inset-0 size-full object-cover" />
-                              ) : (
-                                <Picture shot={sh} sizes="160px" />
+                              <Picture shot={sh} sizes="160px" />
+                              {k === 0 && sh.clip && peek === s.id && (
+                                // eslint-disable-next-line @next/next/no-img-element -- a few seconds of the video, as a moving picture
+                                <img src={sh.clip} alt="" className="absolute inset-0 size-full object-cover" />
                               )}
-                              {here.moving && k === 0 && !sh.video && <Play className="left-2 top-2 size-4" />}
+                              {here.moving && k === 0 && !sh.clip && <Play className="left-2 top-2 size-4" />}
                             </span>
                           ))}
                         </span>

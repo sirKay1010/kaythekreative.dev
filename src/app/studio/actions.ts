@@ -1,0 +1,336 @@
+"use server";
+
+import { randomBytes } from "node:crypto";
+import { updateTag } from "next/cache";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { hasPassword, rightPassword } from "@/lib/studio/auth";
+import { change, publishList, readList } from "@/lib/studio/catalogue";
+import { cancelUpload, newUpload, removeAsset } from "@/lib/studio/mux";
+import { undevelop } from "@/lib/studio/photos";
+import { remove, uploadAddress } from "@/lib/studio/r2";
+import { catchUp, retire, secret } from "@/lib/studio/remake";
+import { letIn, letOut, requireKay, tries } from "@/lib/studio/session";
+import { marksOf, sameMark, SPOTS, slug, toMark, unused, type Catalogue, type FilmSet, type Photo, type Shoot, type Video, type Watermark } from "@/lib/studio/types";
+import { WORK_TAG } from "@/lib/work";
+
+/*
+ * Everything the studio can do. Each one checks it is Kay first, changes the draft, and brings the
+ * page up to date. Nothing here touches the live site except publish(). What goes wrong comes
+ * back as words for the page to show, as Next hides a thrown error's message on the live site.
+ */
+
+export type Done<T = void> = { ok: true; data: T } | { ok: false; error: string };
+
+class Say extends Error {} // a message meant for Kay
+
+async function act<T>(work: () => Promise<T>): Promise<Done<T>> {
+  await requireKay();
+  try {
+    return { ok: true, data: await work() };
+  } catch (e) {
+    if (!(e instanceof Say)) console.error(e);
+    return { ok: false, error: e instanceof Error ? e.message : "Something went wrong. Try that again." };
+  }
+}
+const edit = <T>(fn: (list: Catalogue) => T) =>
+  act(async () => {
+    const out = await change(fn);
+    updateTag(WORK_TAG);
+    return out;
+  });
+
+const words = (x: unknown, most = 200) => String(x ?? "").replace(/\s+/g, " ").trim().slice(0, most);
+const year = (x: unknown) => {
+  const y = Math.round(Number(x));
+  if (!(y >= 1990 && y <= 2100)) throw new Say("That year doesn't look right.");
+  return y;
+};
+const shootOf = (list: Catalogue, id: string): Shoot => {
+  const s = list.shoots.find((x) => x.id === id);
+  if (!s) throw new Say("That shoot isn't in the studio any more. Reload the page.");
+  return s;
+};
+// only the fields named here can be changed from a page
+const only = <T extends object>(patch: Partial<T>, clean: { [K in keyof T]?: (x: unknown) => T[K] }): Partial<T> => {
+  const out: Partial<T> = {};
+  for (const k of Object.keys(clean) as (keyof T)[]) if (k in patch) out[k] = clean[k]!(patch[k]);
+  return out;
+};
+// puts one before another, or last
+const place = <T extends { id: string }>(xs: T[], id: string, before: string | null) => {
+  const from = xs.findIndex((x) => x.id === id);
+  if (from < 0 || id === before) return;
+  const [it] = xs.splice(from, 1);
+  const to = before === null ? -1 : xs.findIndex((x) => x.id === before);
+  xs.splice(to < 0 ? xs.length : to, 0, it);
+};
+
+// ---------- The door ----------
+
+export async function signIn(_: string | null, form: FormData): Promise<string | null> {
+  const password = String(form.get("password") ?? "").slice(0, 400);
+  if (!hasPassword()) return "The studio has no password yet. Run npm run studio:password in the project first.";
+  const t = await tries();
+  if (t.tooMany) return `Too many wrong passwords. Try again in ${t.minutes} ${t.minutes === 1 ? "minute" : "minutes"}.`;
+  if (!(await rightPassword(password, process.env.STUDIO_PASSWORD_HASH!))) {
+    await t.wrong();
+    return "That isn't it.";
+  }
+  await t.right();
+  await letIn();
+  redirect("/studio");
+}
+
+export async function signOut() {
+  await letOut();
+  redirect("/studio/sign-in");
+}
+
+// ---------- Shoots ----------
+
+export async function addShoot(form: FormData) {
+  const done = await edit((list) => {
+    const title = words(form.get("title"), 80);
+    const id = slug(title);
+    if (!id) throw new Say("Give the shoot a name first.");
+    const shoot: Shoot = {
+      id: unused(id, [...list.shoots.map((s) => s.id), "film", "watermark", "bin", "sign-in", "photo", "again", "mark", "tidy"]),
+      title,
+      sub: "",
+      year: year(form.get("year")),
+      shown: false,
+      cover: null,
+      note: "",
+      photos: [],
+      videos: [],
+    };
+    list.shoots.unshift(shoot);
+    return shoot.id;
+  });
+  if (done.ok) redirect(`/studio/${done.data}`);
+  return done;
+}
+
+export const saveShoot = async (id: string, patch: Partial<Shoot>) =>
+  edit((list) => {
+    const s = shootOf(list, id);
+    const clean = only<Shoot>(patch, { title: (x) => words(x, 80), sub: (x) => words(x, 80), year, shown: Boolean, note: (x) => String(x ?? "").slice(0, 2000), cover: (x) => (s.photos.some((p) => p.id === x) ? String(x) : null) });
+    if (clean.title === "") throw new Say("A shoot needs a name.");
+    Object.assign(s, clean);
+  });
+
+export const moveShoot = async (id: string, before: string | null) => edit((list) => place(list.shoots, id, before));
+
+export async function removeShoot(id: string) {
+  const done = await edit((list) => {
+    const s = shootOf(list, id);
+    if (s.photos.length || s.videos.length) throw new Say("It still has photos or videos, maybe in the bin. Delete those first.");
+    list.shoots = list.shoots.filter((x) => x !== s);
+  });
+  if (done.ok) redirect("/studio");
+  return done;
+}
+
+// ---------- Photos ----------
+
+export const savePhotos = async (shoot: string, ids: string[], patch: Partial<Photo>) =>
+  edit((list) => {
+    const clean = only<Photo>(patch, { title: (x) => words(x, 80), alt: (x) => words(x, 300), shown: Boolean, pick: Boolean, binned: Boolean });
+    for (const p of shootOf(list, shoot).photos) if (ids.includes(p.id)) Object.assign(p, clean);
+  });
+
+export const movePhoto = async (shoot: string, id: string, before: string | null) => edit((list) => place(shootOf(list, shoot).photos, id, before));
+
+const KINDS: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+
+// where the browser sends one photo's original. /studio/photo develops it once it is there
+export const startPhoto = async (shoot: string, name: string, type: string) =>
+  act(async () => {
+    const kind = KINDS[type];
+    if (!kind) throw new Say(`${name} isn't a JPEG, PNG or WebP. Export it as a JPEG first.`);
+    const file = `${slug(shoot)}/${slug(name.replace(/\.\w+$/, "")) || "photo"}-${randomBytes(6).toString("hex")}`; // an address nobody can guess, as a hidden photo has one too
+    return { key: `p/${file}`, original: `originals/${file}.${kind}`, url: uploadAddress("private", `originals/${file}.${kind}`, type) };
+  });
+
+// ---------- Videos ----------
+
+export const startVideo = async (shoot: string, name: string, set: string) =>
+  act(async () => {
+    const origin = (await headers()).get("origin") ?? "*";
+    const mark = (await readList("draft")).watermark ?? null;
+    const up = await newUpload(`${shoot}/${words(name, 100)}`, origin, mark);
+    const id = await change((list) => {
+      const s = shootOf(list, shoot);
+      const base = slug(name.replace(/\.\w+$/, "")) || "video";
+      const v: Video = {
+        id: unused(base.startsWith(s.id) ? base : `${s.id}-${base}`, list.shoots.flatMap((x) => x.videos.map((y) => y.id))),
+        state: "uploading",
+        upload: up.id,
+        asset: "",
+        playback: "",
+        w: 16,
+        h: 9,
+        seconds: 0,
+        title: "",
+        set: list.sets.find((x) => x.id === set)?.id ?? list.sets[0].id,
+        still: null,
+        poster: null,
+        shown: true,
+        binned: false,
+        mark: mark?.id ?? "",
+      };
+      s.videos.push(v);
+      return v.id;
+    });
+    updateTag(WORK_TAG);
+    return { id, url: up.url };
+  });
+
+export const saveVideo = async (shoot: string, id: string, patch: Partial<Video>) =>
+  edit((list) => {
+    const v = shootOf(list, shoot).videos.find((x) => x.id === id);
+    if (!v) throw new Say("That video isn't here any more. Reload the page.");
+    if (v.poster && "poster" in patch) retire(list, { key: v.poster.key, w: v.poster.w, original: v.poster.original });
+    Object.assign(
+      v,
+      only<Video>(patch, {
+        title: (x) => words(x, 80),
+        set: (x) => list.sets.find((f) => f.id === x)?.id ?? v.set,
+        still: (x) => (x === null ? null : Math.min(Math.max(0, Math.round(Number(x) * 10) / 10 || 0), v.seconds)),
+        poster: () => null, // taking its own cover off; putting one on goes through /studio/photo
+        shown: Boolean,
+        binned: Boolean,
+      }),
+    );
+  });
+
+export const moveVideo = async (shoot: string, id: string, before: string | null) => edit((list) => place(shootOf(list, shoot).videos, id, before));
+
+// asks Mux how the ones still on their way are doing. Saves only if one has moved on
+export const checkVideos = async () =>
+  act(async () => {
+    if ((await catchUp()).moved) updateTag(WORK_TAG);
+  });
+
+// ---------- The filmmaking page's sets ----------
+
+export const addSet = async (title: string) =>
+  edit((list) => {
+    const name = words(title, 40);
+    if (!slug(name)) throw new Say("Give the set a name first.");
+    list.sets.push({ id: unused(slug(name), list.sets.map((s) => s.id)), title: name, sub: "" });
+  });
+
+export const saveSet = async (id: string, patch: Partial<FilmSet>) =>
+  edit((list) => {
+    const clean = only<FilmSet>(patch, { title: (x) => words(x, 40), sub: (x) => words(x, 80) });
+    if (clean.title === "") throw new Say("A set needs a name.");
+    const set = list.sets.find((s) => s.id === id);
+    if (set) Object.assign(set, clean);
+  });
+
+export const moveSet = async (id: string, before: string | null) => edit((list) => place(list.sets, id, before));
+
+export const removeSet = async (id: string) =>
+  edit((list) => {
+    if (list.sets.length === 1) throw new Say("Keep at least one set.");
+    if (list.shoots.some((s) => s.videos.some((v) => v.set === id))) throw new Say("It still has videos in it. Move them to another set first.");
+    list.sets = list.sets.filter((s) => s.id !== id);
+  });
+
+// ---------- The watermark ----------
+
+const MARK = /^p\/mark\/[a-f0-9]{12}$/;
+
+type Trying = Omit<Watermark, "id">;
+
+// one as it can be kept: with the id it has if nothing about it has changed, so what carries it already is left alone
+const asMark = (list: Catalogue, m: Trying): Watermark => {
+  if (!MARK.test(m.key) || !(m.w > 0 && m.h > 0)) throw new Say("Upload the watermark again.");
+  const made = {
+    key: m.key,
+    w: Math.round(m.w),
+    h: Math.round(m.h),
+    name: words(m.name, 120),
+    spot: SPOTS.find((s) => s === m.spot) ?? "bottom left",
+    size: Math.min(0.92, Math.max(0.04, Number(m.size) || 0.2)),
+    strength: Math.min(1, Math.max(0.1, Number(m.strength) || 0.8)),
+  };
+  const had = marksOf(list).find((x) => x.key === m.key);
+  return { id: had && sameMark(had, made) ? had.id : secret(), ...made };
+};
+const among = (list: Catalogue, m: Watermark) => {
+  const all = marksOf(list);
+  return all.some((x) => x.key === m.key) ? all.map((x) => (x.key === m.key ? m : x)) : [...all, m];
+};
+// what only the studio sees, so it leaves nothing to publish
+const quietly = (fn: (list: Catalogue) => void) =>
+  act(async () => {
+    await change(fn, true);
+    updateTag(WORK_TAG);
+  });
+
+// keeps one to choose from, without using it yet
+export const keepWatermark = async (m: Trying) => quietly((list) => void (list.watermarks = among(list, asMark(list, m))));
+
+// uses this one, or none. The page then goes through everything that hasn't got it (Desk's mark), a few at a time
+export const putWatermark = async (m: Trying | null) =>
+  edit((list) => {
+    const made = m && asMark(list, m);
+    list.watermarks = made ? among(list, made) : marksOf(list);
+    list.watermark = made;
+  });
+
+// takes one off the choices. Its file stays, as Mux may still need it for a video that is on its way
+export const dropWatermark = async (key: string) =>
+  quietly((list) => {
+    if (list.watermark?.key === key) throw new Say("That one is in use. Use another first, or take it off everything.");
+    list.watermarks = marksOf(list).filter((x) => x.key !== key);
+  });
+
+// what is left to do. Read afresh, as the page's own list may be a moment behind
+export const leftToMark = async () => act(async () => toMark(await readList("draft")));
+
+// ---------- The bin ----------
+
+// gone from the stores too, so it can't be undone. Never while the live site still shows it
+export const deleteForGood = async (shoot: string, id: string) =>
+  act(async () => {
+    const s = shootOf(await readList("draft"), shoot);
+    const photo = s.photos.find((p) => p.id === id && p.binned);
+    const video = s.videos.find((v) => v.id === id && v.binned);
+    if (!photo && !video) throw new Say("That isn't in the bin.");
+    const live = (await readList("live")).shoots.find((x) => x.id === shoot);
+    if ([...(live?.photos ?? []), ...(live?.videos ?? [])].some((x) => x.id === id && !x.binned)) throw new Say("The live site still has it. Publish first, then delete it.");
+    if (photo) {
+      await undevelop(photo.key, photo.w);
+      await remove("private", photo.original);
+    }
+    if (video) {
+      if (video.next) await removeAsset(video.next.asset);
+      if (video.asset) await removeAsset(video.asset);
+      else await cancelUpload(video.upload);
+      if (video.poster) {
+        await undevelop(video.poster.key, video.poster.w);
+        await remove("private", video.poster.original);
+      }
+    }
+    await change((list) => {
+      const now = shootOf(list, shoot);
+      now.photos = now.photos.filter((p) => p.id !== id);
+      now.videos = now.videos.filter((v) => v.id !== id);
+      if (now.cover === id) now.cover = null;
+    });
+    updateTag(WORK_TAG);
+  });
+
+// ---------- The live site ----------
+
+export const publish = async () =>
+  act(async () => {
+    const left = toMark(await readList("draft")).length;
+    if (left) throw new Say(`The watermark isn't right on everything yet: ${left} to go. Finish that under Watermark first.`);
+    await publishList();
+    updateTag(WORK_TAG);
+  });
