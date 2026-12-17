@@ -1,6 +1,8 @@
 // Single source of truth for site copy and data.
 // Anything marked PLACEHOLDER is waiting on real assets or wording from Kay.
 
+import type { HeroPhoto } from "@/components/kreative/final/HeroPicture";
+
 export type Side = "engineer" | "kreative";
 
 export const site = "https://kaythekreative.dev";
@@ -373,16 +375,19 @@ export const kreativeHero = {
   body: "On my other side I blend creativity with code. Here I run it in reverse: an engineer's patience, good light, and pictures that feel like they just happened.",
   // the brand's place line, across the viewfinder's three readouts
   readout: ["Africa-based", "Currently in The Gambia", "Open to remote work"],
-  // Kay, cut out of the photo so the ground stays plain. For now: Kay may swap it. `face` and
-  // `sax` are where the camera focuses, as parts of the picture: middle x, middle y, width.
+  // Kay, cut out of the photo so the sun shows behind him. Kay chooses another in the studio, under
+  // Hero; this is the one when he hasn't. `face` and `sax` are where the camera focuses, as parts
+  // of the picture: middle x, middle y, width.
   photo: {
     src: "/kay/kay-sax.webp",
     w: 832,
     h: 1532,
     alt: "Kay with a saxophone, looking down at the keys",
+    cut: true,
+    close: 1,
     face: [0.505, 0.2, 0.34],
     sax: [0.77, 0.59, 0.34],
-  },
+  } as HeroPhoto,
 };
 
 // The work, in two: photography and filmmaking. Each is a place in the story under the hero (the
@@ -412,7 +417,8 @@ export type Shot = {
   w?: number; // how wide the picture really is
   alt?: string;
   colour?: string; // its average, until it has loaded
-  clip?: string; // a few silent seconds of a video, for a pill's preview
+  from?: number; // the second a video's loop starts at, as it floats by on a pill
+  frames?: string[]; // other moments of a video
   pick?: boolean; // circled in the studio: on the wall before an album is chosen
   shoot?: string; // the shoot a video belongs to (?shoot=vintage)
   other?: Link; // the same shoot's other half: "See the photos"

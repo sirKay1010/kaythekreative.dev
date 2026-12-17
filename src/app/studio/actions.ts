@@ -11,7 +11,7 @@ import { undevelop } from "@/lib/studio/photos";
 import { remove, uploadAddress } from "@/lib/studio/r2";
 import { catchUp, retire, secret } from "@/lib/studio/remake";
 import { letIn, letOut, requireKay, tries } from "@/lib/studio/session";
-import { marksOf, sameMark, SPOTS, slug, toMark, unused, type Catalogue, type FilmSet, type Photo, type Shoot, type Video, type Watermark } from "@/lib/studio/types";
+import { CLOSE, marksOf, sameMark, SPOTS, slug, toMark, unused, type Catalogue, type FilmSet, type Hero, type Photo, type Shoot, type Video, type Watermark } from "@/lib/studio/types";
 import { WORK_TAG } from "@/lib/work";
 
 /*
@@ -95,7 +95,7 @@ export async function addShoot(form: FormData) {
     const id = slug(title);
     if (!id) throw new Say("Give the shoot a name first.");
     const shoot: Shoot = {
-      id: unused(id, [...list.shoots.map((s) => s.id), "film", "watermark", "bin", "sign-in", "photo", "again", "mark", "tidy"]),
+      id: unused(id, [...list.shoots.map((s) => s.id), "film", "watermark", "bin", "sign-in", "photo", "again", "mark", "tidy", "hero", "hero-photo"]),
       title,
       sub: "",
       year: year(form.get("year")),
@@ -287,6 +287,35 @@ export const dropWatermark = async (key: string) =>
   quietly((list) => {
     if (list.watermark?.key === key) throw new Say("That one is in use. Use another first, or take it off everything.");
     list.watermarks = marksOf(list).filter((x) => x.key !== key);
+  });
+
+// ---------- The kreative side's opening photo ----------
+
+const heroOf = (list: Catalogue, id: string): Hero => {
+  const h = list.heroes?.find((x) => x.id === id);
+  if (!h) throw new Say("That photo isn't in the studio any more. Reload the page.");
+  return h;
+};
+const part = (x: unknown, least = 0) => Math.min(1, Math.max(least, Number(x) || 0));
+
+// opens on this one, as Kay has placed it; null: the one with the sax
+export const showHero = async (id: string | null, how?: Pick<Hero, "face" | "close" | "alt">) =>
+  edit((list) => {
+    if (id && how)
+      Object.assign(heroOf(list, id), {
+        face: { x: part(how.face.x), y: part(how.face.y), w: part(how.face.w, 0.01) },
+        close: Math.min(CLOSE[1], Math.max(CLOSE[0], Number(how.close) || 1)),
+        alt: words(how.alt, 300),
+      });
+    list.hero = id && heroOf(list, id).id;
+  });
+
+export const dropHero = async (id: string) =>
+  quietly((list) => {
+    if (list.hero === id) throw new Say("That one is in use. Use another first.");
+    const h = heroOf(list, id);
+    list.heroes = list.heroes?.filter((x) => x.id !== id);
+    retire(list, { key: h.key, w: h.w, original: h.original });
   });
 
 // what is left to do. Read afresh, as the page's own list may be a moment behind

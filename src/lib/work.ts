@@ -1,8 +1,9 @@
 import { unstable_cache } from "next/cache";
-import { kreativeHome, kreativeWork, type Shot, type Work, type WorkSet } from "./content";
+import type { HeroPhoto } from "@/components/kreative/final/HeroPicture";
+import { kreativeHero, kreativeHome, kreativeWork, type Shot, type Work, type WorkSet } from "./content";
 import { readList } from "./studio/catalogue";
 import { HOME, stored } from "./studio/r2";
-import { alive, at, photoSrc, stillSrc, type Catalogue, type Photo, type Shoot, type Video } from "./studio/types";
+import { alive, photoSrc, stillSrc, type Catalogue, type Hero, type Photo, type Shoot, type Video } from "./studio/types";
 
 /*
  * The work the kreative pages show, from what Kay has put on the site in the studio. The words
@@ -47,6 +48,10 @@ const photoShot = (p: Photo, s: Shoot, i: number): Shot => ({
   pick: p.pick,
 });
 
+// a video's loop starts where its still is from, on one of the five-second pieces it is sent in
+const loopFrom = (v: Video) => Math.max(0, Math.min(Math.floor((v.still ?? v.seconds / 2) / 5) * 5, Math.floor(v.seconds / 5) * 5 - 5));
+const frame = (v: Video, part: number) => `https://image.mux.com/${v.playback}/thumbnail.webp?width={w}&time=${Math.round(v.seconds * part)}`;
+
 const videoShot = (v: Video, s: Shoot): Shot => ({
   id: v.id,
   title: v.title || s.title,
@@ -57,7 +62,8 @@ const videoShot = (v: Video, s: Shoot): Shot => ({
   src: stillSrc(v),
   w: v.poster?.w ?? v.w,
   video: `mux:${v.playback}`,
-  clip: at(`https://image.mux.com/${v.playback}/animated.webp?width={w}&fps=12&end=5`, 320),
+  from: loopFrom(v),
+  frames: [frame(v, 0.3), frame(v, 0.75)],
 });
 
 // one from each shoot in turn, so the first wall people see isn't all of one day
@@ -108,4 +114,12 @@ export async function getWork(): Promise<Work[]> {
   const c = await list();
   if (!c) return kreativeWork;
   return kreativeWork.map((w) => (w.slug === "photography" ? photography(w, c) : filmmaking(w, c)));
+}
+
+// the photo of Kay the kreative side opens on: the one chosen in the studio, or the one with the sax
+export const heroPhoto = (h: Hero): HeroPhoto => ({ src: photoSrc(h.key), w: h.w, h: h.h, alt: h.alt || "Kay", cut: h.cut, face: [h.face.x, h.face.y, h.face.w], close: h.close, tone: h.cut ? undefined : h.tone });
+export async function getHero(): Promise<HeroPhoto> {
+  const c = await list();
+  const h = c?.heroes?.find((x) => x.id === c.hero);
+  return h ? heroPhoto(h) : kreativeHero.photo;
 }

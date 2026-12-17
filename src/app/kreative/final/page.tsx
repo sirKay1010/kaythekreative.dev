@@ -4,7 +4,7 @@ import FocusHero from "@/components/kreative/final/FocusHero";
 import WorkStory from "@/components/kreative/final/WorkStory";
 import Booked from "@/components/kreative/final/Booked";
 import CallSheet from "@/components/kreative/final/CallSheet";
-import { getWork } from "@/lib/work";
+import { getHero, getWork } from "@/lib/work";
 
 /*
  * The kreative side Kay is building, section by section. When it is done it becomes /kreative.
@@ -19,10 +19,10 @@ export const metadata: Metadata = {
 };
 
 export default async function KreativeFinalPage() {
-  const work = await getWork();
+  const [photo, work] = await Promise.all([getHero(), getWork()]);
   return (
     <>
-      <FocusHero />
+      <FocusHero photo={photo} />
       <WorkStory work={work} />
       <Booked />
       <CallSheet />

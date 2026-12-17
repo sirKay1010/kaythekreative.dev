@@ -120,6 +120,7 @@ export async function catchUp() {
  */
 const WAIT = 10 * 60 * 1000;
 const shows = (c: Catalogue, o: Old) =>
+  ("key" in o && c.heroes?.some((h) => h.key === o.key)) ||
   c.shoots.some((s) => ("key" in o ? s.photos.some((p) => p.key === o.key) || s.videos.some((v) => v.poster?.key === o.key) : s.videos.some((v) => v.asset === o.asset || v.next?.asset === o.asset)));
 const nameOf = (o: Old) => ("key" in o ? o.key : o.asset);
 
