@@ -31,6 +31,12 @@ async function list(): Promise<Catalogue | null> {
   }
 }
 
+// a shoot on its way: a card in the story, in its own colours, and none of its work till it is turned off
+const soonSets = (c: Catalogue, where: "stills" | "motion"): WorkSet[] =>
+  c.shoots
+    .filter((s) => s.soon === where || s.soon === "both")
+    .map((s) => ({ id: `soon-${s.id}`, title: s.title, sub: where === "stills" ? "In the darkroom" : "In the edit", soon: [...new Set(alive(s.photos).map((p) => p.tone))].slice(0, 6) }));
+
 const onShow = (s: Shoot) => ({ photos: alive(s.photos).filter((p) => p.shown), videos: alive(s.videos).filter((v) => v.shown && v.state === "ready") });
 const things = (n: number, one: string) => (n === 1 ? one : `${one}s`);
 
@@ -50,7 +56,6 @@ const photoShot = (p: Photo, s: Shoot, i: number): Shot => ({
 
 // a video's loop starts where its still is from, on one of the five-second pieces it is sent in
 const loopFrom = (v: Video) => Math.max(0, Math.min(Math.floor((v.still ?? v.seconds / 2) / 5) * 5, Math.floor(v.seconds / 5) * 5 - 5));
-const frame = (v: Video, part: number) => `https://image.mux.com/${v.playback}/thumbnail.webp?width={w}&time=${Math.round(v.seconds * part)}`;
 
 const videoShot = (v: Video, s: Shoot): Shot => ({
   id: v.id,
@@ -63,7 +68,6 @@ const videoShot = (v: Video, s: Shoot): Shot => ({
   w: v.poster?.w ?? v.w,
   video: `mux:${v.playback}`,
   from: loopFrom(v),
-  frames: [frame(v, 0.3), frame(v, 0.75)],
 });
 
 // one from each shoot in turn, so the first wall people see isn't all of one day
@@ -74,8 +78,9 @@ const inTurn = (groups: Shot[][]) => {
 };
 
 function photography(words: Work, c: Catalogue): Work {
-  const shoots = c.shoots.filter((s) => s.shown && onShow(s).photos.length);
-  if (!shoots.length) return words;
+  const soon = soonSets(c, "stills");
+  const shoots = c.shoots.filter((s) => s.shown && !s.soon && onShow(s).photos.length);
+  if (!shoots.length) return { ...words, sets: [...soon, ...words.sets] };
   const sets: WorkSet[] = shoots.map((s) => {
     const films = onShow(s).videos;
     return {
@@ -83,18 +88,17 @@ function photography(words: Work, c: Catalogue): Work {
       title: s.title,
       sub: s.sub || String(s.year),
       cover: s.cover ?? undefined,
-      other: films.length
-        ? { href: `${kreativeHome}/filmmaking?shoot=${s.id}${films.length === 1 ? `&open=${films[0].id}` : ""}`, label: `Watch the ${things(films.length, "video")}` }
-        : undefined,
+      other: films.length ? { href: `${kreativeHome}/filmmaking?shoot=${s.id}${films.length === 1 ? `&open=${films[0].id}` : ""}`, label: `Watch the ${things(films.length, "video")}` } : undefined,
     };
   });
   const shots = inTurn(shoots.map((s, k) => onShow(s).photos.map((p, i) => ({ ...photoShot(p, s, i), other: sets[k].other }))));
-  return { ...words, sets, shots };
+  return { ...words, sets: [...soon, ...sets], shots };
 }
 
 function filmmaking(words: Work, c: Catalogue): Work {
-  const shoots = c.shoots.filter((s) => s.shown && onShow(s).videos.length);
-  if (!shoots.length) return words;
+  const soon = soonSets(c, "motion");
+  const shoots = c.shoots.filter((s) => s.shown && !s.soon && onShow(s).videos.length);
+  if (!shoots.length) return { ...words, sets: [...soon, ...words.sets] };
   const shots = inTurn(
     shoots.map((s) => {
       const { photos, videos } = onShow(s);
@@ -104,7 +108,7 @@ function filmmaking(words: Work, c: Catalogue): Work {
   );
   return {
     ...words,
-    sets: c.sets.filter((f) => shots.some((s) => s.set === f.id)),
+    sets: [...soon, ...c.sets.filter((f) => shots.some((s) => s.set === f.id))],
     shoots: shoots.map((s) => ({ id: s.id, title: s.title })),
     shots,
   };
@@ -118,8 +122,10 @@ export async function getWork(): Promise<Work[]> {
 
 // the photo of Kay the kreative side opens on: the one chosen in the studio, or the one with the sax
 export const heroPhoto = (h: Hero): HeroPhoto => ({ src: photoSrc(h.key), w: h.w, h: h.h, alt: h.alt || "Kay", cut: h.cut, face: [h.face.x, h.face.y, h.face.w], close: h.close, tone: h.cut ? undefined : h.tone });
-export async function getHero(): Promise<HeroPhoto> {
+// every photo on the studio's Hero page, the sax among them: the one chosen first, as the page opens on it
+export async function getHeroes(): Promise<HeroPhoto[]> {
   const c = await list();
-  const h = c?.heroes?.find((x) => x.id === c.hero);
-  return h ? heroPhoto(h) : kreativeHero.photo;
+  const mine = c?.heroes ?? [];
+  const first = mine.find((x) => x.id === c?.hero);
+  return first ? [heroPhoto(first), ...mine.filter((x) => x !== first).map(heroPhoto), kreativeHero.photo] : [kreativeHero.photo, ...mine.map(heroPhoto)];
 }

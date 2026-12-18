@@ -19,9 +19,10 @@ export default async function Shoots() {
       sub: s.sub,
       year: s.year,
       shown: s.shown,
+      soon: Boolean(s.soon),
       count: counts(s),
       note: s.note,
-      inStory: s.shown && photos.some((p) => p.shown),
+      inStory: s.shown && !s.soon && photos.some((p) => p.shown),
       frames: [
         ...front.slice(0, ON_STRIP).map(({ id, key, tone, w, h, pick, shown }) => ({ id, key, tone, w, h, pick, shown })),
         ...alive(s.videos)

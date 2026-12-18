@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { kreativeHero as hero, landingPeek } from "@/lib/content";
-import { Figure, Scene, type HeroPhoto } from "./HeroPicture";
+import { Figure, preload, Scene, type HeroPhoto } from "./HeroPicture";
 
 /*
  * The kreative hero, seen through the viewfinder: a frame set inside the page (after the shoot
@@ -10,8 +10,10 @@ import { Figure, Scene, type HeroPhoto } from "./HeroPicture";
  * Kay in the middle and the words below. The sun follows Kay at every size: it sits with him, and
  * a mat the colour of the page covers whatever of it falls outside the frame.
  *
- * Kay chooses the photo in the studio (HeroPicture.tsx). Cut out of its background, it stands in
- * front of the sun; a whole one fills the frame, its own light in the sun's place.
+ * Kay keeps the photos in the studio (HeroPicture.tsx). Cut out of its background, one stands in
+ * front of the sun; a whole one fills the frame, its own light in the sun's place. It opens on the one
+ * he chose and goes through the rest (Kay's idea): each time, the camera pulls focus off him onto the
+ * title, the next comes in soft, and it finds him again. Saving data, it keeps to the first.
  *
  * The focus is real. It looks about, finds Kay, and everything comes up sharp. Now and then it
  * tries the sax (or what is behind Kay, or the K), then comes back. Tap a word of the title, the paragraph or the empty dark to
@@ -26,8 +28,14 @@ const HUNT_MS = 420; // from setting off to locking
 const AWAY_MS = 2600; // how long it stays wherever it was tapped
 const TRY_MS = 1900; // how long it stays on something else when it goes there by itself
 const REST_MS = 7000; // how long it stays on Kay before it does
+const TURN_MS = 5000; // with more than one photo: how long it stays on Kay before the next
+const PULL_MS = 650; // how long the focus takes to come right off him
+// a change, slowly (Kay's call): the focus goes to the title and lets Kay go soft, the photo goes, the next comes in soft, then the camera finds him
+const BREATHE_MS = 1400; // on the title, Kay soft, before he goes right out
+const CLEAR_MS = 450; // after the change, before the next starts to come back
+const SOFT_MS = 1300; // after the change, before the camera goes to him
 
-type Target = ({ on: "kay" } | { on: "sax" } | { on: "word"; i: number } | { on: "body" } | { on: "dark"; x: number; y: number }) & { own?: boolean };
+type Target = ({ on: "kay" } | { on: "sax" } | { on: "word"; i: number } | { on: "title" } | { on: "body" } | { on: "dark"; x: number; y: number }) & { own?: boolean };
 
 const KAY: Target = { on: "kay" };
 // the viewfinder's frame, inside the page: the mat and the camera's marks both sit on it
@@ -35,7 +43,22 @@ const FRAME = "absolute inset-x-2.5 bottom-2.5 top-[4.25rem] md:inset-x-6 md:bot
 const pad = (n: number) => String(n).padStart(2, "0");
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export default function FocusHero({ photo }: { photo: HeroPhoto }) {
+const shuffle = <T,>(xs: T[]) => {
+  for (let i = xs.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [xs[i], xs[j]] = [xs[j], xs[i]];
+  }
+  return xs;
+};
+
+export default function FocusHero({ photos }: { photos: HeroPhoto[] }) {
+  const [shown, setShown] = useState(0);
+  const [pulled, setPulled] = useState(false); // the focus right off, while the photo changes
+  const photo = photos[shown];
+  const order = useRef({ at: 0, next: [] as number[] }); // the rest, in a new order each time round
+  const change = useRef<() => Promise<boolean>>(async () => false);
+  const seconds = useRef(0); // the timecode runs on through the changes
+  const spot = useRef<{ x: number; y: number; w: number; h: number } | null>(null); // where the square is, kept through them too
   const root = useRef<HTMLElement>(null);
   const words = useRef<(HTMLSpanElement | null)[]>([]);
   const figure = useRef<HTMLImageElement>(null);
@@ -45,6 +68,19 @@ export default function FocusHero({ photo }: { photo: HeroPhoto }) {
   const label = useRef<HTMLSpanElement>(null);
   const code = useRef<HTMLSpanElement>(null);
   const aim = useRef<(t: Target) => void>(() => {});
+  const aimed = useRef<Target>(KAY); // what it is on, kept through a change
+  // where the focus goes for a change: each word and the whole title, once a round, in a new order each time
+  const deck = useRef<Target[]>([]);
+  const draw = () => {
+    if (!deck.current.length) {
+      const was = aimed.current;
+      const all = shuffle<Target>([...WORDS.map((_, i): Target => ({ on: "word", i, own: true })), { on: "title", own: true }]);
+      const same = (t: Target) => t.on === was.on && (t.on !== "word" || (was.on === "word" && t.i === was.i));
+      if (same(all[0])) all.push(all.shift()!); // never the same one twice running
+      deck.current = all;
+    }
+    return deck.current.shift()!;
+  };
 
   useEffect(() => {
     const el = root.current;
@@ -66,6 +102,13 @@ export default function FocusHero({ photo }: { photo: HeroPhoto }) {
         const [x, y, w] = (t.on === "sax" && photo.sax) || photo.face;
         return { x: r.left - o.left + r.width * x, y: r.top - o.top + r.height * y, w: r.width * w, h: r.width * w };
       }
+      if (t.on === "title") {
+        const rs = title.map((w) => w.getBoundingClientRect());
+        const [l, tp] = [Math.min(...rs.map((r) => r.left)), Math.min(...rs.map((r) => r.top))];
+        const [rt, bt] = [Math.max(...rs.map((r) => r.right)), Math.max(...rs.map((r) => r.bottom))];
+        const air = (rs[0]?.height ?? 0) * 0.16;
+        return { x: (l + rt) / 2 - o.left, y: (tp + bt) / 2 - o.top, w: rt - l + air * 2, h: bt - tp + air };
+      }
       const r = (t.on === "word" ? title[t.i] : para).getBoundingClientRect();
       const air = t.on === "word" ? r.height * 0.16 : 28;
       return { x: r.left - o.left + r.width / 2, y: r.top - o.top + r.height / 2, w: r.width + air * 2, h: r.height + air };
@@ -77,18 +120,19 @@ export default function FocusHero({ photo }: { photo: HeroPhoto }) {
         n.style.filter = b ? `blur(${b}px)` : "";
       };
       const near = t.on === "kay" || t.on === "sax";
-      title.forEach((w, i) => soft(w, near ? 0 : t.on === "word" ? Math.abs(i - t.i) * 1.5 : t.on === "body" ? 5 : 8));
+      title.forEach((w, i) => soft(w, near || t.on === "title" ? 0 : t.on === "word" ? Math.abs(i - t.i) * 1.5 : t.on === "body" ? 5 : 8));
       const behind = t.on === "dark" && mist !== null; // looking past Kay, at the rest of the photo
       soft(fig, near || behind ? 0 : t.on === "dark" ? 8 : 5);
       if (mist) mist.style.opacity = behind ? "1" : "";
       soft(para, t.on === "dark" ? 3 : 0);
     };
     // how far off it is, as a lens would say; Kay it knows by name
-    const name = (t: Target) =>
-      t.on === "kay" ? "Kay, 2.0 m" : t.on === "sax" ? "1.8 m" : t.on === "word" ? `${(3.2 - t.i * 0.2).toFixed(1)} m` : t.on === "body" ? "1.2 m" : "∞";
+    const name = (t: Target) => (t.on === "kay" ? "Kay, 2.0 m" : t.on === "sax" ? "1.8 m" : t.on === "word" ? `${(3.2 - t.i * 0.2).toFixed(1)} m` : t.on === "title" ? "3.1 m" : t.on === "body" ? "1.2 m" : "∞");
 
     let target: Target = KAY;
-    const at = box(target);
+    const changed = spot.current !== null; // a new photo, not a new page
+    const at = spot.current ?? box(target);
+    spot.current = at;
     const place = () => {
       sq.style.width = `${at.w.toFixed(1)}px`;
       sq.style.height = `${at.h.toFixed(1)}px`;
@@ -114,9 +158,12 @@ export default function FocusHero({ photo }: { photo: HeroPhoto }) {
     let looking = 0; // how many of its first looks it has had
     let raf = 0;
     let last = 0;
-    let seconds = 0;
+    let alive = true;
+    let up = 0; // seconds since the page came on
+    let changing = false;
+    const turning = photos.length > 1 && !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     const set = (t: Target, now = performance.now()) => {
-      target = t;
+      target = aimed.current = t;
       since = now;
       locked = false;
       sq.dataset.state = "hunt";
@@ -127,19 +174,39 @@ export default function FocusHero({ photo }: { photo: HeroPhoto }) {
       looking = 9;
       set(t);
     };
+    // a new photo: it comes in soft behind the title, and then the square comes down and finds him
+    let back = 0;
+    if (changed) {
+      looking = 2;
+      const was = aimed.current;
+      if (was.on === "kay") set(KAY);
+      else {
+        set(was);
+        changing = locked = true;
+        sq.dataset.state = "lock";
+        soften(was);
+        back = performance.now() + SOFT_MS;
+      }
+    }
 
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       const dt = last ? Math.min(100, now - last) : 16;
       last = now;
-      seconds += dt / 1000;
-      const s = Math.floor(seconds);
-      tc.textContent = `00:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}:${pad(Math.floor((seconds % 1) * FPS))}`;
+      seconds.current += dt / 1000;
+      up += dt / 1000;
+      const sec = seconds.current;
+      const s = Math.floor(sec);
+      tc.textContent = `00:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}:${pad(Math.floor((sec % 1) * FPS))}`;
 
       const held = now - since;
-      if (looking < 2) {
+      if (back && now >= back) {
+        back = 0;
+        changing = false;
+        set(KAY, now);
+      } else if (looking < 2) {
         // just switched on: it tries the dark, then finds Kay
-        if (looking === 0 && seconds > 0.4) {
+        if (looking === 0 && up > 0.4) {
           set({ on: "dark", x: el.clientWidth * 0.2, y: el.clientHeight * 0.46 }, now);
           looking = 1;
         } else if (looking === 1 && held > 760) {
@@ -147,9 +214,17 @@ export default function FocusHero({ photo }: { photo: HeroPhoto }) {
           looking = 2;
         }
       } else if (target.on === "kay") {
-        if (held > REST_MS)
-          set(photo.sax ? { on: "sax", own: true } : mist ? { on: "dark", x: el.clientWidth * 0.8, y: el.clientHeight * 0.4, own: true } : { on: "word", i: title.length - 1, own: true }, now);
-      } else if (held > (target.own ? TRY_MS : AWAY_MS)) set(KAY, now);
+        if (turning && held > TURN_MS && !changing) {
+          // onto the title, a word of it or all of it, and Kay goes soft: the photo changes behind that, and this loop starts again on the next
+          changing = true;
+          set(draw(), now);
+          change.current().then((ok) => {
+            if (ok || !alive) return;
+            changing = false; // it couldn't be fetched: back to this one, and another time
+            set(KAY);
+          });
+        } else if (!turning && held > REST_MS) set(photo.sax ? { on: "sax", own: true } : mist ? { on: "dark", x: el.clientWidth * 0.8, y: el.clientHeight * 0.4, own: true } : { on: "word", i: title.length - 1, own: true }, now);
+      } else if (!changing && held > (target.own ? TRY_MS : AWAY_MS)) set(KAY, now);
 
       if (!locked && now - since > HUNT_MS) {
         locked = true;
@@ -175,11 +250,68 @@ export default function FocusHero({ photo }: { photo: HeroPhoto }) {
     });
     io.observe(el);
     return () => {
+      alive = false;
       cancelAnimationFrame(raf);
       io.disconnect();
       aim.current = () => {};
     };
-  }, [photo]);
+  }, [photo, photos.length]);
+
+  // the next photo comes down while this one shows, so the change doesn't wait on it. If it still
+  // isn't here when its turn comes, this one stays, and it tries again next time
+  useEffect(() => {
+    const o = order.current;
+    const ahead = new Map<number, Promise<boolean>>();
+    const wait = (ms: number) => new Promise<"late">((r) => setTimeout(() => r("late"), ms));
+    const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    const upcoming = () => {
+      if (!o.next.length) o.next = shuffle(photos.map((_, i) => i).filter((i) => i !== o.at));
+      return o.next[0];
+    };
+    const fetch = (i: number) => {
+      if (!ahead.has(i))
+        ahead.set(
+          i,
+          preload(photos[i]).then(
+            () => true,
+            () => false,
+          ),
+        );
+      return ahead.get(i)!;
+    };
+    let alive = true;
+    let timer = 0;
+    const soon = window.setTimeout(() => photos.length > 1 && !saving && fetch(upcoming()), 2500);
+    change.current = async () => {
+      const to = upcoming();
+      if (to === undefined) return false;
+      const coming = Promise.race([fetch(to), wait(BREATHE_MS + 2500)]);
+      await wait(BREATHE_MS); // the focus on the title, and Kay soft, for a breath
+      if (!alive) return false;
+      setPulled(true);
+      const [got] = await Promise.all([coming, wait(PULL_MS)]);
+      if (!alive) return false;
+      if (got !== true) {
+        if (got === false) o.next.shift(); // it won't come: on past it
+        setPulled(false);
+        return false;
+      }
+      o.next.shift();
+      o.at = to;
+      setShown(to);
+      timer = window.setTimeout(() => {
+        setPulled(false);
+        fetch(upcoming());
+      }, CLEAR_MS);
+      return true;
+    };
+    return () => {
+      alive = false;
+      clearTimeout(soon);
+      clearTimeout(timer);
+      change.current = async () => false;
+    };
+  }, [photos]);
 
   // tap to focus on whatever is under the finger
   const onTap = (e: MouseEvent<HTMLElement>) => {
@@ -207,7 +339,7 @@ export default function FocusHero({ photo }: { photo: HeroPhoto }) {
     };
     const i = words.current.findIndex(over);
     const o = el.getBoundingClientRect();
-    aim.current(i >= 0 ? { on: "word", i } : over(body.current) ? { on: "body" } : inPicture() ?? { on: "dark", x: e.clientX - o.left, y: e.clientY - o.top });
+    aim.current(i >= 0 ? { on: "word", i } : over(body.current) ? { on: "body" } : (inPicture() ?? { on: "dark", x: e.clientX - o.left, y: e.clientY - o.top }));
   };
 
   // the frame's marks are the logo's: square crop marks in cyan on the left, round brackets in gold on the right
@@ -217,10 +349,10 @@ export default function FocusHero({ photo }: { photo: HeroPhoto }) {
   const line = "absolute bg-eng-accent/[0.15]"; // the thirds, a camera's grid in light cyan
 
   return (
-    <section ref={root} onClick={onTap} data-own-focus className="grain relative h-svh min-h-[600px] cursor-crosshair overflow-hidden bg-[var(--focus-ground)] text-kre-ink">
+    <section ref={root} onClick={onTap} data-own-focus data-pulled={pulled || undefined} className="grain relative h-svh min-h-[600px] cursor-crosshair overflow-hidden bg-[var(--focus-ground)] text-kre-ink">
       {!photo.cut && (
-        <div className={FRAME}>
-          <Scene photo={photo} figure={figure} haze={haze} first />
+        <div className={`${FRAME} hero-pull`}>
+          <Scene key={photo.src} photo={photo} figure={figure} haze={haze} first={shown === 0} />
         </div>
       )}
       {/* ---------- the frame: a mat the colour of the page all round it, the thirds inside ---------- */}
@@ -248,7 +380,9 @@ export default function FocusHero({ photo }: { photo: HeroPhoto }) {
               <span className="ml-1 hidden sm:inline">4K 24p</span>
             </span>
             <span className="absolute right-4 top-4 flex items-center gap-2 md:right-6 md:top-6">
-              <span ref={code} className="mr-1 tabular-nums">00:00:12:08</span>
+              <span ref={code} className="mr-1 tabular-nums">
+                00:00:12:08
+              </span>
               REC
               <span className="vf-rec size-2.5 rounded-full bg-rec" />
             </span>
@@ -291,9 +425,7 @@ export default function FocusHero({ photo }: { photo: HeroPhoto }) {
           ))}
         </h1>
         {/* Kay takes whatever height is left, and fades out behind the words */}
-        <div className="relative min-h-0 w-full flex-1">
-          {photo.cut && <Figure photo={photo} figure={figure} first />}
-        </div>
+        <div className="hero-pull relative min-h-0 w-full flex-1">{photo.cut && <Figure key={photo.src} photo={photo} figure={figure} first={shown === 0} />}</div>
         <p ref={body} className="relative z-10 max-w-[37rem] text-pretty type-body text-kre-ink/80 lg:max-w-[50rem] transition-[filter] duration-300">
           <strong className="font-semibold text-kre-ink">{hero.lead}</strong> {hero.body}
         </p>
@@ -308,7 +440,9 @@ export default function FocusHero({ photo }: { photo: HeroPhoto }) {
       </div>
       <ul className="pointer-events-none absolute inset-x-0 bottom-8 z-10 flex flex-wrap justify-center gap-x-4 gap-y-1 px-8 font-mono text-[10px] text-kre-ink/85 md:bottom-16 lg:inset-x-auto lg:bottom-[4.25rem] lg:right-[4.5rem] lg:gap-x-5 lg:text-[11px]">
         {hero.readout.map((r) => (
-          <li key={r} className="whitespace-nowrap">{r}</li>
+          <li key={r} className="whitespace-nowrap">
+            {r}
+          </li>
         ))}
       </ul>
     </section>

@@ -27,6 +27,19 @@ const set = (p: HeroPhoto) => {
   return { src: at(p.src, widths[Math.min(1, widths.length - 1)]), srcSet: widths.map((x) => `${at(p.src, x)} ${Math.min(x, p.w)}w`).join(", ") };
 };
 const IMG = "absolute inset-0 size-full select-none transition-[filter] duration-300";
+const FIGURE_SIZES = "(min-width: 768px) 420px, 320px";
+const sceneSizes = (p: HeroPhoto) => `${Math.ceil((p.w / p.h) * p.close * 100)}vh`;
+
+// fetched and made ready ahead, so it can come in the moment its turn comes
+export const preload = (p: HeroPhoto) => {
+  const img = new Image();
+  const s = set(p);
+  img.sizes = p.cut ? FIGURE_SIZES : sceneSizes(p);
+  if (s.srcSet) img.srcset = s.srcSet;
+  img.src = s.src;
+  if (!p.cut && p.src.includes("{w}")) new Image().src = at(p.src, 160);
+  return img.decode();
+};
 
 // whole: goes in the frame, behind everything
 export function Scene({ photo: p, figure, haze, first }: Props) {
@@ -45,7 +58,7 @@ export function Scene({ photo: p, figure, haze, first }: Props) {
         ))}
         <div className="hero-photo absolute" style={{ background: p.tone }}>
           {/* eslint-disable-next-line @next/next/no-img-element -- its sizes are already made, in the store */}
-          <img ref={figure} {...set(p)} sizes={`${Math.ceil(r * p.close * 100)}vh`} alt={p.alt} draggable={false} fetchPriority={first ? "high" : undefined} className={`${IMG} object-cover`} />
+          <img ref={figure} {...set(p)} sizes={sceneSizes(p)} alt={p.alt} draggable={false} fetchPriority={first ? "high" : undefined} className={`${IMG} object-cover`} />
           {/* Kay, out of focus, for when the camera looks past him */}
           <span ref={haze} aria-hidden className="hero-haze absolute" style={{ left: `${x * 100}%`, top: `${y * 100}%`, width: `${w * 480}%` }} />
         </div>
@@ -62,7 +75,7 @@ export function Figure({ photo: p, figure, first }: Props) {
       <div aria-hidden className="focus-sun absolute left-1/2 -translate-x-1/2" />
       <div className="focus-kay absolute left-1/2 -translate-x-1/2" style={{ aspectRatio: `${p.w}/${p.h}`, height: `${144 * p.close}%` }}>
         {/* eslint-disable-next-line @next/next/no-img-element -- small already, or its sizes are made, in the store */}
-        <img ref={figure} {...set(p)} sizes="(min-width: 768px) 420px, 320px" alt={p.alt} draggable={false} fetchPriority={first ? "high" : undefined} className={IMG} />
+        <img ref={figure} {...set(p)} sizes={FIGURE_SIZES} alt={p.alt} draggable={false} fetchPriority={first ? "high" : undefined} className={IMG} />
       </div>
     </>
   );

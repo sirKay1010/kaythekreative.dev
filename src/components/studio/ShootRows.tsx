@@ -19,6 +19,7 @@ export type Row = {
   sub: string;
   year: number;
   shown: boolean;
+  soon: boolean; // a "coming soon" card on the site instead of its work
   count: string;
   note: string;
   inStory: boolean; // has photos people can see, so it can be one of the story's six
@@ -109,6 +110,7 @@ export default function ShootRows({ rows }: { rows: Row[] }) {
                     <Words value={r.title} needed label={`Title of ${r.title}`} onSave={(title) => saveShoot(r.id, { title })} className="font-serif text-[26px] italic leading-[1.35]" />
                     <p className="mt-1 text-sm text-kre-dim">
                       {r.year} · {r.count}
+                      {r.soon && <span className="ml-2 rounded-full border border-rec-ink/50 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-rec-ink">Coming soon</span>}
                     </p>
                     {r.note && <p className="mt-1 line-clamp-2 text-sm text-rec-ink">{r.note}</p>}
                   </div>
