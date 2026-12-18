@@ -1,5 +1,5 @@
 import { unstable_cache } from "next/cache";
-import type { HeroPhoto } from "@/components/kreative/final/HeroPicture";
+import type { HeroPhoto } from "@/components/kreative/HeroPicture";
 import { kreativeHero, kreativeHome, kreativeWork, type Shot, type Work, type WorkSet } from "./content";
 import { readList } from "./studio/catalogue";
 import { HOME, stored } from "./studio/r2";
@@ -31,11 +31,11 @@ async function list(): Promise<Catalogue | null> {
   }
 }
 
-// a shoot on its way: a card in the story, in its own colours, and none of its work till it is turned off
+// a shoot on its way: a "Kreativity in progress" card in the story, and none of its work till it is turned off
 const soonSets = (c: Catalogue, where: "stills" | "motion"): WorkSet[] =>
   c.shoots
     .filter((s) => s.soon === where || s.soon === "both")
-    .map((s) => ({ id: `soon-${s.id}`, title: s.title, sub: where === "stills" ? "In the darkroom" : "In the edit", soon: [...new Set(alive(s.photos).map((p) => p.tone))].slice(0, 6) }));
+    .map((s) => ({ id: `soon-${s.id}`, title: s.title, sub: where === "stills" ? "In the darkroom" : "In the edit", soon: true }));
 
 const onShow = (s: Shoot) => ({ photos: alive(s.photos).filter((p) => p.shown), videos: alive(s.videos).filter((v) => v.shown && v.state === "ready") });
 const things = (n: number, one: string) => (n === 1 ? one : `${one}s`);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Shot } from "@/lib/content";
+import { kreativeInProgress, type Shot } from "@/lib/content";
 import { aspect, Picture } from "./pictures";
 import { isStream, stream, type Stream } from "./stream";
 
@@ -98,31 +98,124 @@ export default function FloatCard({ shots, moving, index, open, live, loud, onBl
   );
 }
 
-// a shoot on its way: its own colours out of focus, and the camera hunting for it, never quite finding it
-const LIGHTS: [x: number, y: number, size: number, delay: number][] = [
-  [20, 34, 0.5, 0],
-  [64, 26, 0.38, -1.2],
-  [42, 64, 0.62, -2.4],
-  [82, 62, 0.44, -0.6],
-  [26, 80, 0.3, -3.1],
-  [72, 44, 0.26, -1.8],
-];
-export function SoonCard({ colours }: { colours: string[] }) {
+/*
+ * A shoot still being worked on: "Kreativity in progress" in small, the screen /kreative showed while
+ * the side was being made (Kay's call). A viewfinder on the page's own ground, the logo's corners, the
+ * timecode running, and the focus going from word to word, never resting. It runs while the story is
+ * in view and playing; with reduced motion the story shows its plain pills instead.
+ */
+const SOON_WORDS = kreativeInProgress.title.split(" ");
+const SOON_HUNT_MS = 380; // from setting off to locking
+const SOON_HOLD_MS = 1700; // then how long before it changes its mind
+const pad = (n: number) => String(n).padStart(2, "0");
+
+export function SoonCard({ live }: { live: boolean }) {
+  const root = useRef<HTMLSpanElement>(null);
+  const words = useRef<(HTMLSpanElement | null)[]>([]);
+  const square = useRef<HTMLSpanElement>(null);
+  const code = useRef<HTMLSpanElement>(null);
+  const run = useRef({ on: 0, since: 0, seconds: 0 }); // kept while it is paused
+
+  useEffect(() => {
+    const el = root.current;
+    const sq = square.current;
+    const tc = code.current;
+    const title = words.current.filter((w) => w !== null);
+    if (!live || !el || !sq || !tc || !title.length || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const r = run.current;
+    // in the card's own pixels, so the pill's float and hover scale don't throw it
+    const box = (i: number) => {
+      const w = title[i];
+      const air = w.offsetHeight * 0.14;
+      return { x: w.offsetLeft + w.offsetWidth / 2, y: w.offsetTop + w.offsetHeight / 2, w: w.offsetWidth + air * 2, h: w.offsetHeight + air };
+    };
+    const at = box(r.on);
+    let locked = false;
+    let last = 0;
+    let raf = 0;
+    const look = (i: number) => {
+      r.on = i;
+      r.since = performance.now();
+      locked = false;
+      sq.dataset.state = "hunt";
+    };
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      const dt = last ? Math.min(100, now - last) : 16;
+      last = now;
+      r.seconds += dt / 1000;
+      const s = Math.floor(r.seconds);
+      tc.textContent = `00:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}:${pad(Math.floor((r.seconds % 1) * 24))}`;
+      if (!r.since || now - r.since > SOON_HUNT_MS + SOON_HOLD_MS) look(r.since ? (r.on + 1) % title.length : r.on);
+      if (!locked && now - r.since > SOON_HUNT_MS) {
+        locked = true;
+        sq.dataset.state = "lock";
+        title.forEach((w, i) => (w.style.filter = i === r.on ? "" : `blur(${(0.016 + 0.014 * Math.abs(i - r.on)).toFixed(3)}em)`));
+      }
+      const b = box(r.on);
+      const k = 1 - Math.exp(-dt / (locked ? 45 : 85));
+      const wide = locked ? 1 : 1.18;
+      at.x += (b.x - at.x) * k;
+      at.y += (b.y - at.y) * k;
+      at.w += (b.w * wide - at.w) * k;
+      at.h += (b.h * wide - at.h) * k;
+      sq.style.width = `${at.w.toFixed(1)}px`;
+      sq.style.height = `${at.h.toFixed(1)}px`;
+      sq.style.transform = `translate3d(${(at.x - at.w / 2).toFixed(1)}px, ${(at.y - at.h / 2).toFixed(1)}px, 0)`;
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      r.since = 0; // it hunts again when it comes back
+    };
+  }, [live]);
+
+  // the frame's marks are the logo's: square in cyan on the left, round in gold on the right
+  const corner = "absolute size-3 md:size-3.5";
   return (
-    <span aria-hidden className="soon relative block overflow-hidden rounded-lg bg-[#0b0604]" style={{ width: `calc(var(--strip) * ${FULL})`, height: "var(--strip)" }}>
-      {LIGHTS.map(([x, y, r, d], i) => (
-        <span key={i} className="soon-light absolute aspect-square rounded-full" style={{ left: `${x}%`, top: `${y}%`, width: `calc(var(--strip) * ${r})`, background: colours[i % colours.length], animationDelay: `${d}s` }} />
-      ))}
-      <span className="soon-square absolute left-1/2 top-[44%] h-[34%] w-[26%]">
-        <span className="absolute left-0 top-0 size-2.5 border-l-2 border-t-2 border-current" />
-        <span className="absolute right-0 top-0 size-2.5 border-r-2 border-t-2 border-current" />
-        <span className="absolute bottom-0 left-0 size-2.5 border-b-2 border-l-2 border-current" />
-        <span className="absolute bottom-0 right-0 size-2.5 border-b-2 border-r-2 border-current" />
+    <span ref={root} aria-hidden className="relative block overflow-hidden rounded-lg bg-kre-bg text-kre-ink" style={{ width: `calc(var(--strip) * ${FULL})`, height: "var(--strip)" }}>
+      <span className="absolute inset-2 font-mono text-[8px] leading-none text-kre-ink/85 md:text-[9px]">
+        <span className={`${corner} left-0 top-0 border-l-[1.5px] border-t-[1.5px] border-eng-accent/75`} />
+        <span className={`${corner} right-0 top-0 rounded-tr-md border-r-[1.5px] border-t-[1.5px] border-kre-gold/85`} />
+        <span className={`${corner} bottom-0 left-0 border-b-[1.5px] border-l-[1.5px] border-eng-accent/75`} />
+        <span className={`${corner} bottom-0 right-0 rounded-br-md border-b-[1.5px] border-r-[1.5px] border-kre-gold/85`} />
+        <span className="absolute left-2.5 top-2.5 flex items-center gap-1.5">
+          <span className="relative flex h-[7px] w-3.5 items-center rounded-[1px] border border-kre-ink/80 p-px after:absolute after:-right-[3px] after:h-[3px] after:w-[2px] after:bg-kre-ink/80">
+            <span className="h-full w-3/4 bg-kre-ink/80" />
+          </span>
+          <span className="max-sm:hidden">4K 24p</span>
+        </span>
+        <span className="absolute right-2.5 top-2.5 flex items-center gap-1">
+          <span ref={code} className="tabular-nums">
+            00:00:00:00
+          </span>
+          REC
+          <span className="wip-rec size-1.5 rounded-full bg-rec" />
+        </span>
+        <span className="absolute bottom-2.5 left-2.5 uppercase tracking-[0.16em]">{kreativeInProgress.soon}</span>
       </span>
-      <span className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-[#0b0604]/80 to-transparent" />
-      <span className="absolute inset-x-0 bottom-[11%] flex items-center justify-center gap-2 font-mono text-[10px] uppercase tracking-[0.26em] text-[#f3ede4] [text-shadow:0_1px_6px_rgb(11_6_4/0.9)] md:text-[11px]">
-        <span className="vf-rec size-1.5 rounded-full bg-rec" />
-        Coming soon
+      <span className="absolute inset-0 grid place-items-center px-5 pb-1 text-center">
+        <span className="max-w-[6.2em] font-serif italic leading-[0.98] tracking-[-0.02em]" style={{ fontSize: "calc(var(--strip) * 0.2)" }}>
+          {SOON_WORDS.map((w, i) => (
+            <span key={w}>
+              {i > 0 && " "}
+              <span
+                ref={(n) => {
+                  words.current[i] = n;
+                }}
+                className="inline-block transition-[filter] duration-300"
+              >
+                {w}
+              </span>
+            </span>
+          ))}
+        </span>
+      </span>
+      <span ref={square} data-state="idle" className="wip-square absolute left-0 top-0">
+        <span className="absolute left-0 top-0 size-2 border-l-[1.5px] border-t-[1.5px] border-current" />
+        <span className="absolute right-0 top-0 size-2 border-r-[1.5px] border-t-[1.5px] border-current" />
+        <span className="absolute bottom-0 left-0 size-2 border-b-[1.5px] border-l-[1.5px] border-current" />
+        <span className="absolute bottom-0 right-0 size-2 border-b-[1.5px] border-r-[1.5px] border-current" />
       </span>
     </span>
   );

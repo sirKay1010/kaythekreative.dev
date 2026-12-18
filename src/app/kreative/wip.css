@@ -1,8 +1,7 @@
 /*
- * The kreative side being built (/kreative/final and its work pages) and the studio, kept out of
- * globals.css so the public pages don't carry it: only those pages load this file. It joins the
- * same "components" layer as globals.css, so Tailwind utilities still win. When the side is swapped
- * in for "Kreativity in progress", import it from /kreative instead.
+ * The kreative side (/kreative and its work pages) and the studio, kept out of globals.css so the
+ * landing and the engineering side don't carry it: only those pages load this file. It joins the
+ * same "components" layer as globals.css, so Tailwind utilities still win.
  */
 
 @layer components {
@@ -153,21 +152,6 @@
     .story-step { opacity: 0; transition: opacity 0.25s, background-color 0.15s, color 0.15s; }
     .story-pill[data-moving] .story-step,
     .story-step:is(:hover, :focus-visible) { opacity: 1; }
-  }
-  /* a shoot coming soon (SoonCard): its colours out of focus, the focus hunting and never quite finding it */
-  .soon-light { translate: -50% -50%; filter: blur(14px); opacity: 0.7; animation: soon-light 5s ease-in-out infinite alternate; }
-  @keyframes soon-light {
-    to { filter: blur(7px); scale: 0.8; opacity: 0.95; }
-  }
-  .soon-square { translate: -50% -50%; color: rgb(243 237 228 / 0.8); animation: soon-hunt 2.8s ease-in-out infinite; }
-  @keyframes soon-hunt {
-    0%, 100% { scale: 1.18; opacity: 0.45; }
-    45% { scale: 0.9; opacity: 1; }
-    62% { scale: 1.02; }
-  }
-  #work:not([data-live]) .soon * { animation-play-state: paused; }
-  @media (prefers-reduced-motion: reduce) {
-    .soon * { animation: none !important; }
   }
   .story-sound::before { content: ""; position: absolute; inset: -8px; } /* a thumb's worth to aim at */
   .story-pill:has(:focus-visible) { left: clamp(11rem, var(--rest), 100% - 11rem); animation: none; }

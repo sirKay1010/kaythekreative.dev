@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { checkVideos, moveVideo, saveVideo } from "@/app/studio/actions";
-import Player from "@/components/kreative/final/Player";
+import Player from "@/components/kreative/Player";
 import { at, stillSrc, type FilmSet, type Video } from "@/lib/studio/types";
 import { useDesk } from "./Desk";
 import { Files, Light, PHOTOS, Plain, Words } from "./fields";

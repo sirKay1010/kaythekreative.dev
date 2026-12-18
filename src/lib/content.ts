@@ -1,7 +1,7 @@
 // Single source of truth for site copy and data.
 // Anything marked PLACEHOLDER is waiting on real assets or wording from Kay.
 
-import type { HeroPhoto } from "@/components/kreative/final/HeroPicture";
+import type { HeroPhoto } from "@/components/kreative/HeroPicture";
 
 export type Side = "engineer" | "kreative";
 
@@ -351,22 +351,16 @@ export const kreativeOffers: Offer[] = [
   },
 ];
 
-// The screen at /kreative until the kreative side is ready
-export const kreativeInProgress = {
-  title: "Kreativity in progress.",
-  body: "The photo and film side is still being shot, cut and coloured. The camera's rolling, and you can book me while it does.",
-  book: "Book a shoot",
-  instagram: "See what I'm shooting ↗",
-  meanwhile: "The engineering side is open.",
-  turn: "Turn it over",
-};
+// what a shoot still being worked on says on its card in the story (it was the whole of /kreative
+// once, while the side was being made)
+export const kreativeInProgress = { title: "Kreativity in progress.", soon: "Coming soon" };
 
-// ---------- Kreative side, the one being built (at /kreative/final) ----------
+// ---------- Kreative side (at /kreative) ----------
 
 // where the call sheet's golden hour is worked out for
 export const callSheetSun = { place: "Banjul", lat: 13.45, lon: -16.58 };
 
-export const kreativeHome = "/kreative/final"; // becomes "/kreative" when it takes over
+export const kreativeHome = "/kreative";
 
 export const kreativeHero = {
   title: taglines.kreative,
@@ -391,7 +385,7 @@ export const kreativeHero = {
 };
 
 // The work, in two: photography and filmmaking. Each is a place in the story under the hero (the
-// tracking bar switches between them) and a page of its own at /kreative/final/<slug>. The pills
+// tracking bar switches between them) and a page of its own at /kreative/<slug>. The pills
 // that drift through the place are its sets (photography's are albums), and a pill opens the page
 // on that set. The story places the pills itself, so sets can be added, renamed or taken away
 // here (and, later, from the files) without touching it. Up to six drift through the story; the
@@ -403,7 +397,7 @@ export type WorkSet = {
   sub: string;
   cover?: string; // a shot's id; otherwise its first
   other?: Link; // the same shoot's other half: "Watch the video"
-  soon?: string[]; // coming soon: nothing of it yet, only its colours (a few of its photos' own), out of focus
+  soon?: boolean; // a shoot still being worked on: a "Kreativity in progress" card, and nothing to open yet
 };
 
 export type Shot = {

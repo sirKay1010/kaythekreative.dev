@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type KeyboardEvent, type PointerEvent } from "react";
 import { dropHero, showHero } from "@/app/studio/actions";
-import { Figure, Scene, type HeroPhoto } from "@/components/kreative/final/HeroPicture";
+import { Figure, Scene, type HeroPhoto } from "@/components/kreative/HeroPicture";
 import { kreativeHero } from "@/lib/content";
 import { at, CLOSE, closeFor, photoSrc, type Hero } from "@/lib/studio/types";
 import { useDesk } from "./Desk";

@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
-import { site } from "@/lib/content";
+import { kreativeHome, kreativeWork, site } from "@/lib/content";
 
-// Left out on purpose: /old, only for someone who types it, and the kreative pages behind /kreative's red light
+// Left out on purpose: /old, only for someone who types it, and the studio
 export default function sitemap(): MetadataRoute.Sitemap {
-  return ["", "/engineer", "/kreative"].map((path) => ({ url: `${site}${path}` }));
+  return ["", "/engineer", kreativeHome, ...kreativeWork.map((w) => `${kreativeHome}/${w.slug}`)].map((path) => ({ url: `${site}${path}` }));
 }

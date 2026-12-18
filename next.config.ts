@@ -45,6 +45,11 @@ const nextConfig: NextConfig = {
   // The site before this one, kept as it was: built files in public/old (see CLAUDE.md). Nothing
   // links to it and search engines are told to leave it out; it is there for whoever types /old.
   rewrites: async () => [{ source: "/old", destination: "/old/index.html" }],
+  // where the kreative side was built, behind the red light on "Kreativity in progress", for Kay's own bookmarks
+  redirects: async () => [
+    { source: "/kreative/final", destination: "/kreative", permanent: true },
+    { source: "/kreative/final/:work", destination: "/kreative/:work", permanent: true },
+  ],
   headers: async () => [
     { source: "/:path*", headers: security },
     // not on PDFs, where it can stop the browser's own viewer, and not in dev, which needs eval
@@ -52,8 +57,6 @@ const nextConfig: NextConfig = {
     ...(process.env.NODE_ENV === "production" ? [{ source: "/studio/:path*", headers: [{ key: "Content-Security-Policy", value: studioCsp }] }] : []),
     { source: "/studio/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }, ...cache("no-store")] },
     { source: "/old/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
-    // the kreative side being built, behind /kreative's red REC light (see CLAUDE.md): /kreative itself stays public
-    { source: "/kreative/:path+", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
     // Files in public are checked again on every visit unless told otherwise. A changed file
     // here needs a new name to show up at once.
     { source: "/kay/:path*", headers: week },

@@ -303,7 +303,7 @@ body {
     animation: grain 0.9s steps(6) infinite;
   }
 
-  /* ---------- Kreativity in progress: the viewfinder's focus square and recording light ---------- */
+  /* ---------- the focus square on a "Kreativity in progress" card, and the blinking recording light ---------- */
   .wip-square { color: var(--color-kre-ink); opacity: 0; transition: color 0.15s, opacity 0.2s; }
   .wip-square[data-state="hunt"] { opacity: 0.85; }
   .wip-square[data-state="lock"] { opacity: 1; color: var(--color-kre-gold); }
