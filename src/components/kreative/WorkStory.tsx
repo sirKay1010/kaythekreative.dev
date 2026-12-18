@@ -244,7 +244,7 @@ export default function WorkStory({ work }: { work: Work[] }) {
               <span className="chip-rim block">
                 {s.soon ? (
                   <span className="block p-2 pb-0 motion-reduce:hidden">
-                    <SoonCard colours={s.soon.length ? s.soon : here.light} />
+                    <SoonCard live={live} />
                   </span>
                 ) : (
                   strip.length > 0 && (

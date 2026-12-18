@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import SiteFooter from "@/components/site/SiteFooter";
-import WorkBar from "@/components/kreative/final/WorkBar";
-import WorkWall, { WorkWallFromAddress } from "@/components/kreative/final/WorkWall";
+import WorkBar from "@/components/kreative/WorkBar";
+import WorkWall, { WorkWallFromAddress } from "@/components/kreative/WorkWall";
 import { kreativeHome, kreativeWork, socials } from "@/lib/content";
 import { getWork } from "@/lib/work";
 
@@ -28,7 +28,7 @@ const find = async (params: Props["params"]) => {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { work } = await find(params);
-  return { title: `${work.name}, Kreative with a K (in progress)`, robots: { index: false, follow: false } };
+  return { title: `${work.name}, Kreative with a K` };
 }
 
 export default async function WorkPage({ params }: Props) {

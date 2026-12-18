@@ -1,6 +1,6 @@
-import "../wip.css";
+import "./wip.css";
 import SideNav from "@/components/site/SideNav";
-import FrameCursor from "@/components/kreative/final/FrameCursor";
+import FrameCursor from "@/components/kreative/FrameCursor";
 import { kreativeHome } from "@/lib/content";
 
 // The nav stays put between the side's front page and its work pages
