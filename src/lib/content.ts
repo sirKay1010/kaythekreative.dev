@@ -403,6 +403,7 @@ export type WorkSet = {
   sub: string;
   cover?: string; // a shot's id; otherwise its first
   other?: Link; // the same shoot's other half: "Watch the video"
+  soon?: string[]; // coming soon: nothing of it yet, only its colours (a few of its photos' own), out of focus
 };
 
 export type Shot = {
@@ -418,7 +419,6 @@ export type Shot = {
   alt?: string;
   colour?: string; // its average, until it has loaded
   from?: number; // the second a video's loop starts at, as it floats by on a pill
-  frames?: string[]; // other moments of a video
   pick?: boolean; // circled in the studio: on the wall before an album is chosen
   shoot?: string; // the shoot a video belongs to (?shoot=vintage)
   other?: Link; // the same shoot's other half: "See the photos"
@@ -433,12 +433,11 @@ export type Work = {
   open: string; // the button that opens the page
   heading: string; // at the top of the page
   title: string; // a mood, not a claim about a shoot
-  because: string[]; // "Because you came for a, b and c."
-  mood: string; // the one-word verdict after it
-  light: [string, string, string]; // PLACEHOLDER footage: the colours of its out-of-focus lights
+  things: string[]; // over the button: "The a, the b, the c and ..."
+  rest: string; // and how that line ends
+  light: [string, string, string]; // the colours of its out-of-focus lights (Kay keeps these: no footage behind)
   ground: string; // and the glow behind them
   moving: boolean; // its shots play: a play mark on each
-  video: string | null; // the place, as a 10 to 20 second slow camera move
   sets: WorkSet[];
   shots: Shot[];
   shoots?: { id: string; title: string }[]; // the shoots its videos come from
@@ -452,16 +451,15 @@ const standIns = (slug: string, rows: [title: string, set: string, ratio: string
 export const kreativeWork: Work[] = [
   {
     slug: "photography",
-    name: "Photography",
+    name: "Stills",
     open: "See the photography",
     heading: "Selected frames",
     title: "Golden Hour",
-    because: ["portraits", "street light", "golden hour"],
-    mood: "Cinematic",
+    things: ["portraits", "golden hour shots", "candids"],
+    rest: "and all things in between",
     light: ["#ffb070", "#ff5e3e", "#f2b562"],
     ground: "#7a2a1a",
     moving: false,
-    video: null,
     // PLACEHOLDER: the albums are stand-ins until Kay names his own
     sets: [
       { id: "golden-hour", title: "Golden hour", sub: "photo series" },
@@ -491,16 +489,15 @@ export const kreativeWork: Work[] = [
   },
   {
     slug: "filmmaking",
-    name: "Filmmaking",
+    name: "Stills in motion",
     open: "See the filmmaking",
     heading: "Selected cuts",
     title: "Rolling",
-    because: ["films", "reels", "brand ads"],
-    mood: "Moving",
+    things: ["films", "reels", "brand ads"],
+    rest: "and everything behind the scenes",
     light: ["#f2b562", "#ffd29a", "#ff5e3e"],
     ground: "#5a3418",
     moving: true,
-    video: null,
     sets: [
       { id: "films", title: "Films", sub: "short films and events" },
       { id: "reels", title: "Reels", sub: "vertical, for the feed" },

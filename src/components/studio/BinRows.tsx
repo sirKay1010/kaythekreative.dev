@@ -1,6 +1,6 @@
 "use client";
 
-import { deleteForGood, savePhotos, saveVideo } from "@/app/studio/actions";
+import { deleteForGood, emptyBin, savePhotos, saveVideo } from "@/app/studio/actions";
 import { at, stillSrc, type Photo, type Video } from "@/lib/studio/types";
 import { useDesk } from "./Desk";
 import { button, Sure } from "./fields";
@@ -16,7 +16,10 @@ export default function BinRows({ bins }: { bins: Binned[] }) {
     <ul className="grid gap-12">
       {bins.map((b) => (
         <li key={b.shoot}>
-          <h2 className="mb-4 font-serif text-2xl italic">{b.title}</h2>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-serif text-2xl italic">{b.title}</h2>
+            {b.photos.length + b.videos.length > 1 && <Sure ask={`Delete these ${b.photos.length + b.videos.length}`} sure="Yes, all of them, for good" onSure={() => run(() => emptyBin(b.shoot))} />}
+          </div>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[...b.photos, ...b.videos].map((x) => (
               <li key={x.id} className="flex items-center gap-4">

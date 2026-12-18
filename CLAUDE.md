@@ -50,16 +50,23 @@ src/app/kreative/page.tsx     "Kreativity in progress" (components/kreative/InPr
 src/app/kreative/final/       THE ONE BEING BUILT: the kreative side, section by
                               section as Kay specifies. Becomes /kreative when done. Settled: the hero, a
                               viewfinder framed inside the page with a low sun behind Kay; then the work as a story, "My kreative place", whose tracking bar switches
-                              between two kinds of work, Photography and Filmmaking (December 2026: Kay cut it from three, and
-                              the purple Films place went with it). Photography's pills are its albums; Filmmaking's are Films,
+                              between two kinds of work, photography and filmmaking (December 2026: Kay cut it from three, and
+                              the purple Films place went with it). On the bar they are Stills and Stills in motion (Kay's names, 18
+                              December 2026: the second is films, reels, ads and behind the scenes, not only films). Photography's pills are its albums; Filmmaking's are Films,
                               Reels and Brand ads. A pill opens that kind of work's own page (final/[work]: /photography,
                               /filmmaking) on its set (?set=portraits). Photography is Kay's "Selected frames" from the first
                               version; filmmaking uses the same wall, two across when it shows only wide films, until Kay says
                               otherwise. Data in `kreativeWork`, where they live in `kreativeHome`. The story places the pills
-                              itself (three lanes, two to a lane, so up to six), so sets can be added and renamed in the data.
+                              itself (two lanes, three to a lane, so up to six), so sets can be added and renamed in the data.
                               "My kreative place" (`kreativePlace`) is the name of this section, where the work lives: it sits
-                              centred above the tabs (in WorkBar, so on the work pages too) and stays put while the places change. The
-                              titles are Kay's: "Golden Hour" and "Rolling".
+                              centred above the tabs (in WorkBar, so on the work pages too) and stays put while the places change, in
+                              the camera's own lettering with the REC light (Martian Mono capitals, Kay's pick). The
+                              titles are Kay's: "Golden Hour" and "Rolling". The tabs are the only way between the two places (each
+                              name framed as in the logo, so it reads as something to choose), the pause sits between their two
+                              lengths, and a click anywhere else in the story opens the page of the place showing (Kay's call).
+                              Behind each place, out-of-focus lights (Kay keeps them: no footage, it would be too busy). Over the
+                              button, a line of what is there ("The portraits, the golden hour shots, the candids and all things
+                              in between.", `things` and `rest`), where "Because you came for" was.
                               Below the story, "What I'm booked for" (Kay's pick: simple, made a little
                               livelier), then the call sheet, standing in until Kay gets to it
 src/app/studio/               Kay's private studio (see "The studio"). (desk)/ is the signed-in part: shoots, one shoot, film sets, the
@@ -102,10 +109,13 @@ src/components/kreative/final/   FocusHero: the viewfinder, a frame inside the p
                               behind Kay that follows him at every size; a mat the page's colour covers what falls outside the frame.
                               In light mode it is daylight: the frame on the page's cream, the sun glowing gold on the paper.
                               "Kreative with a K." at the top, Kay in the middle, the words below, and real focus between them
-                              (tap to choose). Keep Kay and the order. Copy in `kreativeHero`. Kay picks the photo in the studio
-                              (HeroPicture draws it): one cut out of its background stands in front of the sun, a whole one fills
-                              the frame, placed by his face, its edges drawn out to the sides. The one with the sax
-                              (public/kay/kay-sax.webp) is the site's own, for when none is picked
+                              (tap to choose). Keep Kay and the order. Copy in `kreativeHero`. The photos are the studio's Hero
+                              page's (HeroPicture draws them): one cut out of its background stands in front of the sun, a whole one
+                              fills the frame, placed by his face, its edges drawn out to the sides. The one with the sax
+                              (public/kay/kay-sax.webp) is the site's own. It opens on the one Kay chose and goes through them all
+                              (Kay's idea, 18 December 2026): the focus comes off him onto the title (a word of it or all of it, each
+                              once a round in a new order), stays there a breath as he goes soft and then right out, the next comes
+                              in soft, and the camera finds him again. The next is fetched while one shows. Reduced motion and Save-Data keep to the first
                               Booked ("What I'm booked for", `kreativeOffers`): the first version's four cards; a card's letter is
                               soft until the card is looked at (hover, or the middle of a phone's screen), then brackets lock on and
                               it pulls sharp. The full Kay card carries a little of the engineer's blueprint. Each card leads to the
@@ -115,9 +125,12 @@ src/components/kreative/final/   FocusHero: the viewfinder, a frame inside the p
                               then that day's, with the evening drawn to scale. The full Kay brings in the blueprint and asks about the
                               website; its email's subject is [Kreate] [Build]),
                               FrameCursor (the side's cursor, from the logo), WorkStory (the story; low light, daylight on paper. Its pills are cards showing what is in their set as they float, in
-                              two lanes between the title and the caption; Kay, December 2026), FloatCard (what a card carries: an
-                              album's photos, which move on as if swiped while the pointer is on it, or five silent seconds of a video,
-                              which plays on with its sound. Browsers hold sound back until a visitor clicks something, so the card says
+                              two lanes between the title and the caption; Kay, December 2026), FloatCard (what a card carries: a shoot
+                              coming soon is its own colours out of focus, the focus square hunting, and nothing to open; an
+                              album's photos, which drift slowly by while the pointer is on it; or one of its set's videos at a
+                              time, centred on black (a reel has bars either side), with arrows to the others and a count (Kay's call;
+                              with a mouse the arrows show only while it moves on the card).
+                              It loops five silent seconds as it floats, and plays on with its sound. Browsers hold sound back until a visitor clicks something, so the card says
                               "Click for sound" until then; on phones the speaker on the card turns it on),
                               WorkBar (the tracking bar, shared with the work pages), WorkWall (the wall, its sets as pills, a shot
                               lifting off it to open), Player and stream.ts (a Mux stream: Apple's browsers play it, the rest load
@@ -146,7 +159,7 @@ Kay's brand brief and logo kit (December 2026) are the source; see the memory no
 ## Design system
 
 - **Engineer:** graphite `#0b0d0f`, blueprint grid (`.blueprint`), cyan accent `#6fd3ff`, Martian Mono for display and labels. The highlighter, gold `#f2b562` (`eng-mark`; the brand retired the mustard `#d4a935` for the gold the two sides share), brightens it: the checker's highlighter going over the drawing. Use it for one highlighted phrase per sheet (`Mark`), the calls to act, the sheet numbers and a few small marks. Cyan stays the drawing itself. Motifs: drawing title block, dimension lines, sheet numbers, snapping crosshair. Readability: text never sits straight on the grid. It sits on solid plates sized to it (cards, a schedule table, callouts, chips, the form), so the grid stays visible around the words; big headings get a soft clearing. Each sheet reads its own way: avoid one repeated block treatment.
-- **Kreative:** ember `#170c08`, film grain (`.grain`), gold `#f2b562`, Fraunces italic with the SOFT axis at 100 (set once in `@theme`, so every `font-serif` has it). Motifs: light leaks, viewfinder, REC timecode, glowing chips (`.chip-rim`). Rec red `#ff5e3e` (`rec`) is this side's accent and marker, where coral was: "Let's make **something.**", the turn-it-over pills to this side, the full Kay card, the 404's kreative half, the REC dot, warm light. It is the only red on the site: no other reds. On paper rec red is too faint for words (2.6:1), so words in it use `rec-ink`: rec red on dark, a deep red `#bd361a` on paper (Kay's pick, 4.9:1). That deep red is rec red's own light-mode shade, the way amber is gold's, not another red. Don't set it beside gold at the same size. Cyan is the reverse here: faint, and only to mark things: the left corners of the viewfinders and the booking cards (square, cyan; the right ones round, gold, as in the logo), the thirds, the chips' rims, the full Kay card's blueprint, and highlights (a selection is faint cyan).
+- **Kreative:** ember `#170c08`, film grain (`.grain`), gold `#f2b562`, Fraunces italic with the SOFT axis at 100 (set once in `@theme`, so every `font-serif` has it). Motifs: light leaks, viewfinder, REC timecode, glowing chips (`.chip-rim`). Rec red `#ff5e3e` (`rec`) is this side's accent and marker, where coral was: "Let's make **something.**", the turn-it-over pills to this side, the full Kay card, the 404's kreative half, the REC dot, warm light. It is the only red on the site: no other reds. On paper rec red is too faint for words (2.6:1), so words in it use `rec-ink`: rec red on dark, a deep red `#bd361a` on paper (Kay's pick, 4.9:1). That deep red is rec red's own light-mode shade, the way amber is gold's, not another red. Don't set it beside gold at the same size. Cyan is the reverse here: faint, and only to mark things: the left corners of the viewfinders, the booking cards and My kreative place's tabs (square, cyan; the right ones round, gold, as in the logo), the thirds, the chips' rims, the full Kay card's blueprint, and highlights (a selection is faint cyan).
 - **Shared:** cream `#f3ede4` for the main text on dark. Instrument Sans for body text. Graphite `#0b0d0f` (`graphite`) is for words on the gold band, in both modes.
 - **Type roles** (`@utility` in `globals.css`, from the brief): `type-label` (mono 11px, 0.18em), `type-body` (17/27), `type-eng-h1` (40/48), `type-eng-h2` (24/32), `type-eng-display` (the big cover and contact headings), `type-kre-h1` (64/66), `type-kre-h2` (36/42). Use them before a size of your own.
 - **Light mode:** dark is the default; the switch in the nav and right of the landing's gauge remembers light (`localStorage` "theme", `data-theme="light"` on `<html>`, put back before the first paint). Engineering on cool paper `#edf0f2`, photo and film on cream `#f3ede4`, text ink `#0b0d0f`, faded text grey `#5f6770`, cyan deepens to `#0071a3`. Gold on paper is one deeper gold, for words, lines, marks, the logo's light files and the particles alike (`kre-gold`, `eng-mark-ink`). Gold words stay gold: no bands behind them and no turning them ink (Kay, December 2026). That gold is **amber `#c98c25`** (Kay's pick, December 2026, over the kit's deep gold `#995c09`, which read brown): `kre-gold` and `eng-mark-ink` in light mode, the particles' tones, the cursor, and the kit's -light files in `public/brand`, recoloured to match. The brand kit and guide are to be updated to it. Rec red's words are deep red (`rec-ink`). Photo and film is **daylight** on paper (Kay's pick): the viewfinder hero (its ground `--focus-ground`, the sun gold on the paper) and My kreative place (`.place`'s variables) go light with the page, so it flows as engineering does on its paper. It is the same tokens with light values, so a new piece that uses the tokens works in both. /kreative's "Kreativity in progress" follows the switch too, so it matches its nav (Kay's note). A `.stay-dark` piece would keep the dark values; none does at the moment. The engineer's portrait brings its own dark ground on paper, cut out to his outline. Canvases ask `isLight()` each frame. /old has no light mode.
@@ -159,11 +172,13 @@ Kay's brand brief and logo kit (December 2026) are the source; see the memory no
 `/studio` is where Kay manages his photos and videos (built December 2026; photos on Cloudflare R2, videos on Mux, $0 to run). Nothing links to it, it is noindex, and it is left out of the sitemap.
 
 - **A shoot** holds its photos and its videos together, so the site links them: an album says "Watch the video", a video says "See the photos". Its id is its file name and address and never changes; its **title is what people read, and Kay renames it by typing on it**. Photography's pills are the shoots; filmmaking's are the film sets (Films, Reels, Brand ads, Behind the scenes), edited under Film.
+- **Coming soon** (on a shoot, under its light): a shoot Kay is still working on gets a card in My kreative place, on Stills, Stills in motion or both, in its photos' own colours, out of focus, saying "Coming soon". None of its work shows anywhere until it is turned off, and the work pages leave it out.
 - **Circled** frames are the Selected frames wall, shown before an album is chosen. The first six shoots with photos drift through My kreative place; past eight, the photography page folds the rest behind "All 24".
 - **Draft and live.** Changes save to a draft (`studio/draft.json` in the private bucket). Localhost and the preview site show the draft. kaythekreative.dev shows `studio/live.json`, which only Publish writes (each one is also kept in `studio/history`). Publishing is Kay's to do, or with his yes: it changes what the live site shows, once the studio's code is on `main` (until then the live site doesn't read the list).
 - **Blur and watermark** are made into the public pictures and videos, never laid over by the page, and always from the clean original, so either can be changed or taken off (`remake.ts`, through the `/studio/again` route). A blur is boxes in parts of the photo (`Photo.blurs`), photos only. Kay keeps as many watermarks as he likes (`list.watermarks`, at `/studio/watermark`), each with its own place, size and strength, and one is in use for the whole site (`list.watermark`). A change to one gives it a new id, and anything whose `mark` isn't the id in use still has to be made again (`toMark`). Publish is refused until none is left. On videos it is a Mux overlay, and changing it makes a new copy of the video, so its playback address changes.
-- **Hero** (`/studio/hero-photo`) keeps the photos of Kay the kreative side can open on (`list.heroes`, one in use in
-  `list.hero`). He puts a square on his face and says how close. They carry no watermark. A see-through PNG counts as cut out.
+- **Hero** (`/studio/hero-photo`) keeps the photos of Kay the kreative side goes through (`list.heroes`), and the one it
+  opens on (`list.hero`). He puts a square on his face and says how close. They carry no watermark. A see-through PNG counts as cut out.
+- **Deleting for good** is from the bin, one at a time, a shoot's lot, or the whole bin (`emptyBin`, a few at a time, up to 120 a press). It takes them out of R2 and Mux, so it can't be undone, and it holds back anything the live site still shows until a publish. "Tick all" on a shoot's photos bins a whole shoot's photos at once.
 - What a remake replaces goes on `list.old` and is cleared by `clearOld` (when the studio opens, through `/studio/tidy`) after ten minutes, once neither the draft nor the live list shows it.
 - **One set of stores.** Localhost, the preview and the live site share the same buckets and Mux environment, so a test upload on localhost is a real one. To test, run a build with `STUDIO_HOME=<a test name>`: it keeps a list of its own, apart from Kay's. Clear up after testing, and never touch what isn't a test.
 - Originals are in the private bucket. The public one has WebP sizes only (160, 480, 960, 1600, 2400 wide), with camera details such as location stripped, at addresses nobody can guess.
@@ -172,7 +187,7 @@ Kay's brand brief and logo kit (December 2026) are the source; see the memory no
 - **Import:** `npm run studio:import -- "<content folder>"` lists what it would send; `--go` sends it to the draft. Titles come from the folder's `content-titles.json`. It skips what is there already, so it can be run again. Number plates to blur are in the same file (`blurs`), and the watermark goes on as things go in.
 - Videos are Mux "basic" quality, 1080p at most: free to prepare, about 25 cents a month to store the lot, inside the $20 credit. Don't turn on "plus" or MP4 downloads without asking: they cost.
 - A video's still is the middle of it, or the nearest clear moment if that is black or a title card (`clearMoment`); Kay moves it with the slider.
-- Waiting on permission before showing: `dbf` and `naming-ceremony` (children's faces).
+- `dbf` and `naming-ceremony` show children's faces: Kay cleared both to go online on 18 December 2026.
 
 ## Placeholders waiting on Kay
 
@@ -180,8 +195,8 @@ Search the code for `PLACEHOLDER`.
 
 - A 3:4 photo of Kay for the landing's kreative world: set `landingPeek.kreative.photo` (e.g. `/kay.jpg` in `public`).
 - The work (`kreativeWork` in `content.ts`): the photos, videos, albums and sets come from the studio, and the stand-ins go as
-  soon as it has something to show. Still stand-ins: a clip for each of the two places, and the filmmaking place's caption,
-  button and page heading ("Selected cuts").
+  soon as it has something to show. Still stand-ins: the filmmaking place's button and page heading
+  ("Selected cuts").
 - YouTube or TikTok handle, kreative offer proof lines.
 - Placeholder line: "Booking shoots for 2027".
 - The about card's words (`engineerAbout.body` in `content.ts`) are a first draft from Kay's details on the site. Kay to rewrite.
@@ -197,7 +212,7 @@ It is on the live site, but hidden. The public `/kreative` is "Kreativity in pro
   ahead. Its tap area is a little bigger than the dot, so a thumb can find it.
 - `/kreative/final` is the one being built: the viewfinder hero (Kay and the sax in a framed viewfinder with a low sun
   behind him, "Kreative with a K." at the top), then "My kreative place" with the floating pills and a tracking bar
-  (Photography, Filmmaking). A pill opens that kind's own page. Then "What I'm booked for"; the call sheet after it is a
+  (Stills, Stills in motion). A pill opens that kind's own page. Then "What I'm booked for"; the call sheet after it is a
   stand-in.
 - The two drafts before it (`/kreative/first`, `/kreative/shoot-day`) were deleted in December 2026, when Kay was done with them. They are in git, up to `aae3164`.
 - It is noindex (a meta tag and a header in `next.config.ts`) and out of the sitemap. Keep it that way until Kay swaps

@@ -1,15 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, ViewTransition, type RefObject } from "react";
+import { useEffect, ViewTransition, type ReactNode, type RefObject } from "react";
 import { kreativeHome, kreativePlace, kreativeWork } from "@/lib/content";
 
 /*
- * The tracking bar: one length each for Photography and Filmmaking, under the name of the place
+ * The tracking bar: one length each for Stills and Stills in motion, under the name of the place
  * where the work lives ("My kreative place"). In the story the lengths fill as it plays and a
  * name switches to that place; on a work page the same bar sits in the same spot and a name goes
- * to that page.
+ * to that page. Each name sits in the logo's frame, so it reads as something to choose: locked on
+ * the one showing, waiting a little way out on the other, closing in under the pointer. Between the
+ * two lengths, the story's pause; a work page keeps the gap, so the bar doesn't move.
  */
+
+// each corner of a name's frame, and which way is out: square on the left, round on the right
+const CORNERS = [
+  ["work-tab-l left-0 top-0 border-l-2 border-t-2", -1, -1],
+  ["right-0 top-0 rounded-tr-md border-r-2 border-t-2", 1, -1],
+  ["work-tab-l bottom-0 left-0 border-b-2 border-l-2", -1, 1],
+  ["bottom-0 right-0 rounded-br-md border-b-2 border-r-2", 1, 1],
+] as const;
 
 // the one last looked at, so the story comes back to it from a work page
 export const lastSeen = { at: 0 };
@@ -18,41 +28,55 @@ type Props = {
   at: number;
   onPick?: (i: number) => void; // in the story
   fills?: RefObject<(HTMLSpanElement | null)[]>; // filled from the story's own clock
+  middle?: ReactNode; // between the lengths: the story's pause
 };
 
-export default function WorkBar({ at, onPick, fills }: Props) {
+export default function WorkBar({ at, onPick, fills, middle }: Props) {
   useEffect(() => {
     lastSeen.at = at;
   }, [at]);
 
-  const item = "group block w-full pb-3 pt-2 text-left";
+  const item = "work-tab group block w-full cursor-pointer pb-3 pt-2 text-left outline-none";
   const Name = onPick ? "h2" : "p"; // the story's heading; on a work page, the page has its own
   return (
     <ViewTransition name="work-bar" share="glide" default="none">
       <div>
-        <Name id="kreative-place" className="text-center text-[22px] font-semibold leading-tight tracking-[-0.01em] text-kre-gold [text-shadow:0_0_28px_color-mix(in_srgb,var(--color-kre-gold)_45%,transparent)] md:text-[32px]">
+        {/* in the camera's own lettering, as the viewfinder's readouts are (Kay's pick, option C) */}
+        <Name id="kreative-place" className="flex items-center justify-center gap-3 font-mono text-[11px] uppercase leading-none tracking-[0.26em] text-kre-gold md:gap-3.5 md:text-sm md:tracking-[0.32em]">
+          <span aria-hidden className="size-2 shrink-0 rounded-full bg-rec shadow-[0_0_10px_var(--color-rec)] md:size-[9px]" />
           {kreativePlace}
         </Name>
         <ul className="mt-3 flex gap-1.5 md:mt-4">
           {kreativeWork.map((w, i) => {
             const inside = (
               <>
-                <span className="block h-[3px] overflow-hidden rounded-full bg-kre-ink/25 transition-colors group-hover:bg-kre-ink/45">
-                  <span
-                    ref={(n) => {
-                      if (fills) fills.current[i] = n;
-                    }}
-                    className={`block size-full origin-left rounded-full bg-kre-ink ${fills || i !== at ? "[transform:scaleX(0)]" : ""}`}
-                  />
+                <span className="flex h-[5px] items-center">
+                  <span className="block h-[3px] w-full overflow-hidden rounded-full bg-kre-ink/25 transition-[height,background-color] group-hover:h-[5px] group-hover:bg-kre-ink/45 group-focus-visible:h-[5px]">
+                    <span
+                      ref={(n) => {
+                        if (fills) fills.current[i] = n;
+                      }}
+                      className={`block size-full origin-left rounded-full bg-kre-ink ${fills || i !== at ? "[transform:scaleX(0)]" : ""}`}
+                    />
+                  </span>
                 </span>
                 <span
-                  className={`mt-3 block whitespace-nowrap text-lg font-semibold tracking-[-0.01em] transition-colors md:text-2xl ${i === at ? "text-kre-ink" : "text-kre-dim group-hover:text-kre-ink"}`}
+                  data-on={i === at || undefined}
+                  className={`work-tab-name relative mt-2.5 inline-block whitespace-nowrap px-2 py-1 text-[15px] font-semibold tracking-[-0.01em] transition-colors sm:px-3 sm:py-1.5 sm:text-lg md:text-2xl ${i === at ? "text-kre-ink" : "text-kre-dim group-hover:text-kre-ink group-focus-visible:text-kre-ink"}`}
                 >
+                  {CORNERS.map(([c, x, y]) => (
+                    <span key={c} aria-hidden className={`work-tab-corner absolute size-2.5 border-current md:size-3.5 ${c}`} style={{ ["--x" as string]: x, ["--y" as string]: y }} />
+                  ))}
                   {w.name}
                 </span>
               </>
             );
-            return (
+            return [
+              i === 1 && (
+                <li key="middle" className="-mt-3 flex w-11 shrink-0 justify-center">
+                  {middle}
+                </li>
+              ),
               <li key={w.slug} className="min-w-0 flex-1">
                 {onPick ? (
                   <button type="button" onClick={() => onPick(i)} aria-current={i === at} className={item}>
@@ -63,8 +87,8 @@ export default function WorkBar({ at, onPick, fills }: Props) {
                     {inside}
                   </Link>
                 )}
-              </li>
-            );
+              </li>,
+            ];
           })}
         </ul>
       </div>

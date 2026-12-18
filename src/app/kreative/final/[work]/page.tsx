@@ -21,7 +21,9 @@ const find = async (params: Props["params"]) => {
   const { work } = await params;
   const all = await getWork();
   const at = all.findIndex((w) => w.slug === work);
-  return { at, work: all[at], next: all[(at + 1) % all.length] };
+  const w = all[at];
+  // a shoot coming soon has a card in the story, but nothing to open here yet
+  return { at, work: w && { ...w, sets: w.sets.filter((s) => !s.soon) }, next: all[(at + 1) % all.length] };
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

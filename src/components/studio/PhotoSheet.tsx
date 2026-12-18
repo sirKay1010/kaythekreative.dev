@@ -57,6 +57,7 @@ export default function PhotoSheet({ shoot, photos, cover }: { shoot: string; ph
             <Plain onClick={() => set(ticked, { pick: !chosen.every((p) => p.pick) })}>{chosen.every((p) => p.pick) ? "Rub out the circle" : "Circle"}</Plain>
             <Plain onClick={() => set(ticked, { shown: !chosen.every((p) => p.shown) })}>{chosen.every((p) => p.shown) ? "Hide" : "Show"}</Plain>
             <Plain onClick={() => set(ticked, { binned: true })}>Move to the bin</Plain>
+            {chosen.length < roll.length && <Plain onClick={() => setTicked(roll.map((p) => p.id))}>Tick all {roll.length}</Plain>}
             <Plain onClick={() => setTicked([])}>Untick</Plain>
           </>
         ) : (

@@ -51,6 +51,7 @@ export type Shoot = {
   sub: string; // the small line under it; empty: the year
   year: number;
   shown: boolean;
+  soon?: Soon; // being worked on: a "coming soon" card on the site, and nothing of it yet
   cover: string | null; // a photo's id; null: the first one shown
   note: string; // only for Kay, never on the site
   photos: Photo[];
@@ -58,6 +59,9 @@ export type Shoot = {
 };
 
 export type FilmSet = { id: string; title: string; sub: string };
+// where a shoot's "coming soon" card goes: the story's Stills, its Stills in motion, or both
+export type Soon = "stills" | "motion" | "both";
+export const SOON: Soon[] = ["stills", "motion", "both"];
 
 /*
  * The watermark everything on the site carries. It is part of each picture and each video, not laid

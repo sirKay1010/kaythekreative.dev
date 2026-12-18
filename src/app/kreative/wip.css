@@ -60,6 +60,9 @@
      (--fx, --fy), then kept from showing an edge it needn't. Its first and last 18% are drawn out to
      the sides of the frame, soft, so a tall photo fills a wide screen; and the ground comes up behind
      the title and the words */
+  /* changing photo: the focus comes right off Kay, the next comes in soft and sharpens (FocusHero) */
+  .hero-pull { transition: filter 0.8s var(--ease-out-soft), opacity 0.8s var(--ease-out-soft); }
+  [data-pulled] .hero-pull { filter: blur(22px); opacity: 0.35; transition-duration: 0.6s; transition-timing-function: ease-in; }
   .hero-scene { container-type: size; }
   .hero-scene > div {
     --w: calc(var(--r) * var(--z) * 100cqh);
@@ -140,13 +143,47 @@
   .story-pill[data-peek] { z-index: 10; }
   .story-pill-face { transition: scale 0.3s var(--ease-out-soft); }
   .story-pill .chip-rim::after { transition: opacity 0.3s; }
-  .story-pill a:is(:hover, :focus-visible) .story-pill-face { scale: 1.05; }
-  .story-pill a:is(:hover, :focus-visible) .chip-rim::after { opacity: 0.85; }
+  .story-pill:hover .story-pill-face,
+  .story-pill a:focus-visible .story-pill-face { scale: 1.05; }
+  .story-pill:hover .chip-rim::after,
+  .story-pill a:focus-visible .chip-rim::after { opacity: 0.85; }
+  .story-step { top: calc(0.5rem + var(--strip) / 2); translate: 0 -50%; } /* the arrows, halfway down the picture */
+  /* with a mouse, the arrows only while it moves on the pill (WorkStory), as a player's controls do */
+  @media (hover: hover) {
+    .story-step { opacity: 0; transition: opacity 0.25s, background-color 0.15s, color 0.15s; }
+    .story-pill[data-moving] .story-step,
+    .story-step:is(:hover, :focus-visible) { opacity: 1; }
+  }
+  /* a shoot coming soon (SoonCard): its colours out of focus, the focus hunting and never quite finding it */
+  .soon-light { translate: -50% -50%; filter: blur(14px); opacity: 0.7; animation: soon-light 5s ease-in-out infinite alternate; }
+  @keyframes soon-light {
+    to { filter: blur(7px); scale: 0.8; opacity: 0.95; }
+  }
+  .soon-square { translate: -50% -50%; color: rgb(243 237 228 / 0.8); animation: soon-hunt 2.8s ease-in-out infinite; }
+  @keyframes soon-hunt {
+    0%, 100% { scale: 1.18; opacity: 0.45; }
+    45% { scale: 0.9; opacity: 1; }
+    62% { scale: 1.02; }
+  }
+  #work:not([data-live]) .soon * { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) {
+    .soon * { animation: none !important; }
+  }
   .story-sound::before { content: ""; position: absolute; inset: -8px; } /* a thumb's worth to aim at */
   .story-pill:has(:focus-visible) { left: clamp(11rem, var(--rest), 100% - 11rem); animation: none; }
   /* reduced motion: they stand together in the middle (WorkStory lays them out), small and still */
   @media (prefers-reduced-motion: reduce) {
     .story-pill { translate: none; animation: none; }
+  }
+
+  /* My kreative place's tabs: each name in the logo's frame. The one showing is locked on, square cyan
+     corners left and round gold ones right; the other's corners wait a little way out, faint, and close
+     in under the pointer or the keyboard */
+  .work-tab-corner { color: var(--color-kre-ink); opacity: 0.4; translate: calc(var(--x) * 3px) calc(var(--y) * 3px); transition: translate 0.35s var(--ease-out-soft), opacity 0.25s, color 0.2s; }
+  .work-tab:is(:hover, :focus-visible) .work-tab-corner, [data-on] > .work-tab-corner { translate: 0 0; opacity: 1; color: var(--color-kre-gold); }
+  .work-tab:is(:hover, :focus-visible) .work-tab-l, [data-on] > .work-tab-l { color: var(--color-eng-accent); }
+  @media (prefers-reduced-motion: reduce) {
+    .work-tab-corner { transition: none; }
   }
 
   /* what Kay is booked for: a card's letter is out of focus until the card is looked at (under the

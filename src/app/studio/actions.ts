@@ -11,7 +11,7 @@ import { undevelop } from "@/lib/studio/photos";
 import { remove, uploadAddress } from "@/lib/studio/r2";
 import { catchUp, retire, secret } from "@/lib/studio/remake";
 import { letIn, letOut, requireKay, tries } from "@/lib/studio/session";
-import { CLOSE, marksOf, sameMark, SPOTS, slug, toMark, unused, type Catalogue, type FilmSet, type Hero, type Photo, type Shoot, type Video, type Watermark } from "@/lib/studio/types";
+import { CLOSE, marksOf, sameMark, SOON, SPOTS, slug, toMark, unused, type Catalogue, type FilmSet, type Hero, type Photo, type Shoot, type Soon, type Video, type Watermark } from "@/lib/studio/types";
 import { WORK_TAG } from "@/lib/work";
 
 /*
@@ -40,7 +40,11 @@ const edit = <T>(fn: (list: Catalogue) => T) =>
     return out;
   });
 
-const words = (x: unknown, most = 200) => String(x ?? "").replace(/\s+/g, " ").trim().slice(0, most);
+const words = (x: unknown, most = 200) =>
+  String(x ?? "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, most);
 const year = (x: unknown) => {
   const y = Math.round(Number(x));
   if (!(y >= 1990 && y <= 2100)) throw new Say("That year doesn't look right.");
@@ -115,7 +119,15 @@ export async function addShoot(form: FormData) {
 export const saveShoot = async (id: string, patch: Partial<Shoot>) =>
   edit((list) => {
     const s = shootOf(list, id);
-    const clean = only<Shoot>(patch, { title: (x) => words(x, 80), sub: (x) => words(x, 80), year, shown: Boolean, note: (x) => String(x ?? "").slice(0, 2000), cover: (x) => (s.photos.some((p) => p.id === x) ? String(x) : null) });
+    const clean = only<Shoot>(patch, {
+      title: (x) => words(x, 80),
+      sub: (x) => words(x, 80),
+      year,
+      shown: Boolean,
+      soon: (x) => (SOON.includes(x as Soon) ? (x as Soon) : undefined),
+      note: (x) => String(x ?? "").slice(0, 2000),
+      cover: (x) => (s.photos.some((p) => p.id === x) ? String(x) : null),
+    });
     if (clean.title === "") throw new Say("A shoot needs a name.");
     Object.assign(s, clean);
   });
@@ -164,7 +176,10 @@ export const startVideo = async (shoot: string, name: string, set: string) =>
       const s = shootOf(list, shoot);
       const base = slug(name.replace(/\.\w+$/, "")) || "video";
       const v: Video = {
-        id: unused(base.startsWith(s.id) ? base : `${s.id}-${base}`, list.shoots.flatMap((x) => x.videos.map((y) => y.id))),
+        id: unused(
+          base.startsWith(s.id) ? base : `${s.id}-${base}`,
+          list.shoots.flatMap((x) => x.videos.map((y) => y.id)),
+        ),
         state: "uploading",
         upload: up.id,
         asset: "",
@@ -219,7 +234,14 @@ export const addSet = async (title: string) =>
   edit((list) => {
     const name = words(title, 40);
     if (!slug(name)) throw new Say("Give the set a name first.");
-    list.sets.push({ id: unused(slug(name), list.sets.map((s) => s.id)), title: name, sub: "" });
+    list.sets.push({
+      id: unused(
+        slug(name),
+        list.sets.map((s) => s.id),
+      ),
+      title: name,
+      sub: "",
+    });
   });
 
 export const saveSet = async (id: string, patch: Partial<FilmSet>) =>
@@ -324,34 +346,75 @@ export const leftToMark = async () => act(async () => toMark(await readList("dra
 // ---------- The bin ----------
 
 // gone from the stores too, so it can't be undone. Never while the live site still shows it
-export const deleteForGood = async (shoot: string, id: string) =>
-  act(async () => {
-    const s = shootOf(await readList("draft"), shoot);
-    const photo = s.photos.find((p) => p.id === id && p.binned);
-    const video = s.videos.find((v) => v.id === id && v.binned);
-    if (!photo && !video) throw new Say("That isn't in the bin.");
-    const live = (await readList("live")).shoots.find((x) => x.id === shoot);
-    if ([...(live?.photos ?? []), ...(live?.videos ?? [])].some((x) => x.id === id && !x.binned)) throw new Say("The live site still has it. Publish first, then delete it.");
-    if (photo) {
-      await undevelop(photo.key, photo.w);
-      await remove("private", photo.original);
-    }
-    if (video) {
-      if (video.next) await removeAsset(video.next.asset);
-      if (video.asset) await removeAsset(video.asset);
-      else await cancelUpload(video.upload);
-      if (video.poster) {
-        await undevelop(video.poster.key, video.poster.w);
-        await remove("private", video.poster.original);
-      }
-    }
-    await change((list) => {
+type Gone = { shoot: string; id: string };
+const wipe = async (x: Photo | Video) => {
+  if ("key" in x) {
+    await undevelop(x.key, x.w);
+    return remove("private", x.original);
+  }
+  if (x.next) await removeAsset(x.next.asset);
+  if (x.asset) await removeAsset(x.asset);
+  else await cancelUpload(x.upload);
+  if (x.poster) {
+    await undevelop(x.poster.key, x.poster.w);
+    await remove("private", x.poster.original);
+  }
+};
+const forget = (gone: Gone[]) =>
+  change((list) => {
+    for (const { shoot, id } of gone) {
       const now = shootOf(list, shoot);
       now.photos = now.photos.filter((p) => p.id !== id);
       now.videos = now.videos.filter((v) => v.id !== id);
       if (now.cover === id) now.cover = null;
-    });
+    }
+  });
+// what the live site still shows can't go yet
+const stillLive = async () => {
+  const live = (await readList("live")).shoots;
+  return ({ shoot, id }: Gone) => live.some((s) => s.id === shoot && [...s.photos, ...s.videos].some((x) => x.id === id && !x.binned));
+};
+
+export const deleteForGood = async (shoot: string, id: string) =>
+  act(async () => {
+    const s = shootOf(await readList("draft"), shoot);
+    const x = [...s.photos, ...s.videos].find((y) => y.id === id && y.binned);
+    if (!x) throw new Say("That isn't in the bin.");
+    if ((await stillLive())({ shoot, id })) throw new Say("The live site still has it. Publish first, then delete it.");
+    await wipe(x);
+    await forget([{ shoot, id }]);
     updateTag(WORK_TAG);
+  });
+
+// everything in the bin (or one shoot's part of it), a few at a time, for good
+const AT_ONCE = 6;
+const MOST = 120; // in one press: a long bin takes a second press
+export const emptyBin = async (shoot: string | null) =>
+  act(async () => {
+    const live = await stillLive();
+    const all = (await readList("draft")).shoots.filter((s) => !shoot || s.id === shoot).flatMap((s) => [...s.photos, ...s.videos].filter((x) => x.binned).map((x) => ({ shoot: s.id, id: x.id, x })));
+    const held = all.filter(live);
+    const todo = all.filter((g) => !live(g)).slice(0, MOST);
+    const gone: Gone[] = [];
+    const queue = [...todo];
+    await Promise.all(
+      Array.from({ length: AT_ONCE }, async () => {
+        for (let g = queue.shift(); g; g = queue.shift()) {
+          try {
+            await wipe(g.x);
+            gone.push({ shoot: g.shoot, id: g.id });
+          } catch (e) {
+            console.error(e);
+          }
+        }
+      }),
+    );
+    if (gone.length) await forget(gone);
+    updateTag(WORK_TAG);
+    const left = all.length - held.length - gone.length;
+    const notes = [held.length && `${held.length} still on the live site: publish first, then delete ${held.length === 1 ? "it" : "them"}.`, left && `${left} still to go: press it again.`].filter(Boolean);
+    if (notes.length) throw new Say(`Deleted ${gone.length}. ${notes.join(" ")}`);
+    return gone.length;
   });
 
 // ---------- The live site ----------

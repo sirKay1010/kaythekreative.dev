@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { removeShoot, saveShoot } from "@/app/studio/actions";
-import type { FilmSet, Shoot } from "@/lib/studio/types";
+import type { FilmSet, Shoot, Soon } from "@/lib/studio/types";
 import { useDesk } from "./Desk";
 import { Files, Light, PHOTOS, Sure, Words } from "./fields";
 import PhotoSheet from "./PhotoSheet";
@@ -68,6 +68,27 @@ export default function ShootDesk({ shoot: s, sets, binned }: { shoot: Shoot; se
           <span>
             <Light on={s.shown} label={`${s.title} on the site`} onSave={(shown) => saveShoot(s.id, { shown })} />
           </span>
+          {/* a card on the site saying it is on its way, with none of it showing yet */}
+          <div>
+            <span className="block text-sm text-kre-dim">Coming soon</span>
+            <div role="group" aria-label="Coming soon" className="mt-1.5 flex flex-wrap gap-1.5">
+              {CHOICES.map(([soon, label]) => {
+                const on = (s.soon ?? null) === soon;
+                return (
+                  <button
+                    key={label}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => run(() => saveShoot(s.id, { soon: soon ?? undefined }))}
+                    className={`rounded-full border px-3 py-1.5 text-xs transition ${on ? "border-kre-ink bg-kre-ink font-semibold text-kre-bg" : "border-kre-ink/20 hover:border-kre-gold hover:text-kre-gold"}`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+            {s.soon && <p className="mt-2 text-xs text-kre-dim">A card for it floats through My kreative place, in its own colours, out of focus. None of its photos or videos show until you turn this off.</p>}
+          </div>
         </div>
       </header>
 
@@ -103,5 +124,12 @@ export default function ShootDesk({ shoot: s, sets, binned }: { shoot: Shoot; se
     </>
   );
 }
+
+const CHOICES: [Soon | null, string][] = [
+  [null, "Off"],
+  ["stills", "On Stills"],
+  ["motion", "On Stills in motion"],
+  ["both", "On both"],
+];
 
 const Empty = ({ children }: { children: React.ReactNode }) => <p className="filmstrip grid h-32 place-items-center text-center font-mono text-xs text-[#e6a24c] !shadow-none">{children}</p>;

@@ -72,7 +72,7 @@ export default function HeroDesk({ heroes, used }: Props) {
               {o.id === used && (
                 <span className="flex items-center gap-2 text-xs text-kre-dim">
                   <span aria-hidden className="size-2 rounded-full bg-rec" />
-                  In use
+                  Opens on it
                 </span>
               )}
             </label>
@@ -124,10 +124,10 @@ export default function HeroDesk({ heroes, used }: Props) {
                 }
                 className={solid}
               >
-                {inUse ? "Save" : "Use this one"}
+                {inUse ? "Save" : "Open on this one"}
               </button>
             ) : (
-              <p className="text-sm">This is the one in use.</p>
+              <p className="text-sm">The site opens on this one, then goes through the rest.</p>
             )}
             {kept && changed && <Plain onClick={() => letGo(kept.id)}>Put it back as it was</Plain>}
             {kept && !inUse && (

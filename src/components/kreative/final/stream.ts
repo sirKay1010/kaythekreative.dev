@@ -32,6 +32,7 @@ export function stream(v: HTMLVideoElement, video: string, { from = 0, light = f
     if (gone || !Hls.isSupported()) return;
     const player = new Hls({ capLevelToPlayerSize: true, startPosition: from || -1, ...(light && { startLevel: 0, maxBufferLength: 1, maxMaxBufferLength: 10 }) });
     hls = player;
+    if (on) player.config.maxBufferLength = 20; // wanted with its sound before the player had come
     if (light) {
       player.on(Hls.Events.MANIFEST_PARSED, () => (player.autoLevelCapping = 0));
       // one piece of picture and one of sound (five seconds each) make the loop
