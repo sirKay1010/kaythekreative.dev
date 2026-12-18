@@ -421,6 +421,12 @@ export type Shot = {
 // the name of the place where the work lives: over the tabs, in the story and on the work pages
 export const kreativePlace = "My kreative place";
 
+// what floats through a place in the story: its first sets, up to this many cards of shoots still to
+// come on top of them, and up to this many of an album's photos on its card
+export const storyPills = 6;
+export const storySoon = 2;
+export const storyPictures = 10;
+
 export type Work = {
   slug: string;
   name: string; // on the tracking bar

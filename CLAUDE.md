@@ -54,7 +54,10 @@ src/app/kreative/            the kreative side, built section by section as Kay 
                               /kreative/filmmaking) on its set (?set=portraits). Photography is Kay's "Selected frames" from the first
                               version; filmmaking uses the same wall, two across when it shows only wide films, until Kay says
                               otherwise. Data in `kreativeWork`, where they live in `kreativeHome`. The story places the pills
-                              itself (two lanes, three to a lane, so up to six), so sets can be added and renamed in the data.
+                              itself (two lanes, three to a lane, so up to six, and up to two cards of shoots still to come on top), so sets can be
+                              added and renamed in the data. It goes slowly (Kay's call, 18 December 2026: at 9 seconds a place he kept seeing
+                              the same few): a place stays 30 seconds, about half a lap, which brings every pill through on a wide
+                              screen, and when it comes round again its pills carry on from where they were.
                               "My kreative place" (`kreativePlace`) is the name of this section, where the work lives: it sits
                               centred above the tabs (in WorkBar, so on the work pages too) and stays put while the places change, in
                               the camera's own lettering with the REC light (Martian Mono capitals, Kay's pick). The
@@ -76,7 +79,8 @@ public/brand/                 the logo kit's files the site uses, with the kit's
 public/old/                   the old portfolio, a static export served at /old (see "The old site")
 src/app/opengraph-image.tsx   social preview image: the kit's both-sides frame-lands lockup over the two grounds
 src/lib/content.ts            ALL copy and data. Edit here first.
-src/lib/work.ts               getWork(): the kreative pages' work, from the studio's list, with content.ts's stand-ins until there is some
+src/lib/work.ts               getWork(): the kreative pages' work, from the studio's list, with content.ts's stand-ins until there is some.
+                              forStory() trims it to what the story draws, as everyone on the landing fetches /kreative ahead
 src/lib/studio/               the studio's workings: types (shared with the site), r2 (signed requests), mux, photos (sharp makes the
                               sizes), catalogue (the list), auth and session (the sign-in). Relative .ts imports, so scripts can use them
 scripts/studio/               password.ts and import.ts (see "The studio")
@@ -170,7 +174,8 @@ Kay's brand brief and logo kit (December 2026) are the source; see the memory no
 `/studio` is where Kay manages his photos and videos (built December 2026; photos on Cloudflare R2, videos on Mux, $0 to run). Nothing links to it, it is noindex, and it is left out of the sitemap.
 
 - **A shoot** holds its photos and its videos together, so the site links them: an album says "Watch the video", a video says "See the photos". Its id is its file name and address and never changes; its **title is what people read, and Kay renames it by typing on it**. Photography's pills are the shoots; filmmaking's are the film sets (Films, Reels, Brand ads, Behind the scenes), edited under Film.
-- **Coming soon** (on a shoot, under its light): a shoot Kay is still working on gets a card in My kreative place, on Stills, Stills in motion or both: "Kreativity in progress" in small, saying "Coming soon". None of its work shows anywhere until it is turned off, and the work pages leave it out.
+- **Coming soon** is a section of its own beside On the site and Put away (Kay's call, 18 December 2026: it is for new shoots still to come, not a label for ones already there, so an ordinary shoot's page doesn't offer it). Kay names a new shoot there and picks Stills, Stills in motion or both (`addSoon`, `Soon.tsx`), and a card for it floats through My kreative place: "Kreativity in progress" in small, saying "Coming soon". Its photos and videos can go in while it waits, and none show anywhere until "It's ready, show it"; the work pages leave it out. The first two on each side show (`storySoon`), on top of the six sets.
+- **Never send `undefined` to a studio action** to clear something: React leaves the field out on the way to the server and nothing changes. Send `null`.
 - **Circled** frames are the Selected frames wall, shown before an album is chosen. The first six shoots with photos drift through My kreative place; past eight, the photography page folds the rest behind "All 24".
 - **Draft and live.** Changes save to a draft (`studio/draft.json` in the private bucket). Localhost and the preview site show the draft. kaythekreative.dev shows `studio/live.json`, which only Publish writes (each one is also kept in `studio/history`). Publishing is Kay's to do, or with his yes: it changes what the live site shows, once the studio's code is on `main` (until then the live site doesn't read the list).
 - **Blur and watermark** are made into the public pictures and videos, never laid over by the page, and always from the clean original, so either can be changed or taken off (`remake.ts`, through the `/studio/again` route). A blur is boxes in parts of the photo (`Photo.blurs`), photos only. Kay keeps as many watermarks as he likes (`list.watermarks`, at `/studio/watermark`), each with its own place, size and strength, and one is in use for the whole site (`list.watermark`). A change to one gives it a new id, and anything whose `mark` isn't the id in use still has to be made again (`toMark`). Publish is refused until none is left. On videos it is a Mux overlay, and changing it makes a new copy of the video, so its playback address changes.

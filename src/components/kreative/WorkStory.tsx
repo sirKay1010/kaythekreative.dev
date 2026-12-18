@@ -15,8 +15,9 @@ import WorkBar, { lastSeen } from "./WorkBar";
  * the page of the place showing, and a click on a pill opens it on that set, the pills gliding out
  * of the scene into a row at the top of it.
  *
- * It plays on by itself, and the pause sits in the middle of the bar. It waits while it is off
- * screen and while the pointer is on a pill, which stops too. With reduced motion it only moves when tapped, and the pills stand together in the
+ * It plays on by itself, slowly (Kay's call): a place stays long enough for its pills to come by, and
+ * when it comes round again they carry on from where they were. The pause sits in the middle of the
+ * bar. It waits while it is off screen and while the pointer is on a pill, which stops too. With reduced motion it only moves when tapped, and the pills stand together in the
  * middle. The light is kept low, so the pills are the brightest thing here.
  *
  * Each pill carries what is in its set (FloatCard): an album's first photos, or a few silent
@@ -29,13 +30,13 @@ import WorkBar, { lastSeen } from "./WorkBar";
  * the nearer one bigger, lower and faster, with the pills in a lane spread evenly along it.
  */
 
-const PLACE_MS = 9000;
+const PLACE_MS = 30000; // about half a lap, which brings every pill through on a wide screen
+const LAP_S = [58, 66]; // how long a lane's pills take to go round, the nearer lane first
 const MOVING_MS = 1500; // how long the arrows stay once the mouse rests
 // the places' ground and light, low at night and daylight on paper (.place in wip.css)
 const GROUND = "var(--place-ground)";
-const DEPTH = [1, 0.86]; // the lanes, the nearer first: bigger, lower and faster
+const DEPTH = [1, 0.86]; // the lanes, the nearer first: bigger and lower
 const START = [0.3, 0.46]; // how far along a lane's first pill sets off
-const MOST = 6; // three to a lane; the page has every set
 
 // the lights: [left %, top %, size px, which of the place's lights, opacity, blur px]
 const BOKEH: [number, number, number, number, number, number][] = [
@@ -66,13 +67,20 @@ export default function WorkStory({ work }: { work: Work[] }) {
   const [reel, setReel] = useState<Record<string, number>>({}); // which of its videos a pill is showing
   const turn = (id: string, d: number, n: number) => setReel((r) => ({ ...r, [id]: ((r[id] ?? 0) + d + n) % n }));
   // the clock lives outside React, so the bar fills without re-rendering
-  const run = useRef({ p: 0, held: false });
+  const run = useRef({ p: 0, held: false, drifted: work.map(() => 0) });
+  // how many seconds each place's pills had drifted when it last came round: they set off from there
+  const [from, setFrom] = useState(() => work.map(() => 0));
+  const go = useCallback((to: number) => {
+    run.current.p = 0;
+    setFrom([...run.current.drifted]);
+    setAt(to);
+  }, []);
 
   const pick = (i: number) => {
-    run.current.p = 0;
-    setAt((i + work.length) % work.length);
     setPeek(null);
     setLoud(null);
+    if (i === at) run.current.p = 0;
+    else go(i);
   };
 
   useEffect(() => {
@@ -91,11 +99,9 @@ export default function WorkStory({ work }: { work: Work[] }) {
       const dt = last ? Math.min(100, now - last) : 0;
       last = now;
       const r = run.current;
+      if (!paused) r.drifted[at] += dt / 1000;
       if (!paused && !r.held) r.p += dt / PLACE_MS;
-      if (r.p >= 1) {
-        r.p = 0;
-        setAt((i) => (i + 1) % work.length);
-      }
+      if (r.p >= 1) return go((at + 1) % work.length);
       const fill = fills.current[at];
       if (fill) fill.style.transform = `scaleX(${r.p.toFixed(4)})`;
     };
@@ -118,7 +124,7 @@ export default function WorkStory({ work }: { work: Work[] }) {
       cancelAnimationFrame(raf);
       io.disconnect();
     };
-  }, [at, paused, work.length]);
+  }, [at, paused, work.length, go]);
 
   const hold = (held: boolean) => {
     run.current.held = held;
@@ -190,7 +196,7 @@ export default function WorkStory({ work }: { work: Work[] }) {
   }, [blocked]);
 
   const here = work[at];
-  const pills = here.sets.slice(0, MOST);
+  const pills = here.sets; // only those that float (forStory in work.ts); the page has every one
   const live = seen && !paused;
 
   return (
@@ -273,7 +279,7 @@ export default function WorkStory({ work }: { work: Work[] }) {
             </span>
           );
           return (
-            <div key={s.id} data-peek={peek === s.id || undefined} data-near={j % DEPTH.length === 0 || undefined} {...onPill(s.id)} className="story-pill pointer-events-auto absolute motion-reduce:static" style={place(j, pills.length)}>
+            <div key={s.id} data-peek={peek === s.id || undefined} data-near={j % DEPTH.length === 0 || undefined} {...onPill(s.id)} className="story-pill pointer-events-auto absolute motion-reduce:static" style={place(j, pills.length, from[at])}>
               {s.soon ? (
                 // nothing to open yet: a card that only says it is on its way
                 <div className="rounded-2xl">{face}</div>
@@ -374,20 +380,21 @@ export default function WorkStory({ work }: { work: Work[] }) {
   );
 }
 
-// pill j of n: its lane, its size, and how far along it sets off. The nearer lane passes faster, and
-// the pills in a lane are spread evenly along it, on a path long enough that they never meet
-const place = (j: number, n: number) => {
+// pill j of n: its lane, its size, and how far along it sets off, `drifted` seconds on from its start.
+// The nearer lane passes faster, and the pills in a lane are spread evenly along it, on a path long
+// enough that they never meet. A fourth in a lane makes the lap longer, not the pills quicker
+const place = (j: number, n: number, drifted: number) => {
   const lane = j % DEPTH.length;
   const lap = Math.floor(j / DEPTH.length);
   const laps = Math.ceil((n - lane) / DEPTH.length); // pills in this lane
-  const t = 64 - DEPTH[lane] * 26;
+  const t = LAP_S[lane] * Math.max(1, laps / 3);
   const along = (START[lane] + lap / laps) % 1;
   return {
-    ["--rest" as string]: `${[50, 26, 74][lap]}%`, // where it stops while it has the keyboard
+    ["--rest" as string]: `${[50, 26, 74, 38][lap]}%`, // where it stops while it has the keyboard
     ["--laps" as string]: laps,
     ["--s" as string]: DEPTH[lane],
-    ["--t" as string]: `${t}s`,
-    ["--d" as string]: `${(-t * along).toFixed(1)}s`,
+    ["--t" as string]: `${t.toFixed(1)}s`,
+    ["--d" as string]: `${-(t * along + drifted).toFixed(1)}s`,
     ["--z" as string]: DEPTH.length - lane, // where the lanes cross (short screens), the nearer passes in front
   };
 };

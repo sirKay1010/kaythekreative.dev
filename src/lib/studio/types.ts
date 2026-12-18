@@ -51,7 +51,7 @@ export type Shoot = {
   sub: string; // the small line under it; empty: the year
   year: number;
   shown: boolean;
-  soon?: Soon; // being worked on: a "coming soon" card on the site, and nothing of it yet
+  soon?: Soon | null; // still to come: a card on the site says so, and nothing of it shows yet, whatever `shown` says
   cover: string | null; // a photo's id; null: the first one shown
   note: string; // only for Kay, never on the site
   photos: Photo[];

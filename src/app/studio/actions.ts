@@ -93,28 +93,37 @@ export async function signOut() {
 
 // ---------- Shoots ----------
 
+const newShoot = (list: Catalogue, name: unknown, more: Pick<Shoot, "year" | "soon">) => {
+  const title = words(name, 80);
+  const id = slug(title);
+  if (!id) throw new Say("Give the shoot a name first.");
+  const shoot: Shoot = {
+    id: unused(id, [...list.shoots.map((s) => s.id), "film", "watermark", "bin", "sign-in", "photo", "again", "mark", "tidy", "hero", "hero-photo"]),
+    title,
+    sub: "",
+    shown: false,
+    cover: null,
+    note: "",
+    photos: [],
+    videos: [],
+    ...more,
+  };
+  list.shoots.unshift(shoot);
+  return shoot.id;
+};
+
 export async function addShoot(form: FormData) {
-  const done = await edit((list) => {
-    const title = words(form.get("title"), 80);
-    const id = slug(title);
-    if (!id) throw new Say("Give the shoot a name first.");
-    const shoot: Shoot = {
-      id: unused(id, [...list.shoots.map((s) => s.id), "film", "watermark", "bin", "sign-in", "photo", "again", "mark", "tidy", "hero", "hero-photo"]),
-      title,
-      sub: "",
-      year: year(form.get("year")),
-      shown: false,
-      cover: null,
-      note: "",
-      photos: [],
-      videos: [],
-    };
-    list.shoots.unshift(shoot);
-    return shoot.id;
-  });
+  const done = await edit((list) => newShoot(list, form.get("title"), { year: year(form.get("year")) }));
   if (done.ok) redirect(`/studio/${done.data}`);
   return done;
 }
+
+// one still to come: its card floats through the story until the shoot itself goes on the site
+export const addSoon = async (title: string, side: Soon) =>
+  edit((list) => {
+    if (!SOON.includes(side)) throw new Say("Pick a side for it first.");
+    return newShoot(list, title, { year: new Date().getFullYear(), soon: side });
+  });
 
 export const saveShoot = async (id: string, patch: Partial<Shoot>) =>
   edit((list) => {
@@ -124,7 +133,7 @@ export const saveShoot = async (id: string, patch: Partial<Shoot>) =>
       sub: (x) => words(x, 80),
       year,
       shown: Boolean,
-      soon: (x) => (SOON.includes(x as Soon) ? (x as Soon) : undefined),
+      soon: (x) => (SOON.includes(x as Soon) ? (x as Soon) : null),
       note: (x) => String(x ?? "").slice(0, 2000),
       cover: (x) => (s.photos.some((p) => p.id === x) ? String(x) : null),
     });
