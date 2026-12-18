@@ -1,6 +1,7 @@
 import { unstable_cache } from "next/cache";
 import type { HeroPhoto } from "@/components/kreative/HeroPicture";
-import { kreativeHero, kreativeHome, kreativeWork, type Shot, type Work, type WorkSet } from "./content";
+import { kreativeHero, kreativeHome, kreativeWork, storyPictures, storyPills, storySoon, type Shot, type Work, type WorkSet } from "./content";
+import { coverOf } from "@/components/kreative/pictures";
 import { readList } from "./studio/catalogue";
 import { HOME, stored } from "./studio/r2";
 import { alive, photoSrc, stillSrc, type Catalogue, type Hero, type Photo, type Shoot, type Video } from "./studio/types";
@@ -31,11 +32,11 @@ async function list(): Promise<Catalogue | null> {
   }
 }
 
-// a shoot on its way: a "Kreativity in progress" card in the story, and none of its work till it is turned off
+// a shoot still to come: a "Kreativity in progress" card in the story, and none of its work till Kay says it is ready
 const soonSets = (c: Catalogue, where: "stills" | "motion"): WorkSet[] =>
   c.shoots
     .filter((s) => s.soon === where || s.soon === "both")
-    .map((s) => ({ id: `soon-${s.id}`, title: s.title, sub: where === "stills" ? "In the darkroom" : "In the edit", soon: true }));
+    .map((s) => ({ id: `soon-${s.id}`, title: s.title, sub: s.sub || (where === "stills" ? "In the darkroom" : "In the edit"), soon: true }));
 
 const onShow = (s: Shoot) => ({ photos: alive(s.photos).filter((p) => p.shown), videos: alive(s.videos).filter((v) => v.shown && v.state === "ready") });
 const things = (n: number, one: string) => (n === 1 ? one : `${one}s`);
@@ -118,6 +119,27 @@ export async function getWork(): Promise<Work[]> {
   const c = await list();
   if (!c) return kreativeWork;
   return kreativeWork.map((w) => (w.slug === "photography" ? photography(w, c) : filmmaking(w, c)));
+}
+
+// what the story needs of it and no more, as the landing fetches /kreative ahead for everyone, many on
+// mobile data: the sets that float through, an album's first photos, a film set's videos, and only the
+// fields a card draws. The work pages have the rest
+export function forStory(work: Work[]): Work[] {
+  return work.map((w) => {
+    const sets = [...w.sets.filter((s) => s.soon).slice(0, storySoon), ...w.sets.filter((s) => !s.soon).slice(0, storyPills)];
+    const shots = sets.flatMap((s) => {
+      const cover = coverOf(w, s.id);
+      const all = w.shots.filter((x) => x.set === s.id);
+      const strip = cover ? [cover, ...all.filter((x) => x !== cover)] : all;
+      return w.moving ? strip : strip.slice(0, storyPictures);
+    });
+    return {
+      ...w,
+      shoots: undefined,
+      sets: sets.map(({ id, title, sub, cover, soon }) => ({ id, title, sub, cover, soon })),
+      shots: shots.map(({ id, set, ratio, tone, src, video, w, colour, from }) => ({ id, title: "", set, ratio, tone, src, video, w, colour, from })),
+    };
+  });
 }
 
 // the photo of Kay the kreative side opens on: the one chosen in the studio, or the one with the sax

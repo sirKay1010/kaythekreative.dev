@@ -19,7 +19,7 @@ export default async function Shoots() {
       sub: s.sub,
       year: s.year,
       shown: s.shown,
-      soon: Boolean(s.soon),
+      soon: s.soon ?? null,
       count: counts(s),
       note: s.note,
       inStory: s.shown && !s.soon && photos.some((p) => p.shown),

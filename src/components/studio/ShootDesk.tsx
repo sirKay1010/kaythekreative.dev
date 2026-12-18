@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { removeShoot, saveShoot } from "@/app/studio/actions";
-import type { FilmSet, Shoot, Soon } from "@/lib/studio/types";
+import type { FilmSet, Shoot } from "@/lib/studio/types";
 import { useDesk } from "./Desk";
 import { Files, Light, PHOTOS, Sure, Words } from "./fields";
 import PhotoSheet from "./PhotoSheet";
+import { SoonReady, SoonSide } from "./Soon";
 import VideoCards from "./VideoCards";
 
 /* One shoot: its names at the top, then its photos and its videos. Files can be dropped anywhere */
@@ -58,37 +59,26 @@ export default function ShootDesk({ shoot: s, sets, binned }: { shoot: Shoot; se
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-sm text-kre-dim">Small line under it</span>
-              <Words value={s.sub} label="Small line under the title" placeholder={String(s.year)} onSave={(sub) => saveShoot(s.id, { sub })} className={small} />
+              <Words value={s.sub} label="Small line under the title" placeholder={!s.soon ? String(s.year) : s.soon === "motion" ? "In the edit" : "In the darkroom"} onSave={(sub) => saveShoot(s.id, { sub })} className={small} />
             </span>
           </div>
           <div>
             <span className="block text-sm text-kre-dim">A note to yourself</span>
             <Words value={s.note} lines={2} label="A note to yourself" placeholder="Never shown on the site" onSave={(note) => saveShoot(s.id, { note })} className={`${small} resize-none`} />
           </div>
-          <span>
-            <Light on={s.shown} label={`${s.title} on the site`} onSave={(shown) => saveShoot(s.id, { shown })} />
-          </span>
-          {/* a card on the site saying it is on its way, with none of it showing yet */}
-          <div>
-            <span className="block text-sm text-kre-dim">Coming soon</span>
-            <div role="group" aria-label="Coming soon" className="mt-1.5 flex flex-wrap gap-1.5">
-              {CHOICES.map(([soon, label]) => {
-                const on = (s.soon ?? null) === soon;
-                return (
-                  <button
-                    key={label}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => run(() => saveShoot(s.id, { soon: soon ?? undefined }))}
-                    className={`rounded-full border px-3 py-1.5 text-xs transition ${on ? "border-kre-ink bg-kre-ink font-semibold text-kre-bg" : "border-kre-ink/20 hover:border-kre-gold hover:text-kre-gold"}`}
-                  >
-                    {label}
-                  </button>
-                );
-              })}
+          {s.soon ? (
+            <div className="grid justify-items-start gap-3 rounded-xl border border-kre-ink/15 p-4">
+              <p className="text-sm">
+                <span className="font-semibold text-rec-ink">Coming soon.</span> <span className="text-kre-dim">Its card floats on the site. Nothing you add here shows until you say it&apos;s ready.</span>
+              </p>
+              <SoonSide id={s.id} title={s.title} soon={s.soon} />
+              <SoonReady id={s.id} title={s.title} full={s.photos.length + s.videos.length > 0} />
             </div>
-            {s.soon && <p className="mt-2 text-xs text-kre-dim">A card for it floats through My kreative place, in its own colours, out of focus. None of its photos or videos show until you turn this off.</p>}
-          </div>
+          ) : (
+            <span>
+              <Light on={s.shown} label={`${s.title} on the site`} onSave={(shown) => saveShoot(s.id, { shown })} />
+            </span>
+          )}
         </div>
       </header>
 
@@ -124,12 +114,5 @@ export default function ShootDesk({ shoot: s, sets, binned }: { shoot: Shoot; se
     </>
   );
 }
-
-const CHOICES: [Soon | null, string][] = [
-  [null, "Off"],
-  ["stills", "On Stills"],
-  ["motion", "On Stills in motion"],
-  ["both", "On both"],
-];
 
 const Empty = ({ children }: { children: React.ReactNode }) => <p className="filmstrip grid h-32 place-items-center text-center font-mono text-xs text-[#e6a24c] !shadow-none">{children}</p>;

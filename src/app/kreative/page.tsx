@@ -4,7 +4,7 @@ import FocusHero from "@/components/kreative/FocusHero";
 import WorkStory from "@/components/kreative/WorkStory";
 import Booked from "@/components/kreative/Booked";
 import CallSheet from "@/components/kreative/CallSheet";
-import { getHeroes, getWork } from "@/lib/work";
+import { forStory, getHeroes, getWork } from "@/lib/work";
 
 /*
  * The kreative side: the hero, a viewfinder framed inside the page with a low sun behind Kay; then
@@ -22,7 +22,7 @@ export default async function KreativePage() {
   return (
     <>
       <FocusHero photos={photos} />
-      <WorkStory work={work} />
+      <WorkStory work={forStory(work)} />
       <Booked />
       <CallSheet />
       <SiteFooter side="kreative" />
