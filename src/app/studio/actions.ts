@@ -9,9 +9,9 @@ import { change, publishList, readList } from "@/lib/studio/catalogue";
 import { cancelUpload, newUpload, removeAsset } from "@/lib/studio/mux";
 import { undevelop } from "@/lib/studio/photos";
 import { remove, uploadAddress } from "@/lib/studio/r2";
-import { catchUp, retire, secret } from "@/lib/studio/remake";
+import { catchUp, retire, retireLogo, secret } from "@/lib/studio/remake";
 import { letIn, letOut, requireKay, tries } from "@/lib/studio/session";
-import { CLOSE, marksOf, sameMark, SOON, SPOTS, slug, toMark, unused, type Catalogue, type FilmSet, type Hero, type Photo, type Shoot, type Soon, type Video, type Watermark } from "@/lib/studio/types";
+import { BRAND_SIDES, CLOSE, marksOf, onSide, sameMark, SOON, SPOTS, slug, toMark, unused, type BrandSide, type Catalogue, type FilmSet, type Hero, type Photo, type Shoot, type Soon, type Video, type Watermark } from "@/lib/studio/types";
 import { WORK_TAG } from "@/lib/work";
 
 /*
@@ -351,6 +351,64 @@ export const dropHero = async (id: string) =>
 
 // what is left to do. Read afresh, as the page's own list may be a moment behind
 export const leftToMark = async () => act(async () => toMark(await readList("draft")));
+
+// ---------- Brands: the logos of who Kay has worked with ----------
+
+const LOGO_KINDS: Record<string, string> = { ...KINDS, "image/svg+xml": "svg" };
+const brandOf = (list: Catalogue, id: string) => {
+  const b = list.brands?.find((x) => x.id === id);
+  if (!b) throw new Say("That one isn't in the studio any more.");
+  return b;
+};
+const sideOf = (x: unknown): BrandSide => (BRAND_SIDES.some(([s]) => s === x) ? (x as BrandSide) : "engineer");
+
+// where the browser sends a logo as Kay has it. /studio/logo makes it into the site's two pictures
+export const startLogo = async (name: string, type: string) =>
+  act(async () => {
+    const kind = LOGO_KINDS[type];
+    if (!kind) throw new Say(`${name} isn't a PNG, SVG, JPEG or WebP.`);
+    const file = `${slug(name.replace(/\.\w+$/, "")) || "logo"}-${randomBytes(6).toString("hex")}`;
+    return { original: `originals/logos/${file}.${kind}`, url: uploadAddress("private", `originals/logos/${file}.${kind}`, type) };
+  });
+
+// one still to get a logo: it waits in the studio, and shows once it has one
+export const addBrand = async (name: string, side: BrandSide) =>
+  edit((list) => {
+    const called = words(name, 80);
+    if (!called) throw new Say("Give it a name first.");
+    const id = unused(slug(called) || "brand", (list.brands ?? []).map((b) => b.id));
+    list.brands = [...(list.brands ?? []), { id, name: called, side: sideOf(side), shown: true, logo: null }];
+    return id;
+  });
+
+export const nameBrand = async (id: string, name: string) =>
+  edit((list) => {
+    const called = words(name, 80);
+    if (!called) throw new Say("It needs a name.");
+    brandOf(list, id).name = called;
+  });
+
+export const sideBrand = async (id: string, side: BrandSide) => edit((list) => void (brandOf(list, id).side = sideOf(side)));
+export const showBrand = async (id: string, on: boolean) => edit((list) => void (brandOf(list, id).shown = Boolean(on)));
+
+// a place earlier or later among those on one side of the site
+export const moveBrand = async (id: string, side: "engineer" | "kreative", by: -1 | 1) =>
+  edit((list) => {
+    const all = list.brands ?? [];
+    const here = all.filter((b) => onSide(b, side));
+    const i = here.findIndex((b) => b.id === id);
+    const other = here[i + by];
+    if (i < 0 || !other) return;
+    const [a, b] = [all.indexOf(here[i]), all.indexOf(other)];
+    [all[a], all[b]] = [all[b], all[a]];
+  });
+
+export const dropBrand = async (id: string) =>
+  edit((list) => {
+    const b = brandOf(list, id);
+    list.brands = list.brands?.filter((x) => x.id !== id);
+    if (b.logo) retireLogo(list, b.logo);
+  });
 
 // ---------- The bin ----------
 

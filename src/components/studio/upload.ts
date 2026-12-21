@@ -1,5 +1,5 @@
-import { startPhoto, startVideo } from "@/app/studio/actions";
-import type { Box } from "@/lib/studio/types";
+import { startLogo, startPhoto, startVideo } from "@/app/studio/actions";
+import type { Box, BrandSide } from "@/lib/studio/types";
 
 /*
  * Sending files. They go from the browser straight to the stores, never through the site, so a
@@ -63,6 +63,19 @@ export async function sendHero(file: File, tell: Tell) {
   const r = await fetch("/studio/hero", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ key, original, name: file.name }) });
   const made = (await r.json().catch(() => null)) as { id?: string; error?: string } | null;
   if (!r.ok || !made?.id) throw new Error(made?.error ?? `The photo could not be developed (${r.status}).`);
+  return made.id;
+}
+
+// a logo, for a brand already there or for a new one. Gives back the brand's id
+export async function sendLogo(file: File, tell: Tell, what: { brand?: string; name?: string; side?: BrandSide }) {
+  const start = await startLogo(file.name, file.type);
+  if (!start.ok) throw new Error(start.error);
+  const { url, original } = start.data;
+  await steady(() => send(url, file, { "content-type": file.type }, (b) => tell((b / file.size) * 0.8)), good);
+  const r = await fetch("/studio/logo", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ original, ...what }) });
+  const made = (await r.json().catch(() => null)) as { id?: string; error?: string } | null;
+  if (!r.ok || !made?.id) throw new Error(made?.error ?? `The logo could not be made (${r.status}).`);
+  tell(1);
   return made.id;
 }
 

@@ -4,12 +4,14 @@ import FocusHero from "@/components/kreative/FocusHero";
 import WorkStory from "@/components/kreative/WorkStory";
 import Booked from "@/components/kreative/Booked";
 import CallSheet from "@/components/kreative/CallSheet";
-import { forStory, getHeroes, getWork } from "@/lib/work";
+import LogoStrip from "@/components/site/LogoStrip";
+import { kreativeBrands } from "@/lib/content";
+import { forStory, getBrands, getHeroes, getWork } from "@/lib/work";
 
 /*
  * The kreative side: the hero, a viewfinder framed inside the page with a low sun behind Kay; then
- * the work as a story, whose pills open the photography and filmmaking pages ([work]); then what
- * Kay is booked for, and the call sheet.
+ * the brands he has worked with, in a strip; the work as a story, whose pills open the photography
+ * and filmmaking pages ([work]); then what Kay is booked for, and the call sheet.
  */
 
 export const metadata: Metadata = {
@@ -18,10 +20,11 @@ export const metadata: Metadata = {
 };
 
 export default async function KreativePage() {
-  const [photos, work] = await Promise.all([getHeroes(), getWork()]);
+  const [photos, work, brands] = await Promise.all([getHeroes(), getWork(), getBrands("kreative")]);
   return (
     <>
       <FocusHero photos={photos} />
+      <LogoStrip brands={brands} title={kreativeBrands.title} side="kreative" />
       <WorkStory work={forStory(work)} />
       <Booked />
       <CallSheet />
