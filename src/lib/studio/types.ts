@@ -114,7 +114,38 @@ export const newHero = (h: Omit<Hero, "alt" | "face" | "close"> & Partial<Hero>)
 };
 
 // pictures and videos something newer has taken the place of. They go once nothing shows them
-export type Old = { key: string; w: number; original?: string; at: number } | { asset: string; at: number };
+/*
+ * The logos of who Kay has worked with, shown on each side of the site (Clients and teams on the
+ * engineering side, the credits on photo and film's). A brand with no logo yet waits in the studio:
+ * only one with a logo and on the site shows. They show in the order of the list.
+ */
+export type BrandSide = "engineer" | "kreative" | "both";
+export const BRAND_SIDES: [BrandSide, string][] = [
+  ["engineer", "Engineering"],
+  ["kreative", "Photo and film"],
+  ["both", "Both"],
+];
+export type Logo = {
+  key: string; // its two pictures are under it in the public bucket: tone.webp (its shape, in cream) and colour.webp (as it is, its background taken out)
+  original: string; // as Kay sent it, in the private bucket
+  w: number;
+  h: number;
+  ground: string; // the colour it sits on in its own colours: its background, or white or graphite, whichever it was made for
+  plain: boolean; // false: its background wasn't one colour, so it may not have come out cleanly
+};
+export type Brand = { id: string; name: string; side: BrandSide; shown: boolean; logo: Logo | null };
+export const onSide = (b: Brand, side: "engineer" | "kreative") => b.side === side || b.side === "both";
+export const LOGO_FILES = ["tone", "colour"] as const;
+// the size a logo shows at, so each weighs about the same: a wide one lower, a tall one narrower
+export const logoSize = (w: number, h: number, scale = 1) => {
+  const r = w / h;
+  let height = Math.min(64, Math.max(20, 50 * r ** -0.45));
+  let width = height * r;
+  if (width > 190) [width, height] = [190, 190 / r];
+  return { width: Math.round(width * scale), height: Math.round(height * scale) };
+};
+
+export type Old = { key: string; w: number; original?: string; at: number } | { asset: string; at: number } | { files: string[]; original?: string; at: number };
 
 export type Catalogue = {
   rev: number; // goes up with every change, so the studio knows what is not published yet
@@ -126,6 +157,7 @@ export type Catalogue = {
   watermarks?: Watermark[]; // every one Kay keeps to choose from, each with its own place, size and strength
   heroes?: Hero[]; // the photos of himself Kay can open the kreative side on
   hero?: string | null; // the one in use; none: the site's own, with the sax (kreativeHero in content.ts)
+  brands?: Brand[]; // in the order the site shows them
   old?: Old[];
 };
 
@@ -175,6 +207,7 @@ export const photoSrc = (key: string) => `${MEDIA}/${key}/{w}.webp`;
 export const stillSrc = (v: Video) =>
   v.poster ? photoSrc(v.poster.key) : `https://image.mux.com/${v.playback}/thumbnail.webp?width={w}${v.still === null ? "" : `&time=${v.still}`}`;
 export const at = (src: string, w: number) => src.replace("{w}", String(w));
+export const logoSrc = (key: string, which: (typeof LOGO_FILES)[number]) => `${MEDIA}/${key}/${which}.webp`;
 
 export const alive = <T extends { binned: boolean }>(xs: T[]) => xs.filter((x) => !x.binned);
 

@@ -183,6 +183,12 @@ body {
   display: none;
 }
 
+/* The logos of who Kay has worked with (LogoStrip, the studio's Brands) come as their shape in cream:
+   on paper they turn ink. */
+[data-theme="light"] .logo-tone {
+  filter: brightness(0);
+}
+
 /* ---------- Type: the brand's roles, so no component sets its own sizes ----------
    Names (kaythekreative, kay.the.kreative) come from the logo kit's SVGs (Logo.tsx), never from type.
    Display is the few big titles (the engineer cover and contact, the kreative hero): the brief's
@@ -590,6 +596,45 @@ body {
   .peek-bit.kre {
     filter: blur(calc((1 - var(--in)) * 5px + max(0px, (1 - var(--z, 1)) * 3px)));
   }
+
+  /* The logo strip under each side's hero (LogoStrip): it slides, fading in and out at the sides, and
+     stops under the pointer. Reduced motion: still, centred, the list once. */
+  .logo-strip-window {
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  }
+  .logo-strip-track {
+    width: max-content;
+    animation: logo-strip var(--strip) linear infinite;
+  }
+  .logo-strip-window:hover .logo-strip-track {
+    animation-play-state: paused;
+  }
+  .logo-strip-item img {
+    opacity: 0.72;
+    transition: opacity 0.3s;
+  }
+  .logo-strip-item:hover img {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .logo-strip-window {
+      mask-image: none;
+    }
+    .logo-strip-track {
+      width: auto;
+      flex-wrap: wrap;
+      justify-content: center;
+      row-gap: 1.75rem;
+      animation: none;
+    }
+    .logo-strip-item[aria-hidden] {
+      display: none;
+    }
+  }
+}
+
+@keyframes logo-strip {
+  to { transform: translateX(-50%); }
 }
 
 @keyframes grain {

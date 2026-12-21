@@ -273,6 +273,9 @@ export const workReserved = {
   cta: "Start a build →",
 };
 
+// The heading over the logo strip under the engineering cover. The logos are the studio's (/studio/brands)
+export const engineerBrands = { title: "Clients and teams" };
+
 export type Role = { when: string; title: string; org: string; note: string };
 
 export const experience: Role[] = [
@@ -323,6 +326,9 @@ export const education = [
 ];
 
 // ---------- Kreative side ----------
+
+// The heading over the logo strip under the kreative hero. The logos are the studio's (/studio/brands)
+export const kreativeBrands = { title: "Brands I've worked with" };
 
 export const kreativeOffers: Offer[] = [
   {

@@ -3,7 +3,7 @@ import { change, readList } from "./catalogue.ts";
 import { newCopy, progress, removeAsset } from "./mux.ts";
 import { develop, undevelop } from "./photos.ts";
 import { get, remove } from "./r2.ts";
-import type { Box, Catalogue, Old, Photo, Shoot, Video } from "./types.ts";
+import { LOGO_FILES, type Box, type Catalogue, type Logo, type Old, type Photo, type Shoot, type Video } from "./types.ts";
 
 /*
  * Making something again from its clean original: with a blur, with the watermark, or without
@@ -17,8 +17,10 @@ const find = (c: Catalogue, shoot: string, id: string): { s?: Shoot; p?: Photo; 
   const s = c.shoots.find((x) => x.id === shoot);
   return { s, p: s?.photos.find((x) => x.id === id), v: s?.videos.find((x) => x.id === id) };
 };
-type Gone = { key: string; w: number; original?: string } | { asset: string };
+type Gone = { key: string; w: number; original?: string } | { asset: string } | { files: string[]; original?: string };
 export const retire = (c: Catalogue, ...gone: Gone[]) => void (c.old = [...(c.old ?? []), ...gone.map((g): Old => ({ ...g, at: Date.now() }))]);
+// a logo's pictures and the file Kay sent, to clear once nothing shows them
+export const retireLogo = (c: Catalogue, logo: Logo) => retire(c, { files: LOGO_FILES.map((f) => `${logo.key}/${f}.webp`), original: logo.original });
 const fresh = (key: string) => key.replace(/-[a-f0-9]{12}$/, "") + `-${secret()}`;
 
 // blurs: the new ones; left out, the photo keeps those it has
@@ -120,9 +122,11 @@ export async function catchUp() {
  */
 const WAIT = 10 * 60 * 1000;
 const shows = (c: Catalogue, o: Old) =>
-  ("key" in o && c.heroes?.some((h) => h.key === o.key)) ||
-  c.shoots.some((s) => ("key" in o ? s.photos.some((p) => p.key === o.key) || s.videos.some((v) => v.poster?.key === o.key) : s.videos.some((v) => v.asset === o.asset || v.next?.asset === o.asset)));
-const nameOf = (o: Old) => ("key" in o ? o.key : o.asset);
+  "files" in o
+    ? Boolean(c.brands?.some((b) => b.logo && o.files.some((f) => f.startsWith(`${b.logo?.key}/`))))
+    : ("key" in o && c.heroes?.some((h) => h.key === o.key)) ||
+      c.shoots.some((s) => ("key" in o ? s.photos.some((p) => p.key === o.key) || s.videos.some((v) => v.poster?.key === o.key) : s.videos.some((v) => v.asset === o.asset || v.next?.asset === o.asset)));
+const nameOf = (o: Old) => ("files" in o ? o.files[0] : "key" in o ? o.key : o.asset);
 
 const AT_A_TIME = 60;
 
@@ -136,8 +140,8 @@ export async function clearOld() {
   const gone = new Set<string>();
   const next = async () => {
     for (let o = line.shift(); o; o = line.shift()) {
-      await ("key" in o ? undevelop(o.key, o.w) : removeAsset(o.asset));
-      if ("key" in o && o.original) await remove("private", o.original);
+      await ("files" in o ? Promise.all(o.files.map((f) => remove("media", f))) : "key" in o ? undevelop(o.key, o.w) : removeAsset(o.asset));
+      if (!("asset" in o) && o.original) await remove("private", o.original);
       gone.add(nameOf(o));
     }
   };

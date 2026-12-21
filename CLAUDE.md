@@ -67,10 +67,10 @@ src/app/kreative/            the kreative side, built section by section as Kay 
                               Behind each place, out-of-focus lights (Kay keeps them: no footage, it would be too busy). Over the
                               button, a line of what is there ("The portraits, the golden hour shots, the candids and all things
                               in between.", `things` and `rest`), where "Because you came for" was.
-                              Below the story, "What I'm booked for" (Kay's pick: simple, made a little
+                              Between the hero and the story, "Brands I've worked with" (LogoStrip). Below the story, "What I'm booked for" (Kay's pick: simple, made a little
                               livelier), then the call sheet, standing in until Kay gets to it
 src/app/studio/               Kay's private studio (see "The studio"). (desk)/ is the signed-in part: shoots, one shoot, film sets, the
-                              bin. actions.ts is everything it can do; photo/route.ts develops an uploaded photo
+                              bin, brands. actions.ts is everything it can do; photo/route.ts develops an uploaded photo, logo/route.ts a logo
 src/app/robots.ts, sitemap.ts for search engines. The sitemap lists the pages (the kreative work pages too), never /old or the studio
 src/app/not-found.tsx, error.tsx  an address that isn't on the site (404 torn down the seam) and a page that broke
                               (the logo torn and pulled apart). Both stand on the landing's seam (components/site/Seam.tsx)
@@ -140,7 +140,11 @@ src/components/kreative/   FocusHero: the viewfinder, a frame inside the page (D
                               square, which shows its set's first picture once there is one). The pills glide from the story to the
                               page with React's ViewTransition (styles in src/app/kreative/wip.css)
 src/components/studio/        the studio's pages: a light table, each shoot a strip of film, picks circled in rec red pencil
-src/components/site/          Logo (every use of the kit: the logo, the wordmark, the frame-lands loops), SideNav, SectionNav
+src/components/site/          LogoStrip (the studio's Brands just under each side's hero, so they are seen from the first screen:
+                              a one-line centred heading, then the logos in one tone sliding sideways, stopping under the pointer,
+                              still and centred with reduced motion. Kay's call, 21 December 2026: the standard strip, after a
+                              parts list and a credits roll. Headings in `engineerBrands` and `kreativeBrands`),
+                              Logo (every use of the kit: the logo, the wordmark, the frame-lands loops), SideNav, SectionNav
                               (sliding marker), ContactForm (Formspree), SiteFooter, FrameLands and MainLine (the footer's sign-off),
                               ThemeSwitch (light or dark), TurnLink and TurnOver (the particle flip to the other side), Seam (the 404
                               and error pages' ground)
@@ -191,6 +195,14 @@ Kay's brand brief and logo kit (December 2026) are the source; see the memory no
 - Videos are Mux "basic" quality, 1080p at most: free to prepare, about 25 cents a month to store the lot, inside the $20 credit. Don't turn on "plus" or MP4 downloads without asking: they cost.
 - A video's still is the middle of it, or the nearest clear moment if that is black or a title card (`clearMoment`); Kay moves it with the slider.
 - `dbf` and `naming-ceremony` show children's faces: Kay cleared both to go online on 18 December 2026.
+- **Brands** (`/studio/brands`, `list.brands`; Kay's ask, 21 December 2026) are the logos of who Kay has worked with, in the strip
+  under each side's hero (LogoStrip): Clients and teams, and Brands I've worked with. Each is on one side or both, on the site or put
+  away, in his order; one shows only once it has a logo, so a brand can wait for its logo. A logo can be any PNG, SVG, JPEG or WebP:
+  `logos.ts` finds its shape (what is see-through, or what differs from the colour round its edge) and makes `tone.webp` (the shape
+  in cream; `.logo-tone` turns it ink on paper) and `colour.webp` (its background taken out, to sit on `ground`; only the studio shows
+  it for now). Kay's files are in
+  his content folder's `worked_with_logos`. Left out by Kay: OrderUp (his own product), FCDA Abuja, and Timothy the Writer, Creative
+  Connect and Papaya / The Night Market (no logos). Platr.ng and KoladTech wait for theirs.
 
 ## Placeholders waiting on Kay
 

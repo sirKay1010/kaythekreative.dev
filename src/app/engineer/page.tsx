@@ -4,13 +4,15 @@ import SideNav from "@/components/site/SideNav";
 import SiteFooter from "@/components/site/SiteFooter";
 import ContactForm from "@/components/site/ContactForm";
 import WorkGrid from "@/components/engineer/WorkGrid";
+import { getBrands } from "@/lib/work";
 import SheetTransition from "@/components/engineer/SheetTransition";
 import CursorTrail from "@/components/engineer/CursorTrail";
 import AboutKay from "@/components/engineer/AboutKay";
 import TypedLine from "@/components/engineer/TypedLine";
 import VerbCycle from "@/components/engineer/VerbCycle";
 import Mark from "@/components/engineer/Mark";
-import { education, engineerHero, engineerOffers, engineerStats, experience, person, projects, stack, taglines } from "@/lib/content";
+import LogoStrip from "@/components/site/LogoStrip";
+import { education, engineerBrands, engineerHero, engineerOffers, engineerStats, experience, person, projects, stack, taglines } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "The Kreative Engineer",
@@ -106,7 +108,8 @@ function Fold({ title, count, children }: { title: string; count: string; childr
   );
 }
 
-export default function EngineerPage() {
+export default async function EngineerPage() {
+  const brands = await getBrands("engineer");
   return (
     <div className="min-h-svh overflow-x-clip text-eng-ink">
       {/* the drafting table: fixed, so the sheets slide over it */}
@@ -205,6 +208,9 @@ export default function EngineerPage() {
         </div>
 
       </section>
+
+      {/* who he has built for and with, in sight from the first screen */}
+      <LogoStrip brands={brands} title={engineerBrands.title} side="engineer" />
 
       {/* ---------- 02 WORK ---------- */}
       <Sheet id="work" n="02" label="Selected work">

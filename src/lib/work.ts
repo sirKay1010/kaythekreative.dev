@@ -4,7 +4,7 @@ import { kreativeHero, kreativeHome, kreativeWork, storyPictures, storyPills, st
 import { coverOf } from "@/components/kreative/pictures";
 import { readList } from "./studio/catalogue";
 import { HOME, stored } from "./studio/r2";
-import { alive, photoSrc, stillSrc, type Catalogue, type Hero, type Photo, type Shoot, type Video } from "./studio/types";
+import { alive, logoSrc, onSide, photoSrc, stillSrc, type Catalogue, type Hero, type Photo, type Shoot, type Video } from "./studio/types";
 
 /*
  * The work the kreative pages show, from what Kay has put on the site in the studio. The words
@@ -150,4 +150,13 @@ export async function getHeroes(): Promise<HeroPhoto[]> {
   const mine = c?.heroes ?? [];
   const first = mine.find((x) => x.id === c?.hero);
   return first ? [heroPhoto(first), ...mine.filter((x) => x !== first).map(heroPhoto), kreativeHero.photo] : [kreativeHero.photo, ...mine.map(heroPhoto)];
+}
+
+/* The logos of who Kay has worked with, for one side of the site: those he has put on it, with a logo, in his order */
+export type SiteBrand = { id: string; name: string; tone: string; colour: string; ground: string; w: number; h: number };
+export async function getBrands(side: "engineer" | "kreative"): Promise<SiteBrand[]> {
+  const c = await list();
+  return (c?.brands ?? []).flatMap((b) =>
+    b.shown && b.logo && onSide(b, side) ? [{ id: b.id, name: b.name, tone: logoSrc(b.logo.key, "tone"), colour: logoSrc(b.logo.key, "colour"), ground: b.logo.ground, w: b.logo.w, h: b.logo.h }] : [],
+  );
 }
