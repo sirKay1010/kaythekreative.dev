@@ -56,7 +56,30 @@ export type Shoot = {
   note: string; // only for Kay, never on the site
   photos: Photo[];
   videos: Video[];
+  credits?: Credits; // shown with its videos on the filmmaking page
 };
+
+/*
+ * Who made a shoot's films and with what, shown around one on the filmmaking page: Kay's own role,
+ * the crew, the kit. Each is what Kay types; one left empty doesn't show. [field, label, hint, lines]
+ */
+export const CREDIT_FIELDS = [
+  ["role", "My role", "Director, cinematographer and editor", 1],
+  ["client", "Client", "Who it was for", 1],
+  ["director", "Director", "", 1],
+  ["producer", "Producer", "", 1],
+  ["cinematographer", "Cinematographer", "", 1],
+  ["editor", "Editor", "", 1],
+  ["colour", "Colour", "", 1],
+  ["sound", "Sound", "", 1],
+  ["cast", "Cast", "Names, with commas between", 1],
+  ["location", "Location", "Banjul, The Gambia", 1],
+  ["gear", "Camera and kit", "One a line: the camera, the lenses, the lights", 3],
+  ["more", "More credits", "One a line, the role first: Styling: Ada", 3],
+  ["about", "About it", "A line or two about the shoot", 2],
+] as const;
+export type CreditField = (typeof CREDIT_FIELDS)[number][0];
+export type Credits = Partial<Record<CreditField, string>>;
 
 export type FilmSet = { id: string; title: string; sub: string };
 // where a shoot's "coming soon" card goes: the story's Stills, its Stills in motion, or both
@@ -101,6 +124,25 @@ export type Hero = {
   blurs?: Box[];
 };
 export const CLOSE = [0.7, 2.6] as const; // as far and as near as it goes
+
+// how the kreative side goes through them: in Kay's order from the first, starting anywhere and on in a
+// new order each time round, or only ever the first
+export type HeroPlay = "order" | "random" | "one";
+export const HERO_PLAY: HeroPlay[] = ["order", "random", "one"];
+export const SAX = "sax"; // the site's own photo, with the sax, where it stands in the order
+
+// every photo of Kay, in the order the site goes through them. New ones join at the end. Before Kay
+// arranged them: the one he chose first, then the rest, the sax last; or the sax first
+export const heroOrder = (c: Pick<Catalogue, "heroes" | "hero" | "heroOrder">): string[] => {
+  const mine = (c.heroes ?? []).map((h) => h.id);
+  const all = [SAX, ...mine];
+  if (c.heroOrder) {
+    const kept = c.heroOrder.filter((id, i) => all.includes(id) && c.heroOrder!.indexOf(id) === i);
+    return [...kept, ...all.filter((id) => !kept.includes(id))];
+  }
+  const first = c.hero && mine.includes(c.hero) ? c.hero : SAX;
+  return first === SAX ? all : [first, ...mine.filter((id) => id !== first), SAX];
+};
 // near enough for his face to be about a fifth of the frame, and to sit between the title and the words
 export const closeFor = (h: Pick<Hero, "w" | "h" | "cut">, { y, w }: Hero["face"]) => {
   if (h.cut) return 1;
@@ -156,7 +198,9 @@ export type Catalogue = {
   watermark?: Watermark | null; // the one in use
   watermarks?: Watermark[]; // every one Kay keeps to choose from, each with its own place, size and strength
   heroes?: Hero[]; // the photos of himself Kay can open the kreative side on
-  hero?: string | null; // the one in use; none: the site's own, with the sax (kreativeHero in content.ts)
+  hero?: string | null; // the first in the order (null: the sax), kept for the site as it was before the order
+  heroOrder?: string[]; // the order the site goes through them, SAX among them; none yet: heroOrder() works it out
+  heroPlay?: HeroPlay; // none yet: it opens on the first and goes through the rest in a new order, as it did before there was a choice
   brands?: Brand[]; // in the order the site shows them
   old?: Old[];
 };

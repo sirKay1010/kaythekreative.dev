@@ -11,7 +11,7 @@ import { undevelop } from "@/lib/studio/photos";
 import { remove, uploadAddress } from "@/lib/studio/r2";
 import { catchUp, retire, retireLogo, secret } from "@/lib/studio/remake";
 import { letIn, letOut, requireKay, tries } from "@/lib/studio/session";
-import { BRAND_SIDES, CLOSE, marksOf, onSide, sameMark, SOON, SPOTS, slug, toMark, unused, type BrandSide, type Catalogue, type FilmSet, type Hero, type Photo, type Shoot, type Soon, type Video, type Watermark } from "@/lib/studio/types";
+import { BRAND_SIDES, CLOSE, CREDIT_FIELDS, HERO_PLAY, heroOrder, onSide, marksOf, sameMark, SAX, SOON, SPOTS, slug, toMark, unused, type BrandSide, type Catalogue, type CreditField, type Credits, type FilmSet, type Hero, type HeroPlay, type Photo, type Shoot, type Soon, type Video, type Watermark } from "@/lib/studio/types";
 import { WORK_TAG } from "@/lib/work";
 
 /*
@@ -139,6 +139,23 @@ export const saveShoot = async (id: string, patch: Partial<Shoot>) =>
     });
     if (clean.title === "") throw new Say("A shoot needs a name.");
     Object.assign(s, clean);
+  });
+
+// one of the credits shown with a shoot's videos. Empty, or null, takes it off
+export const creditShoot = async (id: string, field: CreditField, value: string | null) =>
+  edit((list) => {
+    if (!CREDIT_FIELDS.some(([f]) => f === field)) throw new Say("That isn't one of the credits.");
+    const s = shootOf(list, id);
+    const said = String(value ?? "")
+      .split("\n")
+      .map((l) => l.replace(/\s+/g, " ").trim())
+      .filter(Boolean)
+      .join("\n")
+      .slice(0, 600);
+    const credits: Credits = { ...s.credits };
+    if (said) credits[field] = said;
+    else delete credits[field];
+    s.credits = Object.keys(credits).length ? credits : undefined;
   });
 
 export const moveShoot = async (id: string, before: string | null) => edit((list) => place(list.shoots, id, before));
@@ -329,23 +346,37 @@ const heroOf = (list: Catalogue, id: string): Hero => {
 };
 const part = (x: unknown, least = 0) => Math.min(1, Math.max(least, Number(x) || 0));
 
-// opens on this one, as Kay has placed it; null: the one with the sax
-export const showHero = async (id: string | null, how?: Pick<Hero, "face" | "close" | "alt">) =>
+// where his face is in it, how close to go, and what is in it
+export const placeHero = async (id: string, how: Pick<Hero, "face" | "close" | "alt">) =>
   edit((list) => {
-    if (id && how)
-      Object.assign(heroOf(list, id), {
-        face: { x: part(how.face.x), y: part(how.face.y), w: part(how.face.w, 0.01) },
-        close: Math.min(CLOSE[1], Math.max(CLOSE[0], Number(how.close) || 1)),
-        alt: words(how.alt, 300),
-      });
-    list.hero = id && heroOf(list, id).id;
+    Object.assign(heroOf(list, id), {
+      face: { x: part(how.face.x), y: part(how.face.y), w: part(how.face.w, 0.01) },
+      close: Math.min(CLOSE[1], Math.max(CLOSE[0], Number(how.close) || 1)),
+      alt: words(how.alt, 300),
+    });
+  });
+
+// the order the site goes through them, and how: in that order, at random, or only the first
+const arranged = (list: Catalogue, order: string[]) => {
+  const all = heroOrder(list);
+  const kept = order.filter((id, i) => all.includes(id) && order.indexOf(id) === i);
+  list.heroOrder = [...kept, ...all.filter((id) => !kept.includes(id))];
+  list.hero = list.heroOrder[0] === SAX ? null : list.heroOrder[0]; // what the site read before the order
+};
+// play: null leaves it as it is (not chosen yet, or unchanged)
+export const arrangeHeroes = async (order: string[], play: HeroPlay | null) =>
+  edit((list) => {
+    if (play !== null && !HERO_PLAY.includes(play)) throw new Say("Choose how it goes through them first.");
+    arranged(list, Array.isArray(order) ? order.map(String) : []);
+    if (play) list.heroPlay = play;
   });
 
 export const dropHero = async (id: string) =>
   quietly((list) => {
-    if (list.hero === id) throw new Say("That one is in use. Use another first.");
+    if (heroOrder(list)[0] === id) throw new Say("That one is first. Put another first, then remove it.");
     const h = heroOf(list, id);
     list.heroes = list.heroes?.filter((x) => x.id !== id);
+    arranged(list, heroOrder(list));
     retire(list, { key: h.key, w: h.w, original: h.original });
   });
 

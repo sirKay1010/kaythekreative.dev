@@ -419,6 +419,7 @@ export type Shot = {
   alt?: string;
   colour?: string; // its average, until it has loaded
   from?: number; // the second a video's loop starts at, as it floats by on a pill
+  seconds?: number; // how long a video is
   pick?: boolean; // circled in the studio: on the wall before an album is chosen
   shoot?: string; // the shoot a video belongs to (?shoot=vintage)
   other?: Link; // the same shoot's other half: "See the photos"
@@ -446,7 +447,7 @@ export type Work = {
   moving: boolean; // its shots play: a play mark on each
   sets: WorkSet[];
   shots: Shot[];
-  shoots?: { id: string; title: string }[]; // the shoots its videos come from
+  shoots?: { id: string; title: string; year?: number; credits?: Partial<Record<string, string>> }[]; // the shoots its videos come from, and who made them (the studio's credits)
 };
 
 // PLACEHOLDER: every shot and set below is a stand-in. The real ones come from the studio

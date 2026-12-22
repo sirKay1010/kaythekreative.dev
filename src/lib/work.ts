@@ -1,10 +1,12 @@
+import { readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
 import { unstable_cache } from "next/cache";
 import type { HeroPhoto } from "@/components/kreative/HeroPicture";
 import { kreativeHero, kreativeHome, kreativeWork, storyPictures, storyPills, storySoon, type Shot, type Work, type WorkSet } from "./content";
 import { coverOf } from "@/components/kreative/pictures";
 import { readList } from "./studio/catalogue";
 import { HOME, stored } from "./studio/r2";
-import { alive, logoSrc, onSide, photoSrc, stillSrc, type Catalogue, type Hero, type Photo, type Shoot, type Video } from "./studio/types";
+import { alive, heroOrder, logoSrc, onSide, photoSrc, SAX, stillSrc, type Catalogue, type Hero, type HeroPlay, type Photo, type Shoot, type Video } from "./studio/types";
 
 /*
  * The work the kreative pages show, from what Kay has put on the site in the studio. The words
@@ -18,13 +20,45 @@ import { alive, logoSrc, onSide, photoSrc, stillSrc, type Catalogue, type Hero, 
 const which = process.env.VERCEL_ENV === "production" ? "live" : "draft";
 export const WORK_TAG = "work";
 const kept = unstable_cache(() => readList(which), ["work", HOME, which], { tags: [WORK_TAG], revalidate: 300 });
-const read = process.env.NODE_ENV === "development" ? () => readList(which) : kept; // in dev, an import shows at once
+const dev = process.env.NODE_ENV === "development";
+const read = dev ? () => readList(which) : kept; // in dev, an import shows at once
+
+/*
+ * The last list that came through, for when the store can't be reached a while (a dropped line, an
+ * address that won't look up). The pages show that rather than break. On a computer running the site
+ * it is kept on disk too (.next/cache, never in git), so it is there after a restart, and a page
+ * waits a few seconds at most before showing it while the store is asked again behind it. Live, it
+ * only stands in for an error: a slow answer is still waited for, so a publish always shows.
+ */
+let last: Catalogue | null = null;
+const copy = dev ? path.join(process.cwd(), ".next", "cache", `work-${HOME.replace(/[^\w-]/g, "-")}-${which}.json`) : null;
+
+async function fresh(): Promise<Catalogue> {
+  const c = await read();
+  last = c;
+  if (copy) await writeFile(copy, JSON.stringify(c)).catch(() => {});
+  return c;
+}
+
+const lastOne = (why: unknown) => {
+  console.warn(`The studio's list couldn't be read (${why instanceof Error ? (why.cause as Error)?.message || why.message : why}), so the pages show the last one that came through.`);
+  return last;
+};
 
 async function list(): Promise<Catalogue | null> {
   if (!stored()) return null; // no keys (a pull request's check): the stand-ins
+  if (!last && copy) last = await readFile(copy, "utf8").then((t) => JSON.parse(t) as Catalogue, () => null);
+  const asked = fresh();
+  if (dev && last) {
+    asked.catch(() => {}); // still trying behind the page; an error then changes nothing
+    const slow = new Promise<"slow">((done) => setTimeout(done, 4000, "slow"));
+    const got = await Promise.race([asked.catch((e: unknown) => e), slow]);
+    return got === "slow" || got instanceof Error ? lastOne(got === "slow" ? "no answer yet" : got) : (got as Catalogue);
+  }
   try {
-    return await read();
+    return await asked;
   } catch (e) {
+    if (last) return lastOne(e);
     // a build shouldn't fail over it; on a live page the error leaves the last good one up
     if (process.env.NEXT_PHASE !== "phase-production-build") throw e;
     console.error("The work could not be read, so this build starts with the stand-ins.", e);
@@ -69,6 +103,7 @@ const videoShot = (v: Video, s: Shoot): Shot => ({
   w: v.poster?.w ?? v.w,
   video: `mux:${v.playback}`,
   from: loopFrom(v),
+  seconds: Math.round(v.seconds),
 });
 
 // one from each shoot in turn, so the first wall people see isn't all of one day
@@ -110,7 +145,7 @@ function filmmaking(words: Work, c: Catalogue): Work {
   return {
     ...words,
     sets: [...soon, ...c.sets.filter((f) => shots.some((s) => s.set === f.id))],
-    shoots: shoots.map((s) => ({ id: s.id, title: s.title })),
+    shoots: shoots.map((s) => ({ id: s.id, title: s.title, year: s.year, credits: s.credits })),
     shots,
   };
 }
@@ -144,12 +179,18 @@ export function forStory(work: Work[]): Work[] {
 
 // the photo of Kay the kreative side opens on: the one chosen in the studio, or the one with the sax
 export const heroPhoto = (h: Hero): HeroPhoto => ({ src: photoSrc(h.key), w: h.w, h: h.h, alt: h.alt || "Kay", cut: h.cut, face: [h.face.x, h.face.y, h.face.w], close: h.close, tone: h.cut ? undefined : h.tone });
-// every photo on the studio's Hero page, the sax among them: the one chosen first, as the page opens on it
-export async function getHeroes(): Promise<HeroPhoto[]> {
+// the photos on the studio's Hero page, the sax among them, in Kay's order, and how to go through them.
+// The page opens on the first: at random, a different first each time the page is made again (at
+// most every five minutes, and on Publish), as the first photo is part of the page itself
+export async function getHeroes(): Promise<{ photos: HeroPhoto[]; play: HeroPlay }> {
   const c = await list();
-  const mine = c?.heroes ?? [];
-  const first = mine.find((x) => x.id === c?.hero);
-  return first ? [heroPhoto(first), ...mine.filter((x) => x !== first).map(heroPhoto), kreativeHero.photo] : [kreativeHero.photo, ...mine.map(heroPhoto)];
+  if (!c) return { photos: [kreativeHero.photo], play: "one" };
+  const play = c.heroPlay ?? "random"; // not chosen yet: the rest in a new order, but always opening on the first
+  const mine = new Map((c.heroes ?? []).map((h) => [h.id, h]));
+  const photos = heroOrder(c).map((id) => (id === SAX ? kreativeHero.photo : heroPhoto(mine.get(id)!)));
+  if (play === "one") return { photos: photos.slice(0, 1), play };
+  if (c.heroPlay === "random") photos.unshift(...photos.splice(Math.floor(Math.random() * photos.length), 1));
+  return { photos, play };
 }
 
 /* The logos of who Kay has worked with, for one side of the site: those he has put on it, with a logo, in his order */
@@ -160,3 +201,4 @@ export async function getBrands(side: "engineer" | "kreative"): Promise<SiteBran
     b.shown && b.logo && onSide(b, side) ? [{ id: b.id, name: b.name, tone: logoSrc(b.logo.key, "tone"), colour: logoSrc(b.logo.key, "colour"), ground: b.logo.ground, w: b.logo.w, h: b.logo.h }] : [],
   );
 }
+

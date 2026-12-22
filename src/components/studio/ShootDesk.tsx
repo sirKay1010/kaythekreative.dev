@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { removeShoot, saveShoot } from "@/app/studio/actions";
 import type { FilmSet, Shoot } from "@/lib/studio/types";
+import CreditFields from "./CreditFields";
 import { useDesk } from "./Desk";
 import { Files, Light, PHOTOS, Sure, Words } from "./fields";
 import PhotoSheet from "./PhotoSheet";
@@ -105,6 +106,14 @@ export default function ShootDesk({ shoot: s, sets, binned }: { shoot: Shoot; se
         </div>
         {s.videos.length ? <VideoCards shoot={s.id} videos={s.videos} sets={sets} /> : <Empty>No videos yet. Drop one here, or add it.</Empty>}
       </section>
+
+      {s.videos.length > 0 && (
+        <section className="mt-16">
+          <h2 className="type-kre-h2">Credits</h2>
+          <p className="mb-6 mt-1 text-sm text-kre-dim">Shown around its videos on the filmmaking page. One left empty doesn&apos;t show.</p>
+          <CreditFields key={s.id} shoot={s.id} credits={s.credits} />
+        </section>
+      )}
 
       {!s.photos.length && !s.videos.length && !binned && (
         <div className="mt-16">
