@@ -27,8 +27,6 @@
   .filmstrip::before { top: 6px; }
   .filmstrip::after { bottom: 6px; }
 
-  .loupe-in { animation: loupe-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
-
   /* the viewfinder */
   .vf-rec { animation: rec 1.4s steps(2, jump-none) infinite; }
   .vf-needle { animation: meter 5s ease-in-out infinite alternate; }
@@ -235,9 +233,6 @@
   .shutter[data-shut] .iris { transform: rotate(75deg) scale(0.03); transition-duration: 0.2s; }
 }
 
-@keyframes loupe-in {
-  from { opacity: 0; transform: scale(1.04); filter: blur(8px); }
-}
 @keyframes rec {
   to { opacity: 0.15; }
 }
@@ -291,4 +286,140 @@ html:active-view-transition-type(lift) header {
     animation-duration: 0s !important;
     animation-delay: 0s !important;
   }
+}
+
+/* ---------- The work pages ---------- */
+@layer components {
+  /* Filmmaking, an orbit: the set's clips float on a turning sphere (Orbit.tsx places them), and one
+     chosen comes to the middle, the rest gone soft behind it, its details either side */
+  .orbit-ring { opacity: 0; transition: opacity 0.8s, filter 0.6s var(--ease-out-soft); }
+  .orbit-stage[data-ready] .orbit-ring { opacity: 1; }
+  .orbit-stage[data-ready] .orbit-ring[data-soft] { opacity: 0.75; filter: blur(12px); }
+  .orbit-card { will-change: transform, opacity; cursor: pointer; outline: none; }
+  .orbit-pop { transition: box-shadow 0.25s; animation: orbit-pop 0.6s calc(var(--i, 0) * 28ms) cubic-bezier(0.3, 0.7, 0.4, 1) backwards; }
+  .orbit-card:is(:hover, :focus-visible) .orbit-pop { box-shadow: 0 0 0 1.5px var(--color-kre-gold), 0 14px 40px -12px rgb(0 0 0 / 0.6); }
+  /* another set chosen: these shrink away, a little after one another, and the new ones pop up (above) */
+  .orbit-ring[data-swap] .orbit-pop { animation: orbit-out 0.24s calc(var(--i, 0) * 8ms) ease-in forwards; }
+  .orbit-card[data-out] { visibility: hidden; }
+  .orbit-list { mask-image: linear-gradient(#000 calc(100% - 3rem), transparent); padding-bottom: 3rem; scrollbar-width: thin; }
+  /* the film page fits the screen: nothing of the page scrolls, only the list and an open clip's details */
+  html:has(.orbit-page) { overflow: hidden; overscroll-behavior: none; }
+  .orbit-fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 0.35s var(--ease-out-soft); }
+  .orbit-fold[data-shut] { grid-template-rows: 0fr; }
+  .orbit-fold > div { min-height: 0; overflow: hidden; }
+  .orbit-chev { transition: rotate 0.25s var(--ease-out-soft); }
+  [aria-expanded="false"] .orbit-chev { rotate: -90deg; }
+  /* an opened set's shoots come in one after another */
+  .orbit-fold:not([data-shut]) .orbit-shoot { animation: orbit-shoot 0.4s calc(0.08s + var(--n, 0) * 30ms) var(--ease-out-soft) backwards; }
+  .orbit-shoots-row { animation: orbit-shoot 0.35s var(--ease-out-soft); }
+  .orbit-thumb { opacity: 0.55; transition: opacity 0.2s; }
+  .orbit-thumb:is(:hover, :focus-visible, [aria-current]) { opacity: 1; }
+
+  /* the one in the middle. A phone: it fills the screen, the picture first and the details under it */
+  .orbit-focus-grid { display: grid; justify-items: center; align-content: start; gap: 1.75rem; padding: 4rem 1rem 3rem; min-height: 100%; }
+  .orbit-screen { order: -1; width: 100%; }
+  .orbit-player { width: min(100%, 72svh * var(--r)); aspect-ratio: var(--r); }
+  .orbit-detail { width: 100%; max-width: 32rem; }
+  .orbit-credits, .orbit-side { display: grid; align-content: start; gap: 1.75rem; }
+  .orbit-credit { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); column-gap: 1.25rem; padding-block: 0.2rem; break-inside: avoid; }
+  .orbit-detail { animation: orbit-detail 0.6s 0.25s var(--ease-out-soft) both; }
+  .orbit-credits { animation-delay: 0.35s; }
+  [data-leaving] .orbit-detail { animation: orbit-leave 0.2s both; }
+  @media (min-width: 1024px) {
+    .orbit-stage { container-type: size; }
+    .orbit-focus { background: radial-gradient(60% 70% at 50% 50%, color-mix(in srgb, var(--color-kre-bg) 55%, transparent), color-mix(in srgb, var(--color-kre-bg) 20%, transparent)); }
+    /* upright: the shoot and Kay's part on the left, low; the crew and the kit on the right, high */
+    .orbit-focus-grid { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; column-gap: clamp(1.5rem, 3cqw, 3.5rem); padding: 3.25rem 0 1rem; height: 100%; min-height: 0; }
+    .orbit-screen { order: 0; width: auto; justify-content: center; }
+    .orbit-player { width: min(42cqw, (100cqh - 7.5rem - var(--strip, 0rem)) * var(--r)); }
+    .orbit-about { justify-self: end; align-self: end; max-width: 19rem; padding-bottom: 3.5rem; }
+    .orbit-credits { justify-self: start; align-self: start; max-width: 21rem; padding-top: 1.5rem; }
+    /* wide: the picture across the top, the details in a row under it */
+    .orbit-focus:has([data-wide]) { mask-image: linear-gradient(#000 calc(100% - 2.5rem), transparent); }
+    .orbit-focus-grid[data-wide] { grid-template-columns: minmax(0, 1fr) fit-content(58%); padding-bottom: 2.5rem; grid-template-rows: auto auto; align-content: start; row-gap: 1.5rem; column-gap: 3rem; }
+    [data-wide] .orbit-screen { order: -1; grid-column: 1 / -1; }
+    [data-wide] .orbit-player { width: min(100cqw - 4rem, max(100cqh - var(--below, 15rem) - 9rem - var(--strip, 0rem), 46cqh) * var(--r)); }
+    [data-wide] .orbit-detail { max-width: none; justify-self: stretch; }
+    [data-wide] .orbit-about { align-self: start; padding-bottom: 0; }
+    /* the crew, then the kit and the slate, side by side; a long crew in two columns, each name under its role */
+    [data-wide] .orbit-credits { display: flex; align-items: flex-start; gap: 2.5rem; padding-top: 0; }
+    [data-wide] .orbit-credits > * { flex: 1 1 0; min-width: 0; }
+    [data-wide] .orbit-credits > .orbit-side { flex: 0 0 auto; max-width: 20rem; }
+    [data-wide] .orbit-crew[data-many] { columns: 2; column-gap: 2rem; }
+    [data-wide] .orbit-crew[data-many] .orbit-credit { grid-template-columns: minmax(0, 1fr); padding-block: 0 0.55rem; font-size: 14px; }
+    [data-wide] .orbit-crew[data-many] dt { font-size: 12px; }
+    /* a short, wide screen (a 1366 by 768 laptop): a wide clip on the right, its details beside it */
+    @container (min-aspect-ratio: 19 / 10) {
+      .orbit-focus-grid[data-wide] { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr) auto; align-content: stretch; height: 100%; }
+      [data-wide] .orbit-screen { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+      [data-wide] .orbit-about { grid-column: 1; grid-row: 1; align-self: end; }
+      [data-wide] .orbit-credits { grid-column: 1; grid-row: 2; flex-direction: column; gap: 1.25rem; }
+      [data-wide] .orbit-player { width: min(100cqw - 22rem, (100cqh - 7.5rem - var(--strip, 0rem)) * var(--r)); }
+    }
+  }
+
+  /* Photography as a roll of prints (Reel): the roll's frames on a slowly turning ring, its name in the hub.
+     One pressed comes to the middle as the rest unroll into a strip along the foot */
+  html:has(.reel-page) { overflow: hidden; overscroll-behavior: none; }
+  .reel-print { background: color-mix(in srgb, var(--color-kre-ink) 86%, var(--color-kre-bg)); }
+  [data-theme="light"] .reel-print { background: var(--color-kre-raise); }
+  .reel-ring { pointer-events: none; }
+  .reel-ring[data-gone] { opacity: 0; }
+  .reel-card { visibility: hidden; pointer-events: auto; will-change: transform; cursor: pointer; outline: none; }
+  .reel-ring[data-gone] .reel-card { pointer-events: none; }
+  .reel-pop { box-shadow: 0 8px 22px -10px rgb(0 0 0 / 0.7); transition: box-shadow 0.25s; animation: orbit-pop 0.6s var(--d, 0ms) cubic-bezier(0.3, 0.7, 0.4, 1) backwards; }
+  [data-theme="light"] .reel-pop { box-shadow: 0 8px 22px -12px rgb(60 35 10 / 0.45), 0 0 0 1px rgb(11 13 15 / 0.06); }
+  .reel-card:is(:hover, :focus-visible) .reel-pop { box-shadow: 0 0 0 1.5px var(--color-kre-gold), 0 14px 36px -12px rgb(0 0 0 / 0.6); }
+  .reel-ring[data-swap] .reel-pop { animation: orbit-out 0.24s calc(var(--d, 0ms) / 3) ease-in forwards; }
+  .reel-hub { translate: -50% -50%; transition: opacity 0.3s 0.2s; }
+  .reel-hub-title { animation: orbit-detail 0.5s var(--ease-out-soft) both; }
+  .reel-quiet { transition: opacity 0.3s; }
+  .reel-stage[data-open] :is(.reel-hub, .reel-quiet) { opacity: 0; transition: opacity 0.15s; }
+  .reel-head { animation: orbit-detail 0.5s 0.15s var(--ease-out-soft) both; }
+  .reel-area { container-type: size; }
+  .reel-photo { width: min(100cqw, 100cqh * var(--r)); aspect-ratio: var(--r); }
+  @media (min-width: 768px) { .reel-photo { width: min(100cqw - 7rem, 100cqh * var(--r)); } }
+  /* the strip shows once the prints have landed in it */
+  .reel-strip > li:first-child { margin-left: auto; }
+  .reel-strip > li:last-child { margin-right: auto; }
+  .reel-strip:not([data-shown]) .reel-thumb { opacity: 0; }
+  .reel-strip[data-shown] .reel-thumb:not(:hover, :focus-visible, [aria-current]) { opacity: 0.55; }
+  /* a roll in the list: its prints stacked, the next ones peeking out above the cover, fanning when looked at */
+  .roll-stack { margin-top: 16px; }
+  .roll-back { position: absolute; inset: 0; overflow: hidden; border-radius: 5px; background: var(--color-kre-raise); transform-origin: 50% 0; box-shadow: 0 -2px 8px -3px rgb(0 0 0 / 0.5); transition: translate 0.45s var(--ease-out-soft), rotate 0.45s var(--ease-out-soft), scale 0.45s var(--ease-out-soft), filter 0.3s; }
+  .roll-back[data-d="1"] { translate: 0 -8px; scale: 0.9; filter: brightness(0.72); }
+  .roll-back[data-d="2"] { translate: 0 -15px; scale: 0.8; filter: brightness(0.5); }
+  .roll-front { transition: translate 0.45s var(--ease-out-soft); }
+  .roll-front > span > span:first-child { box-shadow: 0 -3px 10px -4px rgb(0 0 0 / 0.65); }
+  .roll-link:is(:hover, :focus-visible) .roll-back[data-d="1"] { translate: -6px -12px; rotate: -4deg; filter: brightness(0.9); }
+  .roll-link:is(:hover, :focus-visible) .roll-back[data-d="2"] { translate: 7px -20px; rotate: 5deg; filter: brightness(0.75); }
+  .roll-link:is(:hover, :focus-visible) .roll-front { translate: 0 2px; }
+  [data-theme="light"] .roll-back[data-d="1"] { filter: brightness(0.8) saturate(0.8); }
+  [data-theme="light"] .roll-back[data-d="2"] { filter: brightness(0.65) saturate(0.7); }
+  [data-theme="light"] .roll-back { box-shadow: 0 -2px 8px -3px rgb(60 35 10 / 0.35); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .orbit-ring, .orbit-card, .orbit-fold, .orbit-chev { transition: none; }
+    .orbit-detail, .orbit-pop, .orbit-ring[data-swap] .orbit-pop, .orbit-fold .orbit-shoot, .orbit-shoots-row { animation: none; }
+    .reel-pop, .reel-ring[data-swap] .reel-pop, .reel-hub-title, .reel-head { animation: none; }
+    .roll-back, .roll-front { transition: none; }
+  }
+}
+
+@keyframes orbit-pop {
+  0% { scale: 0; filter: blur(10px); }
+  55% { scale: 1.07; filter: blur(0); }
+  100% { scale: 1; filter: blur(0); }
+}
+@keyframes orbit-out {
+  to { scale: 0; filter: blur(6px); }
+}
+@keyframes orbit-shoot {
+  from { opacity: 0; translate: -6px 0; }
+}
+@keyframes orbit-detail {
+  from { opacity: 0; translate: 0 10px; }
+}
+@keyframes orbit-leave {
+  to { opacity: 0; }
 }

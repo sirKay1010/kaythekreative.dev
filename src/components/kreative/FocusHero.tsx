@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { kreativeHero as hero, landingPeek } from "@/lib/content";
+import type { HeroPlay } from "@/lib/studio/types";
 import { Figure, preload, Scene, type HeroPhoto } from "./HeroPicture";
 
 /*
@@ -11,9 +12,10 @@ import { Figure, preload, Scene, type HeroPhoto } from "./HeroPicture";
  * a mat the colour of the page covers whatever of it falls outside the frame.
  *
  * Kay keeps the photos in the studio (HeroPicture.tsx). Cut out of its background, one stands in
- * front of the sun; a whole one fills the frame, its own light in the sun's place. It opens on the one
- * he chose and goes through the rest (Kay's idea): each time, the camera pulls focus off him onto the
- * title, the next comes in soft, and it finds him again. Saving data, it keeps to the first.
+ * front of the sun; a whole one fills the frame, its own light in the sun's place. It goes through them
+ * (Kay's idea) in his order, or at random, or keeps to one, as he says on the studio's Hero page: each
+ * time, the camera pulls focus off him onto the title, the next comes in soft, and it finds him again.
+ * Saving data, it keeps to the first.
  *
  * The focus is real. It looks about, finds Kay, and everything comes up sharp. Now and then it
  * tries the sax (or what is behind Kay, or the K), then comes back. Tap a word of the title, the paragraph or the empty dark to
@@ -51,7 +53,8 @@ const shuffle = <T,>(xs: T[]) => {
   return xs;
 };
 
-export default function FocusHero({ photos }: { photos: HeroPhoto[] }) {
+// play: through them in Kay's order, or on in a new order each time round (the studio's Hero page)
+export default function FocusHero({ photos, play = "random" }: { photos: HeroPhoto[]; play?: HeroPlay }) {
   const [shown, setShown] = useState(0);
   const [pulled, setPulled] = useState(false); // the focus right off, while the photo changes
   const photo = photos[shown];
@@ -265,7 +268,10 @@ export default function FocusHero({ photos }: { photos: HeroPhoto[] }) {
     const wait = (ms: number) => new Promise<"late">((r) => setTimeout(() => r("late"), ms));
     const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     const upcoming = () => {
-      if (!o.next.length) o.next = shuffle(photos.map((_, i) => i).filter((i) => i !== o.at));
+      if (!o.next.length) {
+        const rest = photos.map((_, i) => (o.at + 1 + i) % photos.length).slice(0, -1); // the ones after it, in order
+        o.next = play === "order" ? rest : shuffle(rest);
+      }
       return o.next[0];
     };
     const fetch = (i: number) => {
@@ -311,7 +317,7 @@ export default function FocusHero({ photos }: { photos: HeroPhoto[] }) {
       clearTimeout(timer);
       change.current = async () => false;
     };
-  }, [photos]);
+  }, [photos, play]);
 
   // tap to focus on whatever is under the finger
   const onTap = (e: MouseEvent<HTMLElement>) => {

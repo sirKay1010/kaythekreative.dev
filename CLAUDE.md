@@ -51,9 +51,9 @@ src/app/kreative/            the kreative side, built section by section as Kay 
                               the purple Films place went with it). On the bar they are Stills and Stills in motion (Kay's names, 18
                               December 2026: the second is films, reels, ads and behind the scenes, not only films). Photography's pills are its albums; Filmmaking's are Films,
                               Reels and Brand ads. A pill opens that kind of work's own page ([work]: /kreative/photography,
-                              /kreative/filmmaking) on its set (?set=portraits). Photography is Kay's "Selected frames" from the first
-                              version; filmmaking uses the same wall, two across when it shows only wide films, until Kay says
-                              otherwise. Data in `kreativeWork`, where they live in `kreativeHome`. The story places the pills
+                              /kreative/filmmaking) on its set (?set=portraits). Each page is made for what it holds (Kay asked for
+                              them to differ, 21 December 2026): photography is a ring of prints, filmmaking is an orbit (see
+                              Reel and Orbit below). Data in `kreativeWork`, where they live in `kreativeHome`. The story places the pills
                               itself (two lanes, three to a lane, so up to six, and up to two cards of shoots still to come on top), so sets can be
                               added and renamed in the data. It goes slowly (Kay's call, 18 December 2026: at 9 seconds a place he kept seeing
                               the same few): a place stays 30 seconds, about half a lap, which brings every pill through on a wide
@@ -113,8 +113,8 @@ src/components/kreative/   FocusHero: the viewfinder, a frame inside the page (D
                               (tap to choose). Keep Kay and the order. Copy in `kreativeHero`. The photos are the studio's Hero
                               page's (HeroPicture draws them): one cut out of its background stands in front of the sun, a whole one
                               fills the frame, placed by his face, its edges drawn out to the sides. The one with the sax
-                              (public/kay/kay-sax.webp) is the site's own. It opens on the one Kay chose and goes through them all
-                              (Kay's idea, 18 December 2026): the focus comes off him onto the title (a word of it or all of it, each
+                              (public/kay/kay-sax.webp) is the site's own. It goes through them all (Kay's idea, 18 December 2026),
+                              in his order, at random, or keeps to one, as he sets on the studio's Hero page: the focus comes off him onto the title (a word of it or all of it, each
                               once a round in a new order), stays there a breath as he goes soft and then right out, the next comes
                               in soft, and the camera finds him again. The next is fetched while one shows. Reduced motion and Save-Data keep to the first
                               Booked ("What I'm booked for", `kreativeOffers`): the first version's four cards; a card's letter is
@@ -134,8 +134,40 @@ src/components/kreative/   FocusHero: the viewfinder, a frame inside the page (D
                               with a mouse the arrows show only while it moves on the card).
                               It loops five silent seconds as it floats, and plays on with its sound. Browsers hold sound back until a visitor clicks something, so the card says
                               "Click for sound" until then; on phones the speaker on the card turns it on),
-                              WorkBar (the tracking bar, shared with the work pages), WorkWall (the wall, its sets as pills, a shot
-                              lifting off it to open), Player and stream.ts (a Mux stream: Apple's browsers play it, the rest load
+                              WorkBar (the tracking bar, shared with the work pages).
+                              Reel (photography; Kay's idea, 22 December 2026, from jobenetuk.dev, done its own way). It fits the
+                              screen as the film page does. Down the left the rolls, two by two in a list that scrolls, the pictures
+                              first and the names and numbers small under them (Kay, 22 December 2026): each a little stack of its
+                              prints, three at most, the cover in front and the next two peeking out above it, fanning when looked at
+                              (`RollStack`). Each shoot is a numbered roll ("Roll 03"), the circled ones first as "The picks", the one
+                              being looked at framed as in the logo (`Framed` in pictures.tsx; on phones a bar along the top that opens
+                              a wall of the same stacks). On the right the roll's frames lie as small prints on a ring that turns
+                              slowly, each leaning a little, with room between them and between the rings (`AIR`, `GAP`); a long
+                              roll has more rings, the inner ones turning the other way, as many as make the prints bigger while the
+                              middle keeps room for the roll's name (ovals on a tall phone). Only the print under the pointer lifts,
+                              straightening as it does and keeping inside the frame; the ring rests under the pointer, and the wheel
+                              or a drag spins it. A print pressed: the ring unrolls, every print gliding off it into a strip along the
+                              foot, and the one pressed grows into the middle; arrows, keys, the wheel (a frame a notch), a swipe or
+                              the strip go one after another, and Esc or Close winds it back, the
+                              big one shrinking into its place. Another roll: the prints shrink away and the next roll's pop up, as
+                              on the film page. Drawn straight onto the prints each frame, with no re-render, and only when something moved
+                              Orbit (filmmaking; Kay's idea, 22 December 2026, from alessandroressia.com, simplified). The page fits
+                              the screen and never scrolls (Kay's call; the work pages have no footer, only the works): down the left
+                              the page's heading, then the sets alone (Kay's idea): the one chosen opens with its shoots under it (its
+                              name folds it again), as the orbit's cards shrink away and the new set's pop up, one after another; a
+                              count beside a shoot with more than one clip, no years. The list scrolls in itself (a phone has the sets
+                              as pills along the top, the chosen set's shoots under them). On
+                              the right the set's clips float as stills on a slowly turning sphere, near ones bigger and brighter; it
+                              rests under the pointer, the wheel or a drag turns it, and a card reached by keyboard comes round to the
+                              front. A clip pressed, or a shoot chosen on the left, glides to the middle and plays with its sound, the
+                              camera's corners and REC round it, and the rest of its shoot in a strip under it between the arrows. The
+                              orbit mixes the shoots, but stepping goes shoot by shoot, so a series plays in its order. The rest go
+                              soft behind (blurred, still turning slowly), and around it are its details: the shoot and Kay's role on one side, the crew, the kit and a slate on the other (upright clips),
+                              or in a row under it (wide ones, the picture sized to leave them room; on a short, wide screen beside it). The details are the studio's
+                              Credits for that shoot, and one left empty doesn't show. Esc, Close or a press on the soft ones send it
+                              back to its place in the orbit. On a phone it fills the screen, the picture first. Nothing streams
+                              until a clip is open, and one video element is kept and reloaded, so the next plays with its
+                              sound. Player (the studio's) and stream.ts (a Mux stream: Apple's browsers play it, the rest load
                               hls.js when one is needed. Never hls.js/light: Mux sends the sound apart, and that one plays it silently), pictures.tsx (shared: a shot or its stand-in, the play mark, and a pill's
                               square, which shows its set's first picture once there is one). The pills glide from the story to the
                               page with React's ViewTransition (styles in src/app/kreative/wip.css)
@@ -180,13 +212,22 @@ Kay's brand brief and logo kit (December 2026) are the source; see the memory no
 - **A shoot** holds its photos and its videos together, so the site links them: an album says "Watch the video", a video says "See the photos". Its id is its file name and address and never changes; its **title is what people read, and Kay renames it by typing on it**. Photography's pills are the shoots; filmmaking's are the film sets (Films, Reels, Brand ads, Behind the scenes), edited under Film.
 - **Coming soon** is a section of its own beside On the site and Put away (Kay's call, 18 December 2026: it is for new shoots still to come, not a label for ones already there, so an ordinary shoot's page doesn't offer it). Kay names a new shoot there and picks Stills, Stills in motion or both (`addSoon`, `Soon.tsx`), and a card for it floats through My kreative place: "Kreativity in progress" in small, saying "Coming soon". Its photos and videos can go in while it waits, and none show anywhere until "It's ready, show it"; the work pages leave it out. The first two on each side show (`storySoon`), on top of the six sets.
 - **Never send `undefined` to a studio action** to clear something: React leaves the field out on the way to the server and nothing changes. Send `null`.
-- **Circled** frames are the Selected frames wall, shown before an album is chosen. The first six shoots with photos drift through My kreative place; past eight, the photography page folds the rest behind "All 24".
+- **Credits** (`Shoot.credits`, `CREDIT_FIELDS` in types.ts; the Credits panel under a shoot's videos): Kay's role, the client,
+  the crew, the cast, the location, the camera and kit (one a line), more credits ("Styling: Ada", one a line) and a line about
+  it. Shown around the shoot's videos on the filmmaking page. Kay types them: never make any up.
+- **Circled** frames are "The picks", the first roll on the photography page. The first six shoots with photos drift through My kreative place.
 - **Draft and live.** Changes save to a draft (`studio/draft.json` in the private bucket). Localhost and the preview site show the draft. kaythekreative.dev shows `studio/live.json`, which only Publish writes (each one is also kept in `studio/history`). Publishing is Kay's to do, or with his yes: it changes what the live site shows, once the studio's code is on `main` (until then the live site doesn't read the list).
 - **Blur and watermark** are made into the public pictures and videos, never laid over by the page, and always from the clean original, so either can be changed or taken off (`remake.ts`, through the `/studio/again` route). A blur is boxes in parts of the photo (`Photo.blurs`), photos only. Kay keeps as many watermarks as he likes (`list.watermarks`, at `/studio/watermark`), each with its own place, size and strength, and one is in use for the whole site (`list.watermark`). A change to one gives it a new id, and anything whose `mark` isn't the id in use still has to be made again (`toMark`). Publish is refused until none is left. On videos it is a Mux overlay, and changing it makes a new copy of the video, so its playback address changes.
-- **Hero** (`/studio/hero-photo`) keeps the photos of Kay the kreative side goes through (`list.heroes`), and the one it
-  opens on (`list.hero`). He puts a square on his face and says how close. They carry no watermark. A see-through PNG counts as cut out.
+- **Hero** (`/studio/hero-photo`) keeps the photos of Kay the kreative side goes through (`list.heroes`). He drags them into order
+  (`list.heroOrder`, the sax among them as "sax"; `heroOrder()` in types.ts) and picks how the site goes through them (`list.heroPlay`):
+  in his order from the first, at random, or just the first (Kay's ask, 21 December 2026). At random the page opens on a different one
+  each time it is made again (at most every five minutes, and on Publish), as the first photo is part of the page. `list.hero` is kept
+  as the first, for the site as it was. He puts a square on his face and says how close. They carry no watermark. A see-through PNG counts as cut out.
 - **Deleting for good** is from the bin, one at a time, a shoot's lot, or the whole bin (`emptyBin`, a few at a time, up to 120 a press). It takes them out of R2 and Mux, so it can't be undone, and it holds back anything the live site still shows until a publish. "Tick all" on a shoot's photos bins a whole shoot's photos at once.
 - What a remake replaces goes on `list.old` and is cleared by `clearOld` (when the studio opens, through `/studio/tidy`) after ten minutes, once neither the draft nor the live list shows it.
+- **When the store can't be reached** (a dropped line, an address that won't look up), the kreative pages show the last list that came
+  through rather than break (`work.ts`). On a computer running the site it is kept in `.next/cache` too, and a page waits 4 seconds at
+  most for the store before showing it. Live, it only stands in for an error. The studio itself still needs the store.
 - **One set of stores.** Localhost, the preview and the live site share the same buckets and Mux environment, so a test upload on localhost is a real one. To test, run a build with `STUDIO_HOME=<a test name>`: it keeps a list of its own, apart from Kay's. Clear up after testing, and never touch what isn't a test.
 - Originals are in the private bucket. The public one has WebP sizes only (160, 480, 960, 1600, 2400 wide), with camera details such as location stripped, at addresses nobody can guess.
 - Uploads go from the browser straight to the stores. The private bucket's CORS only allows kaythekreative.dev, next.kaythekreative.dev and localhost:3000, so uploads don't work from another port.
@@ -223,7 +264,6 @@ Live at `/kreative` since 18 December 2026, when Kay had "Kreativity in progress
 
 - The viewfinder hero (Kay in a framed viewfinder with a low sun behind him, "Kreative with a K." at the top), then "My kreative place" with the floating pills and a tracking bar (Stills, Stills in motion). A pill opens that kind's own page. Then "What I'm booked for" and the call sheet.
 - The drafts before it (`/kreative/first`, `/kreative/shoot-day`) were deleted in December 2026. They are in git, up to `aae3164`; "Kreativity in progress" is in git up to `cba32e9`.
-- Still to settle: whether filmmaking keeps the photography page's layout.
 
 ## The old site
 
@@ -239,7 +279,7 @@ Live at `/kreative` since 18 December 2026, when Kay had "Kreativity in progress
 
 ## Next up
 
-1. The kreative side's last stand-ins (see "Placeholders waiting on Kay"), and the filmmaking page's layout.
+1. The kreative side's last stand-ins (see "Placeholders waiting on Kay").
 2. **Kay Wrapped 2026:** a tap-through, story-style year in review in the Spotify style.
 
 ## Branches
