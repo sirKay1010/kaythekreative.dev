@@ -26,10 +26,10 @@ export default function LogoStrip({ brands, title, side }: { brands: SiteBrand[]
       <div className="logo-strip-window mt-7 overflow-hidden md:mt-8" style={{ "--strip": `${sets * n * PER}s` } as CSSProperties}>
         <ul className="logo-strip-track flex items-center">
           {[...half, ...half].map((b, i) => {
-            const size = logoSize(b.w, b.h, 0.9);
+            const size = logoSize(b.w, b.h, 1.2); // big enough that a logo's small lettering reads (Kay, 22 December 2026)
             const copy = i >= n; // the first set is the list; the rest repeat it for the eye only
             return (
-              <li key={i} aria-hidden={copy || undefined} className="logo-strip-item shrink-0 px-7 md:px-10">
+              <li key={i} aria-hidden={copy || undefined} className="logo-strip-item shrink-0 px-8 md:px-11">
                 {/* eslint-disable-next-line @next/next/no-img-element -- made at its size already, in the store */}
                 <img src={b.tone} alt={copy ? "" : b.name} width={b.w} height={b.h} loading="lazy" decoding="async" className="logo-tone h-auto max-w-none" style={{ width: size.width }} />
               </li>

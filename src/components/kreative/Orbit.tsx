@@ -548,7 +548,8 @@ export default function Orbit({ work, more, set: askedSet = null, shoot: askedSh
       {/* ---------- the orbit, and the one in the middle ---------- */}
       <div
         ref={stage}
-        className="orbit-stage relative min-h-0 touch-pan-y select-none overflow-hidden overscroll-contain lg:col-start-2 lg:row-span-3 lg:row-start-1"
+        className="orbit-stage relative min-h-0 touch-pan-y select-none overflow-hidden overscroll-contain lg:isolate lg:col-start-2 lg:row-span-3 lg:row-start-1"
+        data-cursor="Scroll or drag"
         onPointerDown={onDown}
         onPointerMove={onMove}
         onPointerUp={onUp}
@@ -579,6 +580,7 @@ export default function Orbit({ work, more, set: askedSet = null, shoot: askedSh
                 onBlur={() => setCaption(null)}
                 onClick={(e: MouseEvent<HTMLButtonElement>) => (m.current.dragged ? (m.current.dragged = false) : pick(c, e.currentTarget))}
                 className="orbit-card absolute left-0 top-0 origin-center"
+                data-cursor="Play"
                 style={{ width: bw, height: bh, "--i": i } as CSSProperties}
               >
                 <span className="orbit-pop absolute inset-0 overflow-hidden rounded-[3px] bg-kre-raise shadow-[0_12px_40px_-12px_rgb(0_0_0/0.6)]">
@@ -614,6 +616,7 @@ export default function Orbit({ work, more, set: askedSet = null, shoot: askedSh
         <div
           className={`orbit-focus z-[200] overflow-y-auto overscroll-contain max-lg:fixed max-lg:inset-0 max-lg:bg-kre-bg/70 max-lg:backdrop-blur-xl lg:absolute lg:inset-0 ${open ? "" : "pointer-events-none invisible"}`}
           role="dialog"
+          data-cursor="Close"
           aria-label={shot ? `${shoot?.title ?? shot.title}, ${shot.title}` : undefined}
           onClick={(e) => (e.target === e.currentTarget || (e.target as HTMLElement).dataset.backdrop !== undefined) && close()}
         >
@@ -630,7 +633,7 @@ export default function Orbit({ work, more, set: askedSet = null, shoot: askedSh
             data-leaving={leaving || undefined}
           >
             {/* the shoot, and Kay's part in it */}
-            <div key={`a${shot?.id}`} className="orbit-about orbit-detail">
+            <div key={`a${shot?.id}`} className="orbit-about orbit-detail" data-cursor="">
               {shot && (
                 <>
                   <p className="type-label text-kre-dim">
@@ -662,7 +665,7 @@ export default function Orbit({ work, more, set: askedSet = null, shoot: askedSh
             </div>
 
             {/* the screen, with the camera's marks */}
-            <div className="orbit-screen flex flex-col items-center gap-3">
+            <div className="orbit-screen flex flex-col items-center gap-3" data-cursor="">
               <div
                 ref={player}
                 className="orbit-player relative overflow-hidden rounded-[4px] bg-black shadow-[0_40px_90px_-30px_rgb(0_0_0/0.8)]"
@@ -685,6 +688,7 @@ export default function Orbit({ work, more, set: askedSet = null, shoot: askedSh
                   ref={playButton}
                   type="button"
                   aria-label={rolling ? "Pause" : "Play"}
+                  data-cursor={rolling ? "Pause" : "Play"}
                   onClick={() => (rolling ? video.current?.pause() : shot && roll(shot))}
                   className="absolute inset-0 z-10 cursor-pointer"
                 />
@@ -759,7 +763,7 @@ export default function Orbit({ work, more, set: askedSet = null, shoot: askedSh
             </div>
 
             {/* who made it, with what, and the slate */}
-            <div key={`c${shot?.id}`} className="orbit-credits orbit-detail">
+            <div key={`c${shot?.id}`} className="orbit-credits orbit-detail" data-cursor="">
               {crew.length > 0 && (
                 <section>
                   <h3 className="type-label text-kre-dim">Credits</h3>

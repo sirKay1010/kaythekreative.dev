@@ -57,7 +57,7 @@ export default function Booked() {
               </p>
               <h3 className="relative mt-4 type-kre-h2">
                 {/* the whole card is the link */}
-                <a href="#call-sheet" onClick={() => booking.fromCard(o.code)} aria-label={`${o.title}: put it on the call sheet`} className="rounded outline-offset-8 after:absolute after:-inset-x-10 after:-bottom-96 after:-top-40 after:z-10">
+                <a href="#call-sheet" onClick={() => booking.fromCard(o.code)} aria-label={`${o.title}: put it on the call sheet`} data-cursor="Book this" className="rounded outline-offset-8 after:absolute after:-inset-x-10 after:-bottom-96 after:-top-40 after:z-10">
                   {o.title}
                 </a>
               </h3>
