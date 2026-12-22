@@ -437,6 +437,7 @@ export const storyPictures = 10;
 export type Work = {
   slug: string;
   name: string; // on the tracking bar
+  kind: string; // and small beside it, what it is plainly
   open: string; // the button that opens the page
   heading: string; // at the top of the page
   title: string; // a mood, not a claim about a shoot
@@ -459,6 +460,7 @@ export const kreativeWork: Work[] = [
   {
     slug: "photography",
     name: "Stills",
+    kind: "Photography",
     open: "See the photography",
     heading: "Selected frames",
     title: "Golden Hour",
@@ -497,6 +499,7 @@ export const kreativeWork: Work[] = [
   {
     slug: "filmmaking",
     name: "Stills in motion",
+    kind: "Filmmaking",
     open: "See the filmmaking",
     heading: "Selected cuts",
     title: "Rolling",

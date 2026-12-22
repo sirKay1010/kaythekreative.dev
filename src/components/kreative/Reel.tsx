@@ -567,6 +567,7 @@ export default function Reel({ work, more, set: asked = null, open: askedOpen = 
       <div
         ref={stage}
         className="reel-stage relative min-h-0 touch-none select-none overflow-hidden lg:isolate lg:col-start-2 lg:row-span-3 lg:row-start-1"
+        data-cursor="Scroll or drag"
         data-open={open ? "" : undefined}
         onPointerDown={onDown}
         onPointerMove={onMove}
@@ -576,7 +577,7 @@ export default function Reel({ work, more, set: asked = null, open: askedOpen = 
       >
         {/* the hub: the roll's name, in the middle of its ring */}
         {roll && hub > 70 && (
-          <div className="reel-hub pointer-events-none absolute grid justify-items-center text-center" style={{ left: geo.cx, top: geo.cy, width: Math.min(hub * 2, 300) }}>
+          <div data-cursor="" className="reel-hub pointer-events-none absolute grid justify-items-center text-center" style={{ left: geo.cx, top: geo.cy, width: Math.min(hub * 2, 300) }}>
             <p className="type-label text-kre-gold">{rollName(roll)}</p>
             <h2 key={roll.id} className="reel-hub-title mt-2 font-serif text-[clamp(22px,2.3vw,32px)] italic leading-[1.1]">
               {roll.title}
@@ -617,6 +618,7 @@ export default function Reel({ work, more, set: asked = null, open: askedOpen = 
                 }}
                 onClick={(e: MouseEvent<HTMLButtonElement>) => (m.current.dragged ? (m.current.dragged = false) : pick(i, e.currentTarget))}
                 className="reel-card absolute left-0 top-0 origin-center"
+                data-cursor="View"
                 style={{ width: bw, height: bh, "--d": `${Math.round(i * Math.min(28, 900 / frames.length))}ms` } as CSSProperties}
               >
                 <span className="reel-pop reel-print absolute inset-0 rounded-[2px] p-[3px]">
@@ -645,7 +647,7 @@ export default function Reel({ work, more, set: asked = null, open: askedOpen = 
 
         {/* ---------- open: the print in the middle, the roll along the foot ---------- */}
         {shot && roll && (
-          <div className="reel-view z-[200] flex flex-col max-lg:fixed max-lg:inset-0 max-lg:bg-kre-bg max-lg:px-4 max-lg:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-lg:pt-4 lg:absolute lg:inset-0" role="dialog" aria-label={`${roll.title}, frame ${k + 1} of ${frames.length}`}>
+          <div className="reel-view z-[200] flex flex-col max-lg:fixed max-lg:inset-0 max-lg:bg-kre-bg max-lg:px-4 max-lg:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-lg:pt-4 lg:absolute lg:inset-0" role="dialog" data-cursor="" aria-label={`${roll.title}, frame ${k + 1} of ${frames.length}`}>
             <div className="reel-head flex items-center justify-between gap-6 pb-3">
               <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1">
                 <h2 className="truncate font-serif text-[26px] italic leading-tight">{roll.title}</h2>
@@ -679,8 +681,8 @@ export default function Reel({ work, more, set: asked = null, open: askedOpen = 
                   </span>
                 ))}
               </div>
-              <button type="button" onClick={() => step(-1)} disabled={frames.length < 2} tabIndex={-1} aria-hidden className="reel-side absolute inset-y-0 left-0 w-1/4 cursor-w-resize max-md:hidden" />
-              <button type="button" onClick={() => step(1)} disabled={frames.length < 2} tabIndex={-1} aria-hidden className="reel-side absolute inset-y-0 right-0 w-1/4 cursor-e-resize max-md:hidden" />
+              <button type="button" onClick={() => step(-1)} disabled={frames.length < 2} tabIndex={-1} aria-hidden data-cursor="Previous" className="reel-side absolute inset-y-0 left-0 w-1/4 max-md:hidden" />
+              <button type="button" onClick={() => step(1)} disabled={frames.length < 2} tabIndex={-1} aria-hidden data-cursor="Next" className="reel-side absolute inset-y-0 right-0 w-1/4 max-md:hidden" />
             </div>
 
             <div className="flex items-center gap-1 pt-3 font-mono text-[12px] text-kre-dim">

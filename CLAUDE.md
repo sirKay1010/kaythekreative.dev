@@ -16,7 +16,7 @@ Personal site for Kayode "Kay" Kolawole. One person, two sides: a software engin
 - Both sides carry a "turn it over" switch to the other side. Every turn-over link (the nav pill, the footer's "Now meet the...", the about card) is a `TurnLink`, and plays the particle flip (`TurnOver`, in the root layout) from where it was clicked: the particles stream into this side's mark, turn over through the K while the ground turns behind a sliding seam (cyan pixels left of it, warm light right of it), and glide off to show the other page. Reduced motion just goes to the page.
 - The nav (top left of each side) has the logo, then Kayode Kolawole and the side's plain label (Software engineer, Photographer and filmmaker), and the light or dark switch.
 - At the foot of each side, under the socials: the frame-lands loop for that side, then the main line. Each loop is the kit's own, with that side's wordmark: kaythekreative in Big Shoulders, kay.the.kreative in Condiment. All in view at once, so they keep one clock (`footerBeat.ts`, Kay's call): as the loop moves to each of its four stops, the main line changes its pair and the socials turn a place. `FrameLands` puts the kit's file in the page (its animation names scoped) so it can keep that time.
-- The photo and film side's cursor (`FrameCursor`, mouse only) is from the logo: a solid rec red dot follows it, blinking like the REC light; resting, the logo's frame lands on it like a camera's focus (cyan square corners left, gold round ones right) and the dot hops up into the logo's own place for it, under the top-right corner, shrinking to the logo's dot (placed from the kit's small cut). The engineering side's is `CursorTrail` (cyan pixels snapping to the grid).
+- The photo and film side's cursor (`FrameCursor`, mouse only) is from the logo: a solid rec red dot follows it, blinking like the REC light; resting, the logo's frame lands on it like a camera's focus (cyan square corners left, gold round ones right) and the dot hops up into the logo's own place for it, under the top-right corner, shrinking to the logo's dot (placed from the kit's small cut). Over a piece that says what it does, a word writes itself in beside the dot in the camera's lettering, like a viewfinder's readout beside its REC light (Kay, 22 December 2026): "Scroll or drag" on the stills ring and the films orbit, "View" on a print, "Play" or "Pause" on a clip, "Previous" and "Next" on an open photo's sides, "Close" on the soft orbit behind an open clip, "Open Stills" and "View" or "Watch" in the story, "Focus" on the hero, "Book this" on a booking card. It is `data-cursor="..."` on the piece (`data-cursor=""` inside one says nothing), and the frame doesn't land there. No arrow cursors anywhere: on Windows the left and right ones show as a two-sided arrow, which Kay hates. The engineering side's is `CursorTrail` (cyan pixels snapping to the grid).
 
 ## Kay's decisions (don't relitigate without asking)
 
@@ -134,7 +134,13 @@ src/components/kreative/   FocusHero: the viewfinder, a frame inside the page (D
                               with a mouse the arrows show only while it moves on the card).
                               It loops five silent seconds as it floats, and plays on with its sound. Browsers hold sound back until a visitor clicks something, so the card says
                               "Click for sound" until then; on phones the speaker on the card turns it on),
-                              WorkBar (the tracking bar, shared with the work pages).
+                              WorkBar (the tracking bar, shared with the work pages; each name has what it is beside it, small:
+                              Photography and Filmmaking, `kind`). From one work page to the other (WorkPan) the camera pans the
+                              way of the tab pressed and pulls focus: the page going drifts off and goes soft, the one coming in
+                              drifts in and comes sharp, and the frame lands on its tab. Reframe: on /kreative, a link to a part of
+                              the page (the nav, the hero's buttons, a booking card) is the camera reframing, the side's twin of the
+                              engineer's SheetTransition: the picture goes soft with the logo's frame out at the edges and where it
+                              is going beside the REC light, the page glides there, and the frame closes in as the focus lands.
                               Reel (photography; Kay's idea, 22 December 2026, from jobenetuk.dev, done its own way). It fits the
                               screen as the film page does. Down the left the rolls, two by two in a list that scrolls, the pictures
                               first and the names and numbers small under them (Kay, 22 December 2026): each a little stack of its
@@ -175,7 +181,8 @@ src/components/studio/        the studio's pages: a light table, each shoot a st
 src/components/site/          LogoStrip (the studio's Brands just under each side's hero, so they are seen from the first screen:
                               a one-line centred heading, then the logos in one tone sliding sideways, stopping under the pointer,
                               still and centred with reduced motion. Kay's call, 21 December 2026: the standard strip, after a
-                              parts list and a credits roll. Headings in `engineerBrands` and `kreativeBrands`),
+                              parts list and a credits roll. Headings in `engineerBrands` and `kreativeBrands`. The logos at 1.2
+                              times `logoSize`, so their small lettering reads: Kay, 22 December 2026),
                               Logo (every use of the kit: the logo, the wordmark, the frame-lands loops), SideNav, SectionNav
                               (sliding marker), ContactForm (Formspree), SiteFooter, FrameLands and MainLine (the footer's sign-off),
                               ThemeSwitch (light or dark), TurnLink and TurnOver (the particle flip to the other side), Seam (the 404

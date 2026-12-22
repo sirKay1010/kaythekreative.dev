@@ -14,6 +14,10 @@ import { isLight } from "@/lib/theme";
  *
  * The frame stays off text fields and off pieces with focus of their own (data-own-focus: the viewfinder
  * hero, the story); the dot goes everywhere. Not at all on touch or with reduced motion.
+ *
+ * Over a piece that says what it does (data-cursor="Play", "Scroll or drag"), the word writes itself in
+ * beside the dot, in the camera's lettering, as a viewfinder's readout sits beside its REC light; the
+ * frame doesn't land there. data-cursor="" inside such a piece says nothing.
  */
 
 const REST_MS = 320; // still this long, and the frame lands
@@ -44,12 +48,14 @@ type Frame = { x: number; y: number; born: number; leftAt: number; dark: boolean
 export default function FrameCursor() {
   const ref = useRef<HTMLCanvasElement>(null);
   const dotRef = useRef<HTMLSpanElement>(null);
+  const tagRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const canvas = ref.current;
     const dot = dotRef.current;
+    const tag = tagRef.current;
     const ctx = canvas?.getContext("2d");
-    if (!canvas || !dot || !ctx) return;
+    if (!canvas || !dot || !tag || !ctx) return;
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
@@ -73,6 +79,27 @@ export default function FrameCursor() {
     let dx = 0, dy = 0, ds = 1; // the dot: where, and how big
     let raf = 0, running = false, last = 0, rest = 0, drawn = false;
     let dark = true, blocked = false;
+    let label = "";
+
+    // what the piece under the pointer does, beside the dot
+    const say = (el: Element | null) => {
+      const text = el?.closest<HTMLElement>("[data-cursor]")?.dataset.cursor ?? "";
+      if (text === label) return;
+      label = text;
+      if (text) {
+        tag.textContent = text;
+        letGo();
+      }
+      tag.toggleAttribute("data-on", !!text);
+    };
+    // a click or the wheel can change what is under a pointer that hasn't moved (a print opens over the ring)
+    let again = 0;
+    const look = () => {
+      window.clearTimeout(again);
+      const at = () => px >= 0 && say(document.elementFromPoint(px, py));
+      requestAnimationFrame(() => requestAnimationFrame(at));
+      again = window.setTimeout(at, 380);
+    };
 
     const start = () => {
       if (running) return;
@@ -167,7 +194,7 @@ export default function FrameCursor() {
     };
 
     const land = () => {
-      if (blocked || px < 0) return;
+      if (blocked || label || px < 0) return;
       frame = { x: px, y: py, born: performance.now(), leftAt: 0, dark };
       start();
     };
@@ -177,6 +204,7 @@ export default function FrameCursor() {
       const el = e.target instanceof Element ? e.target : null;
       dark = !isLight() || !!el?.closest(".stay-dark");
       blocked = !!el?.closest("input, textarea, select, [contenteditable], [data-own-focus]");
+      say(el);
       if (px < 0) {
         // first sight: the dot starts where the cursor is, rather than flying in
         dx = e.clientX + TRAIL.x;
@@ -193,6 +221,7 @@ export default function FrameCursor() {
     };
     const onLeave = () => {
       letGo();
+      say(null);
       px = py = -1;
       dot.style.opacity = "0";
     };
@@ -200,13 +229,18 @@ export default function FrameCursor() {
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("scroll", letGo, { passive: true });
     window.addEventListener("keydown", letGo);
+    window.addEventListener("click", look, true);
+    window.addEventListener("wheel", look, { passive: true });
     document.documentElement.addEventListener("pointerleave", onLeave);
     return () => {
       cancelAnimationFrame(raf);
       window.clearTimeout(rest);
+      window.clearTimeout(again);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("scroll", letGo);
       window.removeEventListener("keydown", letGo);
+      window.removeEventListener("click", look, true);
+      window.removeEventListener("wheel", look);
       document.documentElement.removeEventListener("pointerleave", onLeave);
       ro.disconnect();
     };
@@ -218,6 +252,7 @@ export default function FrameCursor() {
       {/* the dot: the outer piece follows and fades, the inner one blinks like the viewfinder's REC light */}
       <span ref={dotRef} aria-hidden style={{ opacity: 0 }} className="pointer-events-none fixed left-0 top-0 z-30 origin-top-left transition-opacity duration-300">
         <span className="vf-rec -ml-[3.5px] -mt-[3.5px] block size-[7px] rounded-full bg-rec" />
+        <span ref={tagRef} className="cursor-tag absolute left-[7px] top-0 -translate-y-1/2 whitespace-nowrap rounded-full bg-kre-bg/80 px-2 py-[3px] font-mono text-[10px] uppercase leading-none tracking-[0.18em] text-kre-ink backdrop-blur-sm" />
       </span>
     </>
   );

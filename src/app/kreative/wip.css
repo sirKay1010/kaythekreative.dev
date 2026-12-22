@@ -164,8 +164,11 @@
   .work-tab-corner { color: var(--color-kre-ink); opacity: 0.4; translate: calc(var(--x) * 3px) calc(var(--y) * 3px); transition: translate 0.35s var(--ease-out-soft), opacity 0.25s, color 0.2s; }
   .work-tab:is(:hover, :focus-visible) .work-tab-corner, [data-on] > .work-tab-corner { translate: 0 0; opacity: 1; color: var(--color-kre-gold); }
   .work-tab:is(:hover, :focus-visible) .work-tab-l, [data-on] > .work-tab-l { color: var(--color-eng-accent); }
+  /* on a work page, the frame lands on its tab as it opens, the way the camera finds focus */
+  .work-bar-page [data-on] > .work-tab-corner { animation: tab-land 0.6s 0.2s var(--ease-out-soft) backwards; }
   @media (prefers-reduced-motion: reduce) {
     .work-tab-corner { transition: none; }
+    .work-bar-page [data-on] > .work-tab-corner { animation: none; }
   }
 
   /* what Kay is booked for: a card's letter is out of focus until the card is looked at (under the
@@ -279,6 +282,32 @@ html:active-view-transition-type(lift) header {
 @keyframes develop {
   from { opacity: 0; scale: 0.96; }
 }
+/* Stills to Stills in motion and back (WorkPan): the camera pans the way of the tab pressed and pulls
+   focus, the page going drifting off and going soft, the one coming in drifting in and coming sharp */
+html[data-pan="right"] { --work-pan: 7vw; }
+html[data-pan="left"] { --work-pan: -7vw; }
+::view-transition-image-pair(.work-pan) {
+  isolation: auto;
+}
+::view-transition-old(.work-pan),
+::view-transition-new(.work-pan) {
+  mix-blend-mode: normal;
+}
+::view-transition-old(.work-pan) {
+  animation: rack-out 0.42s cubic-bezier(0.5, 0, 0.9, 0.6) both;
+}
+::view-transition-new(.work-pan) {
+  animation: rack-in 0.75s 0.12s var(--ease-out-soft) both;
+}
+@keyframes tab-land {
+  from { translate: calc(var(--x) * 12px) calc(var(--y) * 12px); opacity: 0; }
+}
+@keyframes rack-out {
+  to { opacity: 0; filter: blur(18px); translate: calc(var(--work-pan, 0px) * -1) 0; }
+}
+@keyframes rack-in {
+  from { opacity: 0; filter: blur(18px); translate: var(--work-pan, 0px) 0; }
+}
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),
@@ -385,6 +414,24 @@ html:active-view-transition-type(lift) header {
   .reel-strip:not([data-shown]) .reel-thumb { opacity: 0; }
   .reel-strip[data-shown] .reel-thumb:not(:hover, :focus-visible, [aria-current]) { opacity: 0.55; }
   /* a roll in the list: its prints stacked, the next ones peeking out above the cover, fanning when looked at */
+  /* from section to section (Reframe): the picture goes soft as the camera moves, the logo's frame out at
+     the screen's edges and where it is going beside the REC light; then the frame closes in and the
+     picture comes sharp, as the camera finds focus */
+  .reframe { visibility: hidden; }
+  .reframe:not([data-phase="idle"]) { visibility: visible; }
+  .reframe-veil { background: color-mix(in srgb, var(--color-kre-bg) 30%, transparent); backdrop-filter: blur(7px); }
+  .reframe-frame { inset: 5vh 4vw; }
+  .reframe[data-phase="in"] .reframe-veil { animation: reframe-soft 0.3s ease-out both; }
+  .reframe[data-phase="in"] .reframe-frame { animation: reframe-open 0.5s var(--ease-out-soft) both; }
+  .reframe[data-phase="in"] .reframe-name { animation: reframe-name 0.45s 0.1s var(--ease-out-soft) both; }
+  .reframe[data-phase="out"] .reframe-veil { animation: reframe-soft 0.6s ease-in reverse both; }
+  .reframe[data-phase="out"] .reframe-frame { animation: reframe-close 0.65s var(--ease-out-soft) both; }
+  .reframe[data-phase="out"] .reframe-name { animation: reframe-name 0.35s ease-in reverse both; }
+  .kreative section[tabindex="-1"]:focus { outline: none; }
+
+  /* the cursor's word, beside its dot (FrameCursor): it writes itself in from the dot */
+  .cursor-tag { opacity: 0; clip-path: inset(0 100% 0 0 round 999px); transition: opacity 0.2s, clip-path 0.35s var(--ease-out-soft); }
+  .cursor-tag[data-on] { opacity: 1; clip-path: inset(0 0 0 0 round 999px); }
   .roll-stack { margin-top: 16px; }
   .roll-back { position: absolute; inset: 0; overflow: hidden; border-radius: 5px; background: var(--color-kre-raise); transform-origin: 50% 0; box-shadow: 0 -2px 8px -3px rgb(0 0 0 / 0.5); transition: translate 0.45s var(--ease-out-soft), rotate 0.45s var(--ease-out-soft), scale 0.45s var(--ease-out-soft), filter 0.3s; }
   .roll-back[data-d="1"] { translate: 0 -8px; scale: 0.9; filter: brightness(0.72); }
@@ -422,4 +469,16 @@ html:active-view-transition-type(lift) header {
 }
 @keyframes orbit-leave {
   to { opacity: 0; }
+}
+@keyframes reframe-soft {
+  from { opacity: 0; }
+}
+@keyframes reframe-open {
+  from { opacity: 0; inset: 0; }
+}
+@keyframes reframe-close {
+  to { opacity: 0; inset: 24vh 28vw; }
+}
+@keyframes reframe-name {
+  from { opacity: 0; letter-spacing: 0.7em; }
 }

@@ -355,7 +355,7 @@ export default function FocusHero({ photos, play = "random" }: { photos: HeroPho
   const line = "absolute bg-eng-accent/[0.15]"; // the thirds, a camera's grid in light cyan
 
   return (
-    <section ref={root} onClick={onTap} data-own-focus data-pulled={pulled || undefined} className="grain relative h-svh min-h-[600px] cursor-crosshair overflow-hidden bg-[var(--focus-ground)] text-kre-ink">
+    <section ref={root} onClick={onTap} data-own-focus data-cursor="Focus" data-pulled={pulled || undefined} className="grain relative h-svh min-h-[600px] cursor-crosshair overflow-hidden bg-[var(--focus-ground)] text-kre-ink">
       {!photo.cut && (
         <div className={`${FRAME} hero-pull`}>
           <Scene key={photo.src} photo={photo} figure={figure} haze={haze} first={shown === 0} />
@@ -435,7 +435,7 @@ export default function FocusHero({ photos, play = "random" }: { photos: HeroPho
         <p ref={body} className="relative z-10 max-w-[37rem] text-pretty type-body text-kre-ink/80 lg:max-w-[50rem] transition-[filter] duration-300">
           <strong className="font-semibold text-kre-ink">{hero.lead}</strong> {hero.body}
         </p>
-        <div className="relative z-10 mt-5 flex items-center justify-center gap-7 md:mt-6">
+        <div data-cursor="" className="relative z-10 mt-5 flex items-center justify-center gap-7 md:mt-6">
           <a href="#contact" className="rounded-full bg-kre-ink px-6 py-3 text-sm font-semibold text-kre-bg transition hover:bg-kre-gold hover:text-graphite">
             Book a shoot
           </a>

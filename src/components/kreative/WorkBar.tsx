@@ -35,12 +35,18 @@ export default function WorkBar({ at, onPick, fills, middle }: Props) {
   useEffect(() => {
     lastSeen.at = at;
   }, [at]);
+  // a work page come in from the other one: the way the camera panned is done with once it has
+  useEffect(() => {
+    if (onPick) return;
+    const t = window.setTimeout(() => delete document.documentElement.dataset.pan, 1200);
+    return () => window.clearTimeout(t);
+  }, [onPick, at]);
 
   const item = "work-tab group block w-full cursor-pointer pb-3 pt-2 text-left outline-none";
   const Name = onPick ? "h2" : "p"; // the story's heading; on a work page, the page has its own
   return (
     <ViewTransition name="work-bar" share="glide" default="none">
-      <div>
+      <div className={onPick ? undefined : "work-bar-page"}>
         {/* in the camera's own lettering, as the viewfinder's readouts are (Kay's pick, option C) */}
         <Name id="kreative-place" className="flex items-center justify-center gap-3 font-mono text-[11px] uppercase leading-none tracking-[0.26em] text-kre-gold md:gap-3.5 md:text-sm md:tracking-[0.32em]">
           <span aria-hidden className="size-2 shrink-0 rounded-full bg-rec shadow-[0_0_10px_var(--color-rec)] md:size-[9px]" />
@@ -60,14 +66,18 @@ export default function WorkBar({ at, onPick, fills, middle }: Props) {
                     />
                   </span>
                 </span>
-                <span
-                  data-on={i === at || undefined}
-                  className={`work-tab-name relative mt-2.5 inline-block whitespace-nowrap px-2 py-1 text-[15px] font-semibold tracking-[-0.01em] transition-colors sm:px-3 sm:py-1.5 sm:text-lg md:text-2xl ${i === at ? "text-kre-ink" : "text-kre-dim group-hover:text-kre-ink group-focus-visible:text-kre-ink"}`}
-                >
-                  {CORNERS.map(([c, x, y]) => (
-                    <span key={c} aria-hidden className={`work-tab-corner absolute size-2.5 border-current md:size-3.5 ${c}`} style={{ ["--x" as string]: x, ["--y" as string]: y }} />
-                  ))}
-                  {w.name}
+                <span className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 md:gap-x-4">
+                  <span
+                    data-on={i === at || undefined}
+                    className={`work-tab-name relative inline-block whitespace-nowrap px-2 py-1 text-[15px] font-semibold tracking-[-0.01em] transition-colors sm:px-3 sm:py-1.5 sm:text-lg md:text-2xl ${i === at ? "text-kre-ink" : "text-kre-dim group-hover:text-kre-ink group-focus-visible:text-kre-ink"}`}
+                  >
+                    {CORNERS.map(([c, x, y]) => (
+                      <span key={c} aria-hidden className={`work-tab-corner absolute size-2.5 border-current md:size-3.5 ${c}`} style={{ ["--x" as string]: x, ["--y" as string]: y }} />
+                    ))}
+                    {w.name}
+                  </span>
+                  {/* what it is, plainly, small beside the name */}
+                  <span className={`whitespace-nowrap px-2 font-serif text-[13px] italic leading-none transition-colors sm:px-0 sm:text-[15px] md:text-[17px] ${i === at ? "text-kre-ink/70" : "text-kre-dim/80 group-hover:text-kre-ink/70"}`}>{w.kind}</span>
                 </span>
               </>
             );
@@ -83,7 +93,13 @@ export default function WorkBar({ at, onPick, fills, middle }: Props) {
                     {inside}
                   </button>
                 ) : (
-                  <Link href={`${kreativeHome}/${w.slug}`} aria-current={i === at ? "page" : undefined} className={item}>
+                  <Link
+                    href={`${kreativeHome}/${w.slug}`}
+                    aria-current={i === at ? "page" : undefined}
+                    // the camera pans the way of the tab pressed (WorkPan)
+                    onClick={() => i !== at && (document.documentElement.dataset.pan = i > at ? "right" : "left")}
+                    className={item}
+                  >
                     {inside}
                   </Link>
                 )}

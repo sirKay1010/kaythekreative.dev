@@ -233,7 +233,7 @@ export default function WorkStory({ work }: { work: Work[] }) {
       <div aria-hidden className="place-shade absolute inset-0" />
 
       {/* ---------- a click anywhere opens the place showing (the button below does it for the keyboard) ---------- */}
-      <Link href={`${kreativeHome}/${here.slug}`} aria-hidden tabIndex={-1} className="absolute inset-0 z-10 touch-manipulation outline-none" />
+      <Link href={`${kreativeHome}/${here.slug}`} aria-hidden tabIndex={-1} data-cursor={`Open ${here.name}`} className="absolute inset-0 z-10 touch-manipulation outline-none" />
 
       {/* ---------- the pills, at their own depths ---------- */}
       <div
@@ -282,9 +282,11 @@ export default function WorkStory({ work }: { work: Work[] }) {
             <div key={s.id} data-peek={peek === s.id || undefined} data-near={j % DEPTH.length === 0 || undefined} {...onPill(s.id)} className="story-pill pointer-events-auto absolute motion-reduce:static" style={place(j, pills.length, from[at])}>
               {s.soon ? (
                 // nothing to open yet: a card that only says it is on its way
-                <div className="rounded-2xl">{face}</div>
+                <div className="rounded-2xl" data-cursor="Coming soon">
+                  {face}
+                </div>
               ) : (
-                <Link href={`${kreativeHome}/${here.slug}?set=${s.id}`} className="block touch-manipulation rounded-2xl">
+                <Link href={`${kreativeHome}/${here.slug}?set=${s.id}`} data-cursor={here.moving ? "Watch" : "View"} className="block touch-manipulation rounded-2xl">
                   <ViewTransition name={`pill-${s.id}`} share="glide" default="none">
                     {face}
                   </ViewTransition>
