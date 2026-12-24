@@ -3,7 +3,7 @@ import path from "node:path";
 import { unstable_cache } from "next/cache";
 import type { HeroPhoto } from "@/components/kreative/HeroPicture";
 import { kreativeHero, kreativeHome, kreativeWork, storyPictures, storyPills, storySoon, type Shot, type Work, type WorkSet } from "./content";
-import { coverOf } from "@/components/kreative/pictures";
+import { aspect, coverOf } from "@/components/kreative/pictures";
 import { readList } from "./studio/catalogue";
 import { HOME, stored } from "./studio/r2";
 import { alive, heroOrder, logoSrc, onSide, photoSrc, SAX, stillSrc, type Catalogue, type Hero, type HeroPlay, type Photo, type Shoot, type Video } from "./studio/types";
@@ -166,7 +166,10 @@ export function forStory(work: Work[]): Work[] {
       const cover = coverOf(w, s.id);
       const all = w.shots.filter((x) => x.set === s.id);
       const strip = cover ? [cover, ...all.filter((x) => x !== cover)] : all;
-      return w.moving ? strip : strip.slice(0, storyPictures);
+      if (w.moving) return strip;
+      // its prints are upright there (Deck), so the wide ones only come in when there is little else
+      const upright = strip.filter((x) => aspect(x) < 1);
+      return (upright.length > 3 ? upright : strip).slice(0, storyPictures);
     });
     return {
       ...w,

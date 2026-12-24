@@ -42,13 +42,24 @@ const week = cache("public, max-age=604800, stale-while-revalidate=2592000");
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // The site before this one, kept as it was: built files in public/old (see CLAUDE.md). Nothing
-  // links to it and search engines are told to leave it out; it is there for whoever types /old.
-  rewrites: async () => [{ source: "/old", destination: "/old/index.html" }],
+  rewrites: async () => ({
+    // The two views: someone who has picked the simple view gets its pages (src/app/simple) at the same addresses
+    beforeFiles: ["/", "/engineer", "/kreative", "/kreative/:work"].map((source) => ({
+      source,
+      has: [{ type: "cookie" as const, key: "view", value: "simple" }],
+      destination: source === "/" ? "/simple" : `/simple${source}`,
+    })),
+    // The site before this one, kept as it was: built files in public/old (see CLAUDE.md). Nothing
+    // links to it and search engines are told to leave it out; it is there for whoever types /old.
+    afterFiles: [{ source: "/old", destination: "/old/index.html" }],
+    fallback: [],
+  }),
   // where the kreative side was built, behind the red light on "Kreativity in progress", for Kay's own bookmarks
   redirects: async () => [
     { source: "/kreative/final", destination: "/kreative", permanent: true },
     { source: "/kreative/final/:work", destination: "/kreative/:work", permanent: true },
+    // the simple pages have no address of their own
+    { source: "/simple/:path*", destination: "/:path*", permanent: false },
   ],
   headers: async () => [
     { source: "/:path*", headers: security },

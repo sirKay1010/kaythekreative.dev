@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
-import TurnOver from "@/components/site/TurnOver";
+import Welcome from "@/components/site/Welcome";
 import { themeScript } from "@/components/site/ThemeSwitch";
 import { person, site, socials } from "@/lib/content";
+import { welcomeScript } from "@/lib/view";
 
 const mono = localFont({
   src: "./fonts/martian-mono-latin-standard-normal.woff2",
@@ -70,14 +71,16 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${mono.variable} ${sans.variable} ${serif.variable}`} suppressHydrationWarning>
-      <head>
-        {/* light mode, if it was chosen, before the first paint */}
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
+    // the simple view glides to a part of a page; this keeps a change of page from gliding too
+    <html lang="en" data-scroll-behavior="smooth" className={`${mono.variable} ${sans.variable} ${serif.variable}`} suppressHydrationWarning>
       <body>
+        {/* light mode, if it was chosen, and the welcome, on a first visit, before the first paint. They
+            are here and not in a <head> of our own, as with one, React now and then lost its place while
+            waking the page up (it looked in the head for the page), and drew it all again */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: welcomeScript }} />
         {children}
-        <TurnOver />
+        <Welcome />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(about) }} />
       </body>
     </html>

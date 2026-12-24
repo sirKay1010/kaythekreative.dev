@@ -1,5 +1,6 @@
 import { isLight } from "@/lib/theme";
-import { clamp, fitCanvas } from "@/components/landing/kit";
+import { dark, light } from "@/lib/brand";
+import { clamp, fitCanvas, glowSprite } from "@/components/landing/kit";
 
 /*
  * Kay, in the engineer's cyan pixels: the engine behind both of his figures on the engineer
@@ -21,6 +22,11 @@ import { clamp, fitCanvas } from "@/components/landing/kit";
  * slowly about. A figure can assemble from a scatter the first time it shows, and can fly
  * from one place on screen to another, each particle on its own curved path, the head first.
  * Reduced motion gets still figures and no flights, and a loop sleeps while it is off screen.
+ *
+ * The welcome (Welcome.tsx) uses it too, with Kay standing on the seam between his two sides: left of
+ * the seam he is cyan pixels, right of it warm light (`seam`), as the landing's mark is. When a view is
+ * picked his particles leave him for a place each (`gather`: the logo, or one straight line), and can
+ * then be let go (`scatter`).
  */
 
 export const LOOK = 0.28; // radians the head turns toward a cursor at the edge of the screen (about 16°)
@@ -40,6 +46,10 @@ const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
 const TONES_RGB = TONES.map(rgb);
 const LIGHT_RGB = TONES_LIGHT.map(rgb);
 const ALPHA = [0.5, 0.78, 1]; // far, middle, near
+// past the seam: photo and film's light, and the same over bare paper
+const WARM = ["#fff4e4", "#ffdcaa", "#f2b562", "#8f5c34"];
+const WARM_RGB = WARM.map(rgb);
+const WARM_LIGHT_RGB = ["#5f420f", "#95681b", "#c98c25", "#dcb87b"].map(rgb);
 
 export const SMALL_SET = "/kay/kay-5000.bin";
 export const LARGE_SET = "/kay/kay-10000.bin";
@@ -220,6 +230,9 @@ export function fitLayout(x: number, y: number, w: number, h: number): Layout {
   return { cx: x + w / 2 + U * 0.04, cy: y + h / 2 + U * 0.02, U, size: clamp(U / 175, 1.05, 1.7) };
 }
 
+/** Somewhere for every particle to go: a place each, in canvas px, and (for the logo) which part it is. */
+export type Places = { x: Float32Array; y: Float32Array; part?: Uint8Array; size: number };
+
 export type PortraitOptions = {
   canvas: HTMLCanvasElement;
   src: string;
@@ -237,6 +250,8 @@ export type PortraitOptions = {
   readout?: HTMLElement | null;
   /** start drawing straight away (default), or wait for setActive(true) */
   active?: boolean;
+  /** a seam down the canvas (px): past it he is photo and film's warm light */
+  seam?: (W: number) => number;
 };
 
 export type Portrait = {
@@ -249,6 +264,10 @@ export type Portrait = {
    * with `back`, out to it. `done` runs when it lands. Reduced motion lands at once.
    */
   fly: (other: Layout, back: boolean, ms: number, done?: () => void) => void;
+  /** every particle leaves for its own place. Resolves when they are there (at once if there is nothing to move) */
+  gather: (to: (n: number, W: number, H: number) => Places, ms: number) => Promise<void>;
+  /** and from there they are let go, drifting off and shrinking away */
+  scatter: (ms: number) => void;
   /** load the points (once); resolves when they are in */
   prepare: () => Promise<void>;
   destroy: () => void;
@@ -273,8 +292,10 @@ export function runPortrait(o: PortraitOptions): Portrait {
   let screenX = new Float32Array(0);
   let screenY = new Float32Array(0);
   let sizes = new Float32Array(0);
-  const counts = new Int32Array(12);
-  const starts = new Int32Array(12);
+  // by colour and depth: his four tones at three depths, the same again past the seam, then the logo's three parts
+  const counts = new Int32Array(27);
+  const starts = new Int32Array(27);
+  const glows = o.seam ? WARM.map((c) => glowSprite(c, 12)) : [];
 
   const st = {
     look: 0,
@@ -287,9 +308,10 @@ export function runPortrait(o: PortraitOptions): Portrait {
     shown: "",
   };
   let flight: null | { other: Layout; back: boolean; t0: number; ms: number; done?: () => void } = null;
+  let going: null | { to: Places; t0: number; ms: number; done?: () => void; loose?: { t0: number; ms: number } } = null;
 
   const wake = () => {
-    if (!raf && pts && active && (visible || flight) && !document.hidden) raf = requestAnimationFrame(frame);
+    if (!raf && pts && active && (visible || flight || going) && !document.hidden) raf = requestAnimationFrame(frame);
   };
   const still = () => {
     if (pts && active) draw(0);
@@ -335,7 +357,9 @@ export function runPortrait(o: PortraitOptions): Portrait {
     const dx = B.cx - A.cx, dy = B.cy - A.cy;
     const dist = Math.hypot(dx, dy) || 1;
     const nx = -dy / dist, ny = dx / dist;
-    const repel = mouse && !flying ? 46 : 0;
+    const repel = mouse && !flying && !going ? 46 : 0;
+    const gone = going ? clamp((now - going.t0) / going.ms, 0, 1) : 0; // how far through leaving for their places
+    const seamX = o.seam ? o.seam(W) : Infinity;
 
     counts.fill(0);
     for (let i = 0; i < n; i++) {
@@ -389,18 +413,40 @@ export function runPortrait(o: PortraitOptions): Portrait {
       offY[i] += (pushY - offY[i]) * 0.14;
       px += offX[i];
       py += offY[i];
+      size *= 0.7 + 0.3 * persp;
+
+      // leaving him for a place of its own, on a bow, in its turn
+      let part = -1;
+      if (going) {
+        const { to, loose } = going;
+        const k = easeInOut(clamp((gone - p.delay[i] * 0.4) / 0.6, 0, 1));
+        const ex = to.x[i] - px, ey = to.y[i] - py;
+        const bow = Math.sin(Math.PI * k) * 0.2 * p.arc[i];
+        px += ex * k - ey * bow;
+        py += ey * k + ex * bow;
+        size += (to.size - size) * k;
+        if (to.part && k > 0.35 + 0.5 * (p.seed[i] / 100)) part = to.part[i];
+        // let go: off on its own way, shrinking as it goes
+        if (loose) {
+          const q = easeOut(clamp((now - loose.t0) / loose.ms - p.seed[i] * 0.003, 0, 1));
+          const th = p.seed[i] * 6.283 + q * p.arc[i];
+          px += Math.cos(th) * q * W * (0.05 + 0.16 * p.delay[i]);
+          py += Math.sin(th) * q * W * (0.05 + 0.13 * p.delay[i]);
+          size *= 1 - q;
+        }
+      }
 
       screenX[i] = px;
       screenY[i] = py;
-      sizes[i] = size * (0.7 + 0.3 * persp);
-      const b = p.tone[i] * 3 + (rz < -0.06 ? 0 : rz < 0.14 ? 1 : 2);
+      sizes[i] = size;
+      const b = part >= 0 ? 24 + part : (px > seamX ? 12 : 0) + p.tone[i] * 3 + (rz < -0.06 ? 0 : rz < 0.14 ? 1 : 2);
       bucket[i] = b;
       counts[b]++;
     }
 
     // group by colour and depth, far to near, so each group is one fillStyle
     let at = 0;
-    for (let b = 0; b < 12; b++) {
+    for (let b = 0; b < counts.length; b++) {
       starts[b] = at;
       at += counts[b];
     }
@@ -415,7 +461,7 @@ export function runPortrait(o: PortraitOptions): Portrait {
     if (isLight() && p.edge.length) {
       const formed = reduced || st.introT0 === -2 ? 1 : easeOut(clamp((introAt - 500) / 1400, 0, 1));
       underA = flying ? 1 - clamp(mix / 0.4, 0, 1) : 0;
-      underB = flying ? clamp((mix - 0.6) / 0.4, 0, 1) : formed;
+      underB = (flying ? clamp((mix - 0.6) / 0.4, 0, 1) : formed) * (1 - clamp(gone / 0.35, 0, 1));
     }
     const cutout = (L: Layout, alpha: number) => {
       if (alpha < 0.01) return;
@@ -439,8 +485,10 @@ export function runPortrait(o: PortraitOptions): Portrait {
     if (underB) cutout(B, underB);
 
     // over bare paper in flight: deeper toward the middle of the trip, light again as it lands
-    const paper = flying && isLight() ? Math.sin(Math.PI * mix) : 0;
-    const tones = paper ? TONES_RGB.map((c, k) => `rgb(${c.map((v, j) => Math.round(v + (LIGHT_RGB[k][j] - v) * paper)).join(" ")})`) : TONES;
+    const paper = !isLight() ? 0 : flying ? Math.sin(Math.PI * mix) : going ? clamp(gone / 0.4, 0, 1) : 0;
+    const deepen = (from: number[][], to: number[][]) => from.map((c, k) => `rgb(${c.map((v, j) => Math.round(v + (to[k][j] - v) * paper)).join(" ")})`);
+    const tones = paper ? deepen(TONES_RGB, LIGHT_RGB) : TONES;
+    const warm = paper ? deepen(WARM_RGB, WARM_LIGHT_RGB) : WARM;
     for (const depth of [0, 1, 2]) {
       for (let tone = 3; tone >= 0; tone--) {
         const b = tone * 3 + depth;
@@ -454,7 +502,29 @@ export function runPortrait(o: PortraitOptions): Portrait {
           ctx.fillRect(Math.round(screenX[i] * 2) / 2 - sz / 2, Math.round(screenY[i] * 2) / 2 - sz / 2, sz, sz);
         }
       }
+      // past the seam: soft round light (over bare paper, plain ink)
+      for (let tone = 3; tone >= 0 && o.seam; tone--) {
+        const b = 12 + tone * 3 + depth;
+        if (!counts[b]) continue;
+        ctx.fillStyle = warm[tone];
+        ctx.globalAlpha = ALPHA[depth] * fade;
+        for (let k = starts[b], end = starts[b] + counts[b]; k < end; k++) {
+          const i = order[k];
+          const sz = sizes[i] * (paper ? 1 : 2.1);
+          if (paper) ctx.fillRect(screenX[i] - sz / 2, screenY[i] - sz / 2, sz, sz);
+          else ctx.drawImage(glows[tone], screenX[i] - sz / 2, screenY[i] - sz / 2, sz, sz);
+        }
+      }
     }
+    // those that have become the logo, each in its part's colour
+    (isLight() ? [light.deepCyan, light.amber, light.rec] : [dark.cyan, dark.gold, dark.rec]).forEach((colour, part) => {
+      ctx.fillStyle = colour;
+      ctx.globalAlpha = 1;
+      for (let k = starts[24 + part], end = k + counts[24 + part]; k < end; k++) {
+        const i = order[k];
+        ctx.fillRect(screenX[i] - sizes[i] / 2, screenY[i] - sizes[i] / 2, sizes[i], sizes[i]);
+      }
+    });
     ctx.globalAlpha = 1;
 
     // the vignette: below his chest and out past his shoulders, the ground and he fade into the paper
@@ -481,6 +551,11 @@ export function runPortrait(o: PortraitOptions): Portrait {
       const done = flight.done;
       flight = null;
       done?.();
+    }
+    if (going?.done && gone >= 1) {
+      const done = going.done;
+      going.done = undefined;
+      done();
     }
   };
 
@@ -604,7 +679,7 @@ export function runPortrait(o: PortraitOptions): Portrait {
       } else {
         cancelAnimationFrame(raf);
         raf = 0;
-        flight = null;
+        flight = going = null;
         ctx.clearRect(0, 0, W, H);
       }
     },
@@ -617,6 +692,15 @@ export function runPortrait(o: PortraitOptions): Portrait {
         return;
       }
       wake();
+    },
+    gather: (to, ms) =>
+      new Promise((done) => {
+        if (reduced || !pts || !active) return done();
+        going = { to: to(pts.n, W, H), t0: performance.now(), ms, done };
+        wake();
+      }),
+    scatter: (ms) => {
+      if (going) going.loose = { t0: performance.now(), ms };
     },
     prepare: load,
     destroy: () => {

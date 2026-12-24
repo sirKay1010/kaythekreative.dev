@@ -6,11 +6,13 @@ import { useRouter } from "next/navigation";
 import { marks, sampleLogo, samplePaths } from "@/lib/shapes";
 import { dark } from "@/lib/brand";
 import { isLight, tones } from "@/lib/theme";
+import { welcoming } from "@/lib/view";
 import { landingHint, type Side } from "@/lib/content";
 import ScrambleText from "@/components/ScrambleText";
 import { Chrome, KayThe, Transport, clamp, easeInOut, fitCanvas, getStill, glowSprite, smooth, subscribeStill, type Word } from "./kit";
 import { getTiltMode, listenTilt, requestTiltPermission, type TiltMode } from "./tilt";
 import { EngineerWorld, KreativeWorld } from "./Peek";
+import { K_SCALE, markAt } from "./mark";
 
 /*
  * The landing: "both worlds".
@@ -36,7 +38,6 @@ import { EngineerWorld, KreativeWorld } from "./Peek";
 
 const ENG = tones.eng.dark;
 const KRE = tones.kre.dark;
-const K_SCALE = 0.7; // the K (the logo, frame and all) is the hinge, not the hero
 const MARK_SCALE = 0.8;
 // Going in: the mark comes apart over ENTER_MS. Each particle leaves in turn (the outer edge
 // first), flies FLY_MS: quick off the mark, then a long glide. The page is asked for at PUSH_MS,
@@ -277,7 +278,7 @@ export default function Landing() {
     let tilt = 0;
     const slosh = { x: 0, y: 0, vx: 0, vy: 0 };
     let raf = 0;
-    const t0 = performance.now();
+    let t0 = performance.now();
     // the motion that runs by itself (sway and shimmer) fades out when paused, and the
     // timecode only runs while it is playing
     let alive = st.reduced || st.still ? 0 : 1;
@@ -295,6 +296,19 @@ export default function Landing() {
     };
 
     const loop = (now: number) => {
+      // behind the welcome it waits, on the K: the welcome's particles have just become it as the
+      // welcome lifts, and from there it starts its turns (Welcome.tsx)
+      const greeting = welcoming();
+      if (greeting) {
+        t0 = lastNow = now;
+        st.f = st.target = 0.5;
+        st.extra = st.extraTarget = 0;
+        st.lastMove = -1e9;
+        if (greeting !== "leaving") {
+          raf = requestAnimationFrame(loop);
+          return;
+        }
+      }
       const mobile = W < 768;
       // with tilt the phone is the controller, so the idle loop stays off. Out in the wider
       // world the idle loop waits longer, so there is time to read.
@@ -411,12 +425,11 @@ export default function Landing() {
 
       // the mark steps aside and shrinks to make room. Past a full turn it holds its place, like
       // the thing in your hand, while the world drifts on behind it.
-      const cx = W / 2 + lean * peek * MARK_FOLLOW;
-      const cy = H * 0.4;
+      const mark = markAt(W, H);
+      const cx = mark.cx + lean * peek * MARK_FOLLOW;
+      const cy = mark.cy;
       const far = smooth(1, 2.5, Math.abs(travel));
-      const R =
-        (mobile ? Math.min(W * 0.48, H * 0.27) : Math.min(W * 0.3, H * 0.28)) *
-        (1 - MARK_SHRINK * reveal - MARK_FAR_SHRINK * far);
+      const R = mark.R * (1 - MARK_SHRINK * reveal - MARK_FAR_SHRINK * far);
       const fade = 1 - smooth(0.45, 1, ek);
       const repelR = mobile || st.entering ? 0 : 80;
       const f2 = f * 2;

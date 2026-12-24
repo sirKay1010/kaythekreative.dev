@@ -115,9 +115,9 @@
      have the space between the title and the caption (both set in WorkStory), the far lane along its
      top and the near one along its foot. They drift far enough past the edges that those in a lane
      never meet; stop under the pointer; and stand where they can be seen with the keyboard */
-  .story-pills { --over: 13.2rem; top: calc(var(--over) + 0.95 * clamp(38px, min(6vw, 9.6svh), 88px)); bottom: 10.1rem; container-type: size; }
+  .story-pills { --over: 14.6rem; top: calc(var(--over) + 0.95 * clamp(38px, min(6vw, 9.6svh), 88px)); bottom: 10.1rem; container-type: size; }
   @media (min-width: 768px) {
-    .story-pills { --over: 14.6rem; bottom: 9.4rem; }
+    .story-pills { --over: 15.2rem; bottom: 9.4rem; }
   }
   .story-pill {
     --strip: clamp(84px, min(44cqh - 4px, 40vw), 236px);
@@ -131,9 +131,51 @@
   }
   .story-pill[data-near] { top: auto; bottom: 0; transform-origin: 50% 100%; }
   .story-pill .chip-rim { background: color-mix(in srgb, var(--color-kre-bg) 96%, transparent); }
+  /* the albums: a small deck of upright prints, 9:16 (Deck), its name on the front one. As tall as the
+     videos' pills are, so the two lanes stand top and bottom as theirs do */
+  .story-pill[data-tall] {
+    --peek: 8px;
+    --strip: clamp(136px, 65cqh - var(--peek) - 1rem, 270px);
+    --far: max(70vw, var(--laps) * (var(--strip) * 0.5625 + 4rem) / 2);
+  }
+  .deck-name {
+    position: absolute;
+    inset: auto 0.5rem 0.5rem;
+    z-index: 5;
+    pointer-events: none; /* a finger on the name swipes the prints under it */
+    padding: 2.6rem 0.55rem 0.5rem;
+    border-radius: 0 0 9px 9px;
+    background: linear-gradient(transparent, rgb(11 6 4 / 0.55) 45%, rgb(11 6 4 / 0.88));
+    color: #f2b562; /* on a photograph, so the same in both modes */
+    font-size: 13px;
+    text-align: left;
+  }
   @container (max-height: 300px) {
     .story-sub { display: none; }
+    .deck-name { padding-inline: 0.4rem; font-size: 11px; }
   }
+  /* it reaches the pill's sides, so a print swiped off goes out over its edge */
+  .deck {
+    position: relative;
+    display: block;
+    width: calc(var(--strip) * 0.5625 + 1rem);
+    height: calc(var(--strip) + var(--peek));
+    margin-inline: -0.5rem;
+    overflow: hidden;
+    touch-action: pan-y pinch-zoom;
+  }
+  .deck-print {
+    position: absolute;
+    inset: var(--peek) 0.5rem 0;
+    overflow: hidden;
+    border-radius: 9px;
+    transform-origin: 50% 0;
+    transition: transform 0.6s var(--ease-out-soft), opacity 0.45s, filter 0.6s;
+  }
+  .deck-print[data-at="-1"] { z-index: 4; transform: translate3d(-118%, 3%, 0) rotate(-11deg); opacity: 0; transition: transform 0.62s cubic-bezier(0.5, 0, 0.7, 0.6), opacity 0.2s 0.42s; }
+  .deck-print[data-at="0"] { z-index: 3; box-shadow: 0 -3px 14px rgb(0 0 0 / 0.45); }
+  .deck-print[data-at="1"] { z-index: 2; transform: translateY(-4px) scale(0.93); filter: brightness(0.72); }
+  .deck-print[data-at="2"] { z-index: 1; transform: translateY(-8px) scale(0.86); filter: brightness(0.5); animation: fade-in 0.5s backwards; }
   .story-pill:hover,
   .story-pill[data-peek],
   #work:not([data-live]) .story-pill { animation-play-state: paused; }
@@ -158,9 +200,21 @@
     .story-pill { translate: none; animation: none; }
   }
 
-  /* My kreative place's tabs: each name in the logo's frame. The one showing is locked on, square cyan
-     corners left and round gold ones right; the other's corners wait a little way out, faint, and close
-     in under the pointer or the keyboard */
+  /* My kreative place's tabs: each a button, a plate cut to the logo's frame. The one showing is lit and
+     locked on, square cyan corners left and round gold ones right; the other's corners wait a little way
+     out, faint, and it lights and they close in under the pointer or the keyboard */
+  .work-tab-plate {
+    border: 1px solid color-mix(in srgb, var(--color-kre-ink) 42%, transparent);
+    border-radius: 0 8px 8px 0;
+    background: color-mix(in srgb, var(--color-kre-raise) 80%, transparent);
+    color: color-mix(in srgb, var(--color-kre-ink) 90%, transparent);
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, scale 0.15s;
+  }
+  .work-tab-plate[data-on] { background: color-mix(in srgb, color-mix(in srgb, var(--color-kre-bg) 70%, var(--color-kre-gold)) 88%, transparent); border-color: color-mix(in srgb, var(--color-kre-gold) 45%, transparent); color: var(--color-kre-ink); }
+  .work-tab:is(:hover, :focus-visible) .work-tab-plate:not([data-on]) { background: color-mix(in srgb, var(--color-kre-bg) 78%, var(--color-kre-ink)); border-color: color-mix(in srgb, var(--color-kre-ink) 55%, transparent); color: var(--color-kre-ink); }
+  .work-tab:active .work-tab-plate { scale: 0.975; }
+  .work-tab-go { transition: translate 0.25s var(--ease-out-soft); }
+  .work-tab:is(:hover, :focus-visible) .work-tab-go { translate: 3px 0; }
   .work-tab-corner { color: var(--color-kre-ink); opacity: 0.4; translate: calc(var(--x) * 3px) calc(var(--y) * 3px); transition: translate 0.35s var(--ease-out-soft), opacity 0.25s, color 0.2s; }
   .work-tab:is(:hover, :focus-visible) .work-tab-corner, [data-on] > .work-tab-corner { translate: 0 0; opacity: 1; color: var(--color-kre-gold); }
   .work-tab:is(:hover, :focus-visible) .work-tab-l, [data-on] > .work-tab-l { color: var(--color-eng-accent); }

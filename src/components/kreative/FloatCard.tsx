@@ -6,93 +6,73 @@ import { aspect, Picture } from "./pictures";
 import { isStream, stream, type Stream } from "./stream";
 
 /*
- * What a floating pill carries on top. An album is a strip: photos side by side, and under the
- * pointer they drift slowly by, round and round, easing in and easing to a stop (Kay's call). A set of videos shows
- * one at a time, centred on black, a reel with bars either side (Kay's call); the story's arrows bring
- * on the next (`index`). It plays a few seconds of itself round and round, silent, as it floats by,
- * and plays on with its sound when that is wanted. `open` is the pointer or the keyboard on the pill; `live` is the story in view and playing.
+ * What a floating pill carries. An album is a deck of prints, the shape of a phone's screen (Kay's call,
+ * 24 December 2026, over a strip of them side by side): one in front, the next two showing above it, still
+ * until it is looked at; then the front one is swiped off and the next comes up, and so on (Deck). A set of
+ * videos (FloatCard) shows one at a time, centred on black, a reel with bars either side (Kay's call);
+ * the story's arrows bring on the next (`index`). It plays a few seconds of itself round and round,
+ * silent, as it floats by, and plays on with its sound when that is wanted. `open` is the pointer or the
+ * keyboard on the pill; `live` is the story in view and playing.
  */
 
-const GAP = 6; // px between pictures
-const FULL = 1.55; // a strip's width over its height, unless one wide picture fills it
-const MOST = 10; // pictures a strip goes through
-const DRIFT = 0.16; // strip heights a second: slow enough to look at each one as it goes by
-const EASE_MS = 600; // to get going, and to come to rest
+const FULL = 1.55; // a video card's width over its height, unless they are all wide
+const TALL = 9 / 16; // a print's
 const LOOP = 4.8; // seconds: just inside the five that come in one piece
+const SWIPE_MS = 1700; // how long a print stays in front while the deck is looked at
+const FLICK = 28; // px a finger moves to swipe one itself
 
-type Cell = { shot: Shot; wide: number }; // wide: its width over the strip's height
-
-// what fits, first to last, stretched a little if there is too little to fill it
-const layout = (shots: Shot[]) => {
-  const lead = aspect(shots[0]);
-  const room = lead >= 1.4 ? Math.min(lead, 1.78) : FULL;
-  const all = shots.slice(0, MOST);
-  const total = all.reduce((n, s) => n + aspect(s), 0);
-  const stretch = Math.max(1, room / total);
-  const cells: Cell[] = all.map((shot) => ({ shot, wide: Math.min(aspect(shot), 1.78) * stretch }));
-  let across = 0;
-  const first = cells.findIndex((c) => (across += c.wide) >= room - 0.02) + 1 || cells.length; // how many show at first
-  return { room, cells, first };
-};
-
-type Props = { shots: Shot[]; moving: boolean; index: number; open: boolean; live: boolean; loud: boolean; onBlocked: () => void };
-export default function FloatCard({ shots, moving, index, open, live, loud, onBlocked }: Props) {
-  const { room, cells, first } = layout(shots);
-  const [all, setAll] = useState(false); // the rest of the pictures load the first time they are wanted
-  const track = useRef<HTMLSpanElement>(null);
-  const along = useRef(0); // px the strip has drifted
-  const pace = useRef(0); // 0 at rest, 1 drifting
-  const drifts = !moving && cells.length > 1;
-  if (open && !all) setAll(true);
+export function Deck({ shots, open }: { shots: Shot[]; open: boolean }) {
+  const [n, setN] = useState(0); // how many have been swiped: print n is in front
+  const looked = useRef(false);
+  const finger = useRef<[number, number] | null>(null);
+  const many = shots.length > 1;
 
   useEffect(() => {
-    const el = track.current;
-    if (!drifts || !el) return;
-    const want = open ? 1 : 0;
-    let raf = 0;
-    let last = 0;
-    const frame = (t: number) => {
-      const dt = last ? Math.min(t - last, 50) : 0;
-      last = t;
-      pace.current += (want - pace.current) * Math.min(1, (dt * 3) / EASE_MS);
-      along.current += (pace.current * DRIFT * el.offsetHeight * dt) / 1000;
-      // the first picture again, at the far end: back to the real one, unseen
-      const again = el.children[cells.length] as HTMLElement | undefined;
-      if (again && along.current >= again.offsetLeft) along.current -= again.offsetLeft;
-      el.style.transform = `translate3d(${-along.current.toFixed(2)}px, 0, 0)`;
-      if (want || pace.current > 0.005) raf = requestAnimationFrame(frame);
-    };
-    raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
-  }, [open, drifts, cells.length]);
+    const first = open && !looked.current;
+    looked.current = open;
+    if (!open || !many) return;
+    const t = window.setTimeout(() => setN((v) => v + 1), first ? 350 : SWIPE_MS);
+    return () => window.clearTimeout(t);
+  }, [open, many, n]);
 
-  if (moving) {
-    // all wide, the frame is wide too; any upright one, and they all sit in the strip's own shape
-    const room = shots.every((s) => aspect(s) >= 1.4) ? 1.78 : FULL;
-    const shot = shots[index % shots.length];
-    const fit = Math.min(aspect(shot), room);
-    return (
-      <span aria-hidden className="grid place-items-center overflow-hidden rounded-lg bg-black" style={{ width: `calc(var(--strip) * ${room})`, height: "var(--strip)" }}>
-        <span key={shot.id} className="relative overflow-hidden [animation:fade-in_0.35s]" style={{ width: `calc(var(--strip) * ${fit.toFixed(3)})`, aspectRatio: aspect(shot) }}>
-          <Picture shot={{ ...shot, alt: "", title: "" }} sizes={`${Math.round(fit * 240)}px`} />
-          {shot.video && isStream(shot.video) && <Loop video={shot.video} from={shot.from ?? 0} playing={live || open} loud={loud} onBlocked={onBlocked} />}
-        </span>
-      </span>
-    );
-  }
-
-  const picture = ({ shot, wide }: Cell, key: string) => (
-    <span key={key} className="relative h-full shrink-0 overflow-hidden rounded-lg" style={{ width: `calc(var(--strip) * ${wide.toFixed(3)})` }}>
-      <Picture shot={{ ...shot, alt: "", title: "" }} sizes={`${Math.round(wide * 170)}px`} />
+  const cards = many ? [-1, 0, 1, 2] : [0];
+  return (
+    <span
+      aria-hidden
+      className="deck"
+      onTouchStart={(e) => (finger.current = [e.touches[0].clientX, e.touches[0].clientY])}
+      onTouchEnd={(e) => {
+        const [x, y] = finger.current ?? [0, 0];
+        const dx = e.changedTouches[0].clientX - x;
+        if (many && finger.current && Math.abs(dx) > FLICK && Math.abs(dx) > Math.abs(e.changedTouches[0].clientY - y)) setN((v) => v + (dx < 0 ? 1 : -1));
+        finger.current = null;
+      }}
+    >
+      {cards.map((d) => {
+        const k = n + d;
+        if (d < 0 && n === 0) return null; // nothing has been swiped yet
+        const shot = shots[((k % shots.length) + shots.length) % shots.length];
+        return (
+          <span key={k} data-at={d} className="deck-print">
+            <Picture shot={{ ...shot, alt: "", title: "" }} sizes="170px" eager />
+          </span>
+        );
+      })}
     </span>
   );
-  // past the last, the first ones again, for the strip to run on into
-  const again = all && drifts ? cells.slice(0, first + 1) : [];
+}
+
+type Props = { shots: Shot[]; index: number; open: boolean; live: boolean; loud: boolean; onBlocked: () => void };
+export default function FloatCard({ shots, index, open, live, loud, onBlocked }: Props) {
+  // all wide, the frame is wide too; any upright one, and they all sit in the same shape
+  const room = shots.every((s) => aspect(s) >= 1.4) ? 1.78 : FULL;
+  const shot = shots[index % shots.length];
+  const fit = Math.min(aspect(shot), room);
   return (
-    <span aria-hidden className="block overflow-hidden rounded-lg" style={{ width: `calc(var(--strip) * ${room.toFixed(3)})`, height: "var(--strip)" }}>
-      <span ref={track} className="relative flex h-full will-change-transform" style={{ gap: GAP }}>
-        {cells.slice(0, all ? MOST : first).map((c) => picture(c, c.shot.id))}
-        {again.map((c) => picture(c, `${c.shot.id}-again`))}
+    <span aria-hidden className="grid place-items-center overflow-hidden rounded-lg bg-black" style={{ width: `calc(var(--strip) * ${room})`, height: "var(--strip)" }}>
+      <span key={shot.id} className="relative overflow-hidden [animation:fade-in_0.35s]" style={{ width: `calc(var(--strip) * ${fit.toFixed(3)})`, aspectRatio: aspect(shot) }}>
+        <Picture shot={{ ...shot, alt: "", title: "" }} sizes={`${Math.round(fit * 240)}px`} />
+        {shot.video && isStream(shot.video) && <Loop video={shot.video} from={shot.from ?? 0} playing={live || open} loud={loud} onBlocked={onBlocked} />}
       </span>
     </span>
   );
@@ -109,7 +89,8 @@ const SOON_HUNT_MS = 380; // from setting off to locking
 const SOON_HOLD_MS = 1700; // then how long before it changes its mind
 const pad = (n: number) => String(n).padStart(2, "0");
 
-export function SoonCard({ live }: { live: boolean }) {
+// `tall`: among the prints, it is a print's shape
+export function SoonCard({ live, tall }: { live: boolean; tall: boolean }) {
   const root = useRef<HTMLSpanElement>(null);
   const words = useRef<(HTMLSpanElement | null)[]>([]);
   const square = useRef<HTMLSpanElement>(null);
@@ -173,29 +154,29 @@ export function SoonCard({ live }: { live: boolean }) {
   // the frame's marks are the logo's: square in cyan on the left, round in gold on the right
   const corner = "absolute size-3 md:size-3.5";
   return (
-    <span ref={root} aria-hidden className="relative block overflow-hidden rounded-lg bg-kre-bg text-kre-ink" style={{ width: `calc(var(--strip) * ${FULL})`, height: "var(--strip)" }}>
+    <span ref={root} aria-hidden className="relative block overflow-hidden rounded-lg bg-kre-bg text-kre-ink" style={{ width: `calc(var(--strip) * ${tall ? TALL : FULL})`, height: tall ? "calc(var(--strip) + var(--peek))" : "var(--strip)" }}>
       <span className="absolute inset-2 font-mono text-[8px] leading-none text-kre-ink/85 md:text-[9px]">
         <span className={`${corner} left-0 top-0 border-l-[1.5px] border-t-[1.5px] border-eng-accent/75`} />
         <span className={`${corner} right-0 top-0 rounded-tr-md border-r-[1.5px] border-t-[1.5px] border-kre-gold/85`} />
         <span className={`${corner} bottom-0 left-0 border-b-[1.5px] border-l-[1.5px] border-eng-accent/75`} />
         <span className={`${corner} bottom-0 right-0 rounded-br-md border-b-[1.5px] border-r-[1.5px] border-kre-gold/85`} />
-        <span className="absolute left-2.5 top-2.5 flex items-center gap-1.5">
+        <span className={`absolute left-2.5 top-2.5 flex items-center gap-1.5 ${tall ? "hidden" : ""}`}>
           <span className="relative flex h-[7px] w-3.5 items-center rounded-[1px] border border-kre-ink/80 p-px after:absolute after:-right-[3px] after:h-[3px] after:w-[2px] after:bg-kre-ink/80">
             <span className="h-full w-3/4 bg-kre-ink/80" />
           </span>
           <span className="max-sm:hidden">4K 24p</span>
         </span>
-        <span className="absolute right-2.5 top-2.5 flex items-center gap-1">
+        <span className={`absolute top-2.5 flex items-center gap-1 ${tall ? "inset-x-2.5 justify-between" : "right-2.5"}`}>
           <span ref={code} className="tabular-nums">
             00:00:00:00
           </span>
-          REC
+          {!tall && "REC"}
           <span className="wip-rec size-1.5 rounded-full bg-rec" />
         </span>
-        <span className="absolute bottom-2.5 left-2.5 uppercase tracking-[0.16em]">{kreativeInProgress.soon}</span>
+        {!tall && <span className="absolute bottom-2.5 left-2.5 uppercase tracking-[0.16em]">{kreativeInProgress.soon}</span>}
       </span>
-      <span className="absolute inset-0 grid place-items-center px-5 pb-1 text-center">
-        <span className="max-w-[6.2em] font-serif italic leading-[0.98] tracking-[-0.02em]" style={{ fontSize: "calc(var(--strip) * 0.2)" }}>
+      <span className={`absolute inset-0 grid place-items-center px-3 text-center ${tall ? "pb-[34%]" : "pb-1"}`}>
+        <span className="max-w-[6.2em] font-serif italic leading-[0.98] tracking-[-0.02em]" style={{ fontSize: `calc(var(--strip) * ${tall ? 0.1 : 0.2})` }}>
           {SOON_WORDS.map((w, i) => (
             <span key={w}>
               {i > 0 && " "}

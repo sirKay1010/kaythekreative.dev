@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, ViewTransition, type CSSProperties, type FocusEvent, type PointerEvent } from "react";
-import { kreativeHome, type Work } from "@/lib/content";
-import FloatCard, { SoonCard } from "./FloatCard";
+import { kreativeHome, kreativeInProgress, type Work } from "@/lib/content";
+import FloatCard, { Deck, SoonCard } from "./FloatCard";
 import { coverOf, pillTone, Thumb } from "./pictures";
 import WorkBar, { lastSeen } from "./WorkBar";
 
@@ -11,7 +12,8 @@ import WorkBar, { lastSeen } from "./WorkBar";
  * The work as a story (after Spotify Wrapped's "Your listening place"): Stills and
  * Stills in motion, each a place with its own light, and its sets (the albums; films, reels,
  * brand ads and behind the scenes) drifting through as pills. The tracking bar along the top
- * switches between them: its names and lengths are the only way across. A click anywhere else opens
+ * switches between them: its two buttons are the only way across, and the one showing opens its page, as
+ * it says ("View stills"). A click anywhere else opens
  * the page of the place showing, and a click on a pill opens it on that set, the pills gliding out
  * of the scene into a row at the top of it.
  *
@@ -20,9 +22,11 @@ import WorkBar, { lastSeen } from "./WorkBar";
  * bar. It waits while it is off screen and while the pointer is on a pill, which stops too. With reduced motion it only moves when tapped, and the pills stand together in the
  * middle. The light is kept low, so the pills are the brightest thing here.
  *
- * Each pill carries what is in its set (FloatCard): an album's first photos, or a few silent
- * seconds of one of its videos, centred on black, with arrows to the others. Point at one (or reach it with the keyboard) and it stops: the photos move on
- * as if swiped, and the video plays on with its sound. Browsers keep sound back until a visitor has
+ * Each pill carries what is in its set (FloatCard): an album is a small deck of upright
+ * prints, its name on the front one; a set of videos is a few silent seconds of one of them, centred on black, with
+ * arrows to the others. Point at one (or reach it with the keyboard) and it stops: the prints
+ * are swiped off one after another, only then (Kay's call), and the video plays on with its sound. On a
+ * phone a finger swipes the prints. Browsers keep sound back until a visitor has
  * clicked or tapped something, so until then the pill says so. Phones have no pointer: there the
  * speaker on a video's pill turns its sound on, and a tap anywhere else on a pill opens the page.
  *
@@ -30,8 +34,8 @@ import WorkBar, { lastSeen } from "./WorkBar";
  * the nearer one bigger, lower and faster, with the pills in a lane spread evenly along it.
  */
 
-const PLACE_MS = 30000; // about half a lap, which brings every pill through on a wide screen
-const LAP_S = [58, 66]; // how long a lane's pills take to go round, the nearer lane first
+const PLACE_MS = 15000; // about a third of a lap; its pills carry on from there when it comes round again
+const LAP_S = [46, 53]; // how long a lane's pills take to go round, the nearer lane first
 const MOVING_MS = 1500; // how long the arrows stay once the mouse rests
 // the places' ground and light, low at night and daylight on paper (.place in wip.css)
 const GROUND = "var(--place-ground)";
@@ -55,6 +59,7 @@ const BOKEH: [number, number, number, number, number, number][] = [
 ];
 
 export default function WorkStory({ work }: { work: Work[] }) {
+  const router = useRouter();
   const root = useRef<HTMLElement>(null);
   const fills = useRef<(HTMLSpanElement | null)[]>([]);
   const [at, setAt] = useState(lastSeen.at);
@@ -76,10 +81,11 @@ export default function WorkStory({ work }: { work: Work[] }) {
     setAt(to);
   }, []);
 
+  const here = work[at];
   const pick = (i: number) => {
     setPeek(null);
     setLoud(null);
-    if (i === at) run.current.p = 0;
+    if (i === at) router.push(`${kreativeHome}/${here.slug}`);
     else go(i);
   };
 
@@ -195,7 +201,6 @@ export default function WorkStory({ work }: { work: Work[] }) {
     };
   }, [blocked]);
 
-  const here = work[at];
   const pills = here.sets; // only those that float (forStory in work.ts); the page has every one
   const live = seen && !paused;
 
@@ -249,17 +254,27 @@ export default function WorkStory({ work }: { work: Work[] }) {
             <span className="story-pill-face isolate block">
               <span className="chip-rim block">
                 {s.soon ? (
-                  <span className="block p-2 pb-0 motion-reduce:hidden">
-                    <SoonCard live={live} />
+                  <span className={`block p-2 motion-reduce:hidden ${here.moving ? "pb-0" : ""}`}>
+                    <SoonCard live={live} tall={!here.moving} />
                   </span>
                 ) : (
                   strip.length > 0 && (
-                    <span className="block p-2 pb-0 motion-reduce:hidden">
-                      <FloatCard shots={strip} moving={Boolean(here.moving)} index={reel[s.id] ?? 0} open={peek === s.id} live={live} loud={on} onBlocked={onBlocked} />
+                    <span className={`block p-2 motion-reduce:hidden ${here.moving ? "pb-0" : ""}`}>
+                      {here.moving ? (
+                        <FloatCard shots={strip} index={reel[s.id] ?? 0} open={peek === s.id} live={live} loud={on} onBlocked={onBlocked} />
+                      ) : (
+                        <Deck shots={strip} open={peek === s.id} />
+                      )}
                     </span>
                   )
                 )}
-                <span className="flex w-0 min-w-full items-center gap-3 whitespace-nowrap py-2.5 pl-3.5 pr-4 motion-reduce:w-auto motion-reduce:pl-2.5">
+                {!here.moving && (
+                  <span className="deck-name motion-reduce:hidden">
+                    <span className="deck-title line-clamp-2 font-semibold leading-[1.2]">{s.title}</span>
+                    <span className="mt-0.5 block truncate text-[0.85em] leading-tight text-[#f3ede4]/80">{s.soon ? kreativeInProgress.soon : s.sub}</span>
+                  </span>
+                )}
+                <span className={`w-0 min-w-full items-center gap-3 whitespace-nowrap py-2.5 pl-3.5 pr-4 motion-reduce:w-auto motion-reduce:pl-2.5 ${here.moving ? "flex" : "hidden motion-reduce:flex"}`}>
                   <span className="hidden motion-reduce:block">
                     <Thumb cover={cover} tone={pillTone(here.light, j)} className="size-11 max-sm:size-8" />
                   </span>
@@ -279,7 +294,7 @@ export default function WorkStory({ work }: { work: Work[] }) {
             </span>
           );
           return (
-            <div key={s.id} data-peek={peek === s.id || undefined} data-near={j % DEPTH.length === 0 || undefined} {...onPill(s.id)} className="story-pill pointer-events-auto absolute motion-reduce:static" style={place(j, pills.length, from[at])}>
+            <div key={s.id} data-peek={peek === s.id || undefined} data-tall={!here.moving || undefined} data-near={j % DEPTH.length === 0 || undefined} {...onPill(s.id)} className="story-pill pointer-events-auto absolute motion-reduce:static" style={place(j, pills.length, from[at])}>
               {s.soon ? (
                 // nothing to open yet: a card that only says it is on its way
                 <div className="rounded-2xl" data-cursor="Coming soon">
@@ -333,7 +348,7 @@ export default function WorkStory({ work }: { work: Work[] }) {
       </div>
 
       {/* ---------- the place's name and the tracking bar, then the story's words ---------- */}
-      <div className="pointer-events-none relative z-20 flex h-full flex-col items-center justify-between px-6 pb-10 pt-[4.5rem] text-center">
+      <div className="pointer-events-none relative z-20 flex h-full flex-col items-center justify-between px-6 pb-10 pt-[5.5rem] text-center md:pt-[4.5rem]">
         <div className="pointer-events-auto -mx-2 self-stretch text-left md:mx-2">
           <WorkBar
             at={at}
@@ -350,12 +365,12 @@ export default function WorkStory({ work }: { work: Work[] }) {
             }
           />
         </div>
-        <div className="relative mt-6 w-full flex-1 md:mt-8">
+        <div className="relative mt-7 w-full flex-1 md:mt-9">
           {work.map((w, i) => {
             const on = i === at;
             return (
               <div key={w.slug} aria-hidden={!on} className={`absolute inset-x-0 top-0 transition-[opacity,translate,filter] duration-700 ${on ? "translate-y-0 opacity-100 blur-0" : "translate-y-3 opacity-0 blur-[6px]"}`}>
-                <h3 className="mx-auto max-w-[15ch] text-balance font-serif text-[clamp(38px,min(6vw,9.6svh),88px)] italic leading-[0.95] text-kre-ink">{w.title}</h3>
+                <h3 className="mx-auto max-w-[15ch] text-balance font-serif text-[clamp(38px,min(6vw,9.6svh),88px)] italic leading-[0.95] text-kre-ink opacity-90">{w.title}</h3>
               </div>
             );
           })}
