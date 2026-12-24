@@ -21,7 +21,7 @@ export type HeroPhoto = {
 
 type Props = { photo: HeroPhoto; figure?: Ref<HTMLImageElement>; haze?: Ref<HTMLSpanElement>; first?: boolean };
 
-const set = (p: HeroPhoto) => {
+export const sources = (p: HeroPhoto) => {
   if (!p.src.includes("{w}")) return { src: p.src };
   const widths = widthsFor(p.w).filter((x) => x > 160);
   return { src: at(p.src, widths[Math.min(1, widths.length - 1)]), srcSet: widths.map((x) => `${at(p.src, x)} ${Math.min(x, p.w)}w`).join(", ") };
@@ -33,7 +33,7 @@ const sceneSizes = (p: HeroPhoto) => `${Math.ceil((p.w / p.h) * p.close * 100)}v
 // fetched and made ready ahead, so it can come in the moment its turn comes
 export const preload = (p: HeroPhoto) => {
   const img = new Image();
-  const s = set(p);
+  const s = sources(p);
   img.sizes = p.cut ? FIGURE_SIZES : sceneSizes(p);
   if (s.srcSet) img.srcset = s.srcSet;
   img.src = s.src;
@@ -58,7 +58,7 @@ export function Scene({ photo: p, figure, haze, first }: Props) {
         ))}
         <div className="hero-photo absolute" style={{ background: p.tone }}>
           {/* eslint-disable-next-line @next/next/no-img-element -- its sizes are already made, in the store */}
-          <img ref={figure} {...set(p)} sizes={sceneSizes(p)} alt={p.alt} draggable={false} fetchPriority={first ? "high" : undefined} className={`${IMG} object-cover`} />
+          <img ref={figure} {...sources(p)} sizes={sceneSizes(p)} alt={p.alt} draggable={false} fetchPriority={first ? "high" : undefined} className={`${IMG} object-cover`} />
           {/* Kay, out of focus, for when the camera looks past him */}
           <span ref={haze} aria-hidden className="hero-haze absolute" style={{ left: `${x * 100}%`, top: `${y * 100}%`, width: `${w * 480}%` }} />
         </div>
@@ -75,7 +75,7 @@ export function Figure({ photo: p, figure, first }: Props) {
       <div aria-hidden className="focus-sun absolute left-1/2 -translate-x-1/2" />
       <div className="focus-kay absolute left-1/2 -translate-x-1/2" style={{ aspectRatio: `${p.w}/${p.h}`, height: `${144 * p.close}%` }}>
         {/* eslint-disable-next-line @next/next/no-img-element -- small already, or its sizes are made, in the store */}
-        <img ref={figure} {...set(p)} sizes={FIGURE_SIZES} alt={p.alt} draggable={false} fetchPriority={first ? "high" : undefined} className={IMG} />
+        <img ref={figure} {...sources(p)} sizes={FIGURE_SIZES} alt={p.alt} draggable={false} fetchPriority={first ? "high" : undefined} className={IMG} />
       </div>
     </>
   );

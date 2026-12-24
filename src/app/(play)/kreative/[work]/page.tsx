@@ -41,7 +41,7 @@ export default async function WorkPage({ params }: Props) {
   if (work.moving)
     return (
       // filmmaking fits the screen, with no scrolling of the page: the list scrolls in itself, and the wheel turns the orbit
-      <div className="orbit-page flex h-svh flex-col px-4 pt-[4.5rem] md:px-8">
+      <div className="orbit-page flex h-svh flex-col px-4 pt-[5.5rem] md:px-8 md:pt-[4.5rem]">
         <WorkBar at={at} />
         <WorkPan key={work.slug}>
           <main className="mx-auto flex min-h-0 w-full max-w-[100rem] flex-1 flex-col pb-3 pt-4 lg:pb-5 lg:pt-6">
@@ -53,7 +53,7 @@ export default async function WorkPage({ params }: Props) {
       </div>
     );
   return (
-    <div className="reel-page flex h-svh flex-col px-4 pt-[4.5rem] md:px-8">
+    <div className="reel-page flex h-svh flex-col px-4 pt-[5.5rem] md:px-8 md:pt-[4.5rem]">
       <WorkBar at={at} />
       <WorkPan key={work.slug}>
         <main className="mx-auto flex min-h-0 w-full max-w-[100rem] flex-1 flex-col pb-3 pt-4 lg:pb-5 lg:pt-6">

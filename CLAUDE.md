@@ -13,10 +13,41 @@ Personal site for Kayode "Kay" Kolawole. One person, two sides: a software engin
 - Cursor: left third `</>`, middle the K, right third camera. Mobile: tilt the phone to turn (swipe if motion is off), then tap. Left alone it loops K, `</>`, K, camera. Clicking a side lets the mark go, outer edge first, each particle curling off and shrinking as it glides away, and routes to `/engineer` or `/kreative` as the last of it clears.
 - The screen is a window onto a wider world, on phones and desktop alike (on desktop the cursor leans: toward a side turns the mark, on toward the edge goes further out): leaning pans it, the mark steps aside, and leaning further keeps panning, slowly, out to three times as far. Pieces of each side sit out in that world at different depths (closer ones bigger and faster, distant ones smaller, slower and dimmer) and fade in as the view reaches them, then back out on the way back (engineer: code, a CV stat, availability, a live GMT clock, a drawing title block; kreative: REC timecode, a photo of Kay, taglines, Instagram). Copy in `landingPeek`, placement in `Peek.tsx`. A tiny gauge at the top centre shows the lean, as a phone leaning with the real one on phones and a mouse on desktop, with "Click a side" ("Tap a side" on phones) under it (`landingHint`). The pause and the light or dark switch sit either side of the gauge as two icons (`Transport` in `kit.tsx`), and the foot is clear (Kay's call, December 2026: no "turn it over" line). The photo is a PLACEHOLDER silhouette until `landingPeek.kreative.photo` is set.
 - Headline: "KAY THE" (mono, full cream) on its own line above the decoding word, ENGINEER (Martian Mono) or kreative, which is Kay's wordmark in Condiment (the kit's own outlines, `word-kreative`), written in left to right. The word's line is ENGINEER's height whichever shows, so KAY THE never moves (Kay's note). At the K it scrambles to "..." (mono), and ENGINEER decodes again, or kreative writes itself in, on whichever side the mark turns to. Kay keeps this headline as it is (December 2026: he saw sketches for a new one and chose this), even though the brand retires "Kay the Engineer" and "Kay the kreative" elsewhere. Top left is Kay's full name, top right kay.the.kreative in Condiment, photo and film's wordmark, as it sits over that half (Kay's pick). No CV or email links on the landing: those live inside each side.
-- Both sides carry a "turn it over" switch to the other side. Every turn-over link (the nav pill, the footer's "Now meet the...", the about card) is a `TurnLink`, and plays the particle flip (`TurnOver`, in the root layout) from where it was clicked: the particles stream into this side's mark, turn over through the K while the ground turns behind a sliding seam (cyan pixels left of it, warm light right of it), and glide off to show the other page. Reduced motion just goes to the page.
+- Both sides carry a "turn it over" switch to the other side. Every turn-over link (the nav pill, the footer's "Now meet the...", the about card) is a `TurnLink`, and plays the particle flip (`TurnOver`, in the (play) layout) from where it was clicked: the particles stream into this side's mark, turn over through the K while the ground turns behind a sliding seam (cyan pixels left of it, warm light right of it), and glide off to show the other page. Reduced motion just goes to the page.
 - The nav (top left of each side) has the logo, then Kayode Kolawole and the side's plain label (Software engineer, Photographer and filmmaker), and the light or dark switch.
 - At the foot of each side, under the socials: the frame-lands loop for that side, then the main line. Each loop is the kit's own, with that side's wordmark: kaythekreative in Big Shoulders, kay.the.kreative in Condiment. All in view at once, so they keep one clock (`footerBeat.ts`, Kay's call): as the loop moves to each of its four stops, the main line changes its pair and the socials turn a place. `FrameLands` puts the kit's file in the page (its animation names scoped) so it can keep that time.
 - The photo and film side's cursor (`FrameCursor`, mouse only) is from the logo: a solid rec red dot follows it, blinking like the REC light; resting, the logo's frame lands on it like a camera's focus (cyan square corners left, gold round ones right) and the dot hops up into the logo's own place for it, under the top-right corner, shrinking to the logo's dot (placed from the kit's small cut). Over a piece that says what it does, a word writes itself in beside the dot in the camera's lettering, like a viewfinder's readout beside its REC light (Kay, 22 December 2026): "Scroll or drag" on the stills ring and the films orbit, "View" on a print, "Play" or "Pause" on a clip, "Previous" and "Next" on an open photo's sides, "Close" on the soft orbit behind an open clip, "Open Stills" and "View" or "Watch" in the story, "Focus" on the hero, "Book this" on a booking card. It is `data-cursor="..."` on the piece (`data-cursor=""` inside one says nothing), and the frame doesn't land there. No arrow cursors anywhere: on Windows the left and right ones show as a two-sided arrow, which Kay hates. The engineering side's is `CursorTrail` (cyan pixels snapping to the grid).
+
+## The two views
+
+Kay's idea, 24 December 2026. **The kreative experience** is the site as described here. **The simple view** is the same pages,
+structure, words, colours and lettering with the spectacle taken out: simple, but not static (Kay, after a first version that
+was "a little too simple"). Add to it lightly, nothing over the top.
+
+- **The welcome** (`Welcome.tsx`, copy in `welcome`) comes up on a first visit only, on whichever page that is. Kay in particles
+  (`portrait.ts`, its `seam`, `gather` and `scatter`) stands on the seam, cyan pixels left and warm light right, behind a note framed
+  as in the logo, on paper in both modes, its heading centred, its buttons (`PLAIN`, `GOLD`, shared with the tab's box) only a shade
+  deeper under the pointer (Kay's call). He tried a speech bubble with the mouth moving and didn't like it: never make his face move. The kreative experience: he becomes the K, which on the landing is the landing's own K in its place
+  (`landing/mark.ts` is shared so they match, and the landing waits on the K while `data-welcome` is set); on other pages the K is let
+  go and the page is there. Simple view: he drops into one straight line. Esc goes in. Search engines and blocked cookies don't get it.
+- **The tab** (`ViewTab.tsx`): a small one in the top right corner of every page, hanging from the bar, naming the other view. It
+  drops a small box in that corner (copy in `viewBox`): a sentence on the other view, and the way to it. It doesn't bring the welcome
+  back (Kay's call). The switch is a fade, and lands on the same part of the page. Not in the studio, on /old, or on the 404 and error pages.
+- **The way back** (in `ViewTab.tsx` too; Kay, 24 December 2026) is its twin in the top left corner, in both views. **Back** is only on My
+  kreative place's pages, the only ones further in, and stays there: to the place itself, or from an album in the simple view to all of
+  them. On `/engineer` and `/kreative` it is **Step out** (`stepOut`), to the seam, and only at the top: it goes up with the page.
+- **How it works** (`src/lib/view.ts`): a cookie, `view=simple` or `view=kreative`, kept a year. With `view=simple`, the rewrites in
+  `next.config.ts` answer the same address with the page from `src/app/simple`. Both sets are static, there is no middleware, and a
+  switch is a `router.refresh()`, with no reload. `/view?to=simple` sets the choice without the script. A new public page needs its
+  simple twin and a line in those rewrites.
+- **The simple pages** (`src/app/simple`, `src/components/simple`) are their own, not the full ones with things hidden, so they stay
+  light: plain grounds, no canvases, no custom cursor. They read the same `content.ts` and studio list, so a change to words or work
+  shows in both. The work pages take the same `?set=`, `?shoot=` and `?open=`. Their colours are the full site's: the verb in cyan,
+  the gold highlighter (`Mark`) on the same phrases, "something." in rec red, the main line's two words. Their motions are small and
+  mostly CSS (`.simple-in`, `.rise`, `.simple-card` and `.simple-go` in `globals.css`): a page fades in, sections rise as they come
+  up the screen, the menu's marker slides and the page glides to the part picked.
+- The start-up scripts (theme, welcome) sit first in `<body>`, not in a `<head>` of our own: with one, React now and then lost its
+  place while waking a page up and drew it all again.
 
 ## Kay's decisions (don't relitigate without asking)
 
@@ -40,12 +71,15 @@ Personal site for Kayode "Kay" Kolawole. One person, two sides: a software engin
 ## Structure
 
 ```
-src/app/page.tsx              landing → components/landing/Landing.tsx
-src/app/engineer/page.tsx     drawing sheets on a fixed grid: cover (Kay's full name typing out (his choice, over "Kay") as Kay forms in particles, a cycling verb,
+src/app/(play)/               the kreative experience: the pages below. (play) is only a folder, not part of an address
+src/app/simple/               the simple view's twins of them (see "The two views")
+src/app/view/route.ts         remembers which view was picked
+src/app/(play)/page.tsx       landing → components/landing/Landing.tsx
+src/app/(play)/engineer/page.tsx  drawing sheets on a fixed grid: cover (Kay's full name typing out (his choice, over "Kay") as Kay forms in particles, a cycling verb,
                               Kay small with his stats down a dimension line beside him, title block), work (equal cards, ending on a
                               blank sheet), experience (callouts on a dimension line) with
                               tools and education folded shut until clicked, hire (schedule table), contact (request for build)
-src/app/kreative/            the kreative side, built section by section as Kay specified: the hero, a
+src/app/(play)/kreative/     the kreative side, built section by section as Kay specified: the hero, a
                               viewfinder framed inside the page with a low sun behind Kay; then the work as a story, "My kreative place", whose tracking bar switches
                               between two kinds of work, photography and filmmaking (December 2026: Kay cut it from three, and
                               the purple Films place went with it). On the bar they are Stills and Stills in motion (Kay's names, 18
@@ -56,13 +90,15 @@ src/app/kreative/            the kreative side, built section by section as Kay 
                               Reel and Orbit below). Data in `kreativeWork`, where they live in `kreativeHome`. The story places the pills
                               itself (two lanes, three to a lane, so up to six, and up to two cards of shoots still to come on top), so sets can be
                               added and renamed in the data. It goes slowly (Kay's call, 18 December 2026: at 9 seconds a place he kept seeing
-                              the same few): a place stays 30 seconds, about half a lap, which brings every pill through on a wide
-                              screen, and when it comes round again its pills carry on from where they were.
+                              the same few), quicker since 24 December 2026 (his ask): a place stays 15 seconds, about a third of a lap,
+                              and when it comes round again its pills carry on from where they were.
                               "My kreative place" (`kreativePlace`) is the name of this section, where the work lives: it sits
                               centred above the tabs (in WorkBar, so on the work pages too) and stays put while the places change, in
                               the camera's own lettering with the REC light (Martian Mono capitals, Kay's pick). The
-                              titles are Kay's: "Golden Hour" and "Rolling". The tabs are the only way between the two places (each
-                              name framed as in the logo, so it reads as something to choose), the pause sits between their two
+                              titles are Kay's: "Golden Hour" and "Rolling". The tabs are the only way between the two places: two
+                              buttons, "View stills" on the left and "View stills in motion" on the right, under the bar, cut to the logo's frame, with
+                              Photography and Filmmaking in small under them (Kay, 24 December 2026). The one showing is lit, with the REC light,
+                              and opens its page; the other has an arrow, and switches the story to it. The pause sits between the bar's two
                               lengths, and a click anywhere else in the story opens the page of the place showing (Kay's call).
                               Behind each place, out-of-focus lights (Kay keeps them: no footage, it would be too busy). Over the
                               button, a line of what is there ("The portraits, the golden hour shots, the candids and all things
@@ -129,13 +165,15 @@ src/components/kreative/   FocusHero: the viewfinder, a frame inside the page (D
                               two lanes between the title and the caption; Kay, December 2026), FloatCard (what a card carries: a shoot
                               coming soon is "Kreativity in progress" in small (SoonCard), the screen /kreative showed while the side was
                               being made (Kay's call): the viewfinder, the timecode running, the focus going word to word, nothing to open; an
-                              album's photos, which drift slowly by while the pointer is on it; or one of its set's videos at a
+                              album's photos, a small deck of 9:16 prints with its name on the front one, still until the pointer is on it, then swiped off one
+                              after another, or by a finger (`Deck`; Kay, 24 December 2026: by themselves was "wayyy too much motion"; only the
+                              upright photos when there are more than three); or one of its set's videos at a
                               time, centred on black (a reel has bars either side), with arrows to the others and a count (Kay's call;
                               with a mouse the arrows show only while it moves on the card).
                               It loops five silent seconds as it floats, and plays on with its sound. Browsers hold sound back until a visitor clicks something, so the card says
                               "Click for sound" until then; on phones the speaker on the card turns it on),
-                              WorkBar (the tracking bar, shared with the work pages; each name has what it is beside it, small:
-                              Photography and Filmmaking, `kind`). From one work page to the other (WorkPan) the camera pans the
+                              WorkBar (the tracking bar, shared with the work pages, where the one open drops its "View"; `kind` is
+                              the small line under each). From one work page to the other (WorkPan) the camera pans the
                               way of the tab pressed and pulls focus: the page going drifts off and goes soft, the one coming in
                               drifts in and comes sharp, and the frame lands on its tab. Reframe: on /kreative, a link to a part of
                               the page (the nav, the hero's buttons, a booking card) is the camera reframing, the side's twin of the
@@ -176,7 +214,7 @@ src/components/kreative/   FocusHero: the viewfinder, a frame inside the page (D
                               sound. Player (the studio's) and stream.ts (a Mux stream: Apple's browsers play it, the rest load
                               hls.js when one is needed. Never hls.js/light: Mux sends the sound apart, and that one plays it silently), pictures.tsx (shared: a shot or its stand-in, the play mark, and a pill's
                               square, which shows its set's first picture once there is one). The pills glide from the story to the
-                              page with React's ViewTransition (styles in src/app/kreative/wip.css)
+                              page with React's ViewTransition (styles in src/app/(play)/kreative/wip.css)
 src/components/studio/        the studio's pages: a light table, each shoot a strip of film, picks circled in rec red pencil
 src/components/site/          LogoStrip (the studio's Brands just under each side's hero, so they are seen from the first screen:
                               a one-line centred heading, then the logos in one tone sliding sideways, stopping under the pointer,
@@ -209,7 +247,7 @@ Kay's brand brief and logo kit (December 2026) are the source; see the memory no
 - **Type roles** (`@utility` in `globals.css`, from the brief): `type-label` (mono 11px, 0.18em), `type-body` (17/27), `type-eng-h1` (40/48), `type-eng-h2` (24/32), `type-eng-display` (the big cover and contact headings), `type-kre-h1` (64/66), `type-kre-h2` (36/42). Use them before a size of your own.
 - **Light mode:** dark is the default; the switch in the nav and right of the landing's gauge remembers light (`localStorage` "theme", `data-theme="light"` on `<html>`, put back before the first paint). Engineering on cool paper `#edf0f2`, photo and film on cream `#f3ede4`, text ink `#0b0d0f`, faded text grey `#5f6770`, cyan deepens to `#0071a3`. Gold on paper is one deeper gold, for words, lines, marks, the logo's light files and the particles alike (`kre-gold`, `eng-mark-ink`). Gold words stay gold: no bands behind them and no turning them ink (Kay, December 2026). That gold is **amber `#c98c25`** (Kay's pick, December 2026, over the kit's deep gold `#995c09`, which read brown): `kre-gold` and `eng-mark-ink` in light mode, the particles' tones, the cursor, and the kit's -light files in `public/brand`, recoloured to match. The brand kit and guide are to be updated to it. Rec red's words are deep red (`rec-ink`). Photo and film is **daylight** on paper (Kay's pick): the viewfinder hero (its ground `--focus-ground`, the sun gold on the paper) and My kreative place (`.place`'s variables) go light with the page, so it flows as engineering does on its paper. It is the same tokens with light values, so a new piece that uses the tokens works in both. A `.stay-dark` piece would keep the dark values; none does at the moment. The engineer's portrait brings its own dark ground on paper, cut out to his outline. Canvases ask `isLight()` each frame. /old has no light mode.
 - Fonts are self-hosted in `src/app/fonts` via `next/font/local`.
-- Keep custom CSS classes inside `@layer components` in `globals.css`, or they override Tailwind utilities. The kreative side's own classes are in `src/app/kreative/wip.css` (same layer), loaded only by it and the studio, so the landing and the engineering side stay light.
+- Keep custom CSS classes inside `@layer components` in `globals.css`, or they override Tailwind utilities. The kreative side's own classes are in `src/app/(play)/kreative/wip.css` (same layer), loaded only by it and the studio, so the landing and the engineering side stay light.
 - Respect `prefers-reduced-motion` everywhere. The landing also has a pause, left of the gauge at the top (`getStill` in `kit.tsx`, remembered between visits): it stops the mark turning by itself, its sway, the light leaks, the grain and the timecode. Anything new there that loops by itself should stop with it (`[data-still]` in `globals.css`). Keep pages light: many visitors are on mobile data in West Africa.
 
 ## The studio

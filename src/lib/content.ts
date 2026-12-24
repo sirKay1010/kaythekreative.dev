@@ -583,6 +583,31 @@ export const landingStill = {
   said: " the motion",
 };
 
+// ---------- The two views ----------
+
+// The welcome (Welcome.tsx), Kay's own words, tidied: on a first visit only. The first letter of `word` turns over from a c to a k. "click" is "tap" on phones.
+export const welcome = {
+  title: "Welcome to my portfolio.",
+  body: "It's meant to be fun and interactive, showing how I add ",
+  word: "kreativity",
+  after: ", but with a K, to everything I do.",
+  straight: "If you'd rather go straight to the point, ",
+  else: " above at any time. Otherwise, enjoy the kreative experience.",
+  alt: "Kay, drawn in particles, standing on the line between his two sides: cyan pixels on the left, warm light on the right",
+};
+
+// what each view is called, on the tab and in the welcome
+export const viewNames = { simple: "Simple view", kreative: "Kreative experience" };
+
+// the tab at the top of each side: back outside, to the seam
+export const stepOut = "Step out";
+
+// the small box the tab opens (ViewTab): what the other view is, in a sentence, and the way to it
+export const viewBox = {
+  simple: { note: "The same pages and words, kept plain and quick.", go: "Switch to simple view" },
+  kreative: { note: "The full site, with all the fun and motion.", go: "Enjoy the kreative experience" },
+};
+
 // ---------- The pages that aren't pages ----------
 
 // An address that isn't on the site, and a page that broke. Both stand on the landing's seam.

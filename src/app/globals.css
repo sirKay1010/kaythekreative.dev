@@ -123,8 +123,11 @@
 html:has(dialog.about) {
   scrollbar-gutter: stable;
 }
-html:has(dialog.about[open]) {
+html:has(dialog:is(.about, .simple-viewer)[open]) {
   overflow: hidden;
+}
+html[data-welcome="first"][data-welcome] {
+  scrollbar-gutter: auto; /* the welcome covers the whole width */
 }
 
 html {
@@ -597,6 +600,93 @@ body {
     filter: blur(calc((1 - var(--in)) * 5px + max(0px, (1 - var(--z, 1)) * 3px)));
   }
 
+  /* The two views (src/lib/view.ts). The tab in the top right corner (ViewTab): it hangs from the bar;
+     on the landing, with no bar, it is a small tag under the name */
+  .view-tab {
+    height: 21px;
+    padding-inline: 8px;
+    border: 1px solid color-mix(in srgb, var(--color-cream) 16%, transparent);
+    border-top: 0;
+    border-radius: 0 0 7px 7px;
+    background: color-mix(in srgb, var(--color-eng-bg) 88%, transparent);
+    color: color-mix(in srgb, var(--color-cream) 78%, transparent);
+    backdrop-filter: blur(6px);
+    transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+  }
+  .view-tab::before { content: ""; position: absolute; inset: -4px -8px -10px; } /* a thumb's worth to aim at */
+  .view-tab[data-side="kreative"], .view-tab[data-loose] { background: color-mix(in srgb, var(--color-kre-bg) 88%, transparent); }
+  .view-tab[data-loose], .view-tab[data-lit] { border-top: 1px solid color-mix(in srgb, var(--color-cream) 16%, transparent); border-radius: 7px; }
+  .view-tab:is(:hover, :focus-visible) { color: var(--color-cream); border-color: color-mix(in srgb, var(--color-cream) 45%, transparent); }
+  .view-tab[data-lit] { color: #0b0d0f; border-color: rgb(11 13 15 / 0.35); background: #f8f6f2; } /* in the welcome: paper, as its note is */
+  .view-tab[data-lit]:is(:hover, :focus-visible) { background: #e6e1d8; }
+  /* the small box it opens, dropping out of it: a line on the other view, and the way there */
+  .view-box {
+    inset: 85px 10px auto auto;
+    margin: 0;
+    width: 17rem;
+    padding: 14px;
+    border: 1px solid color-mix(in srgb, var(--color-cream) 18%, transparent);
+    border-radius: 10px;
+    background: var(--color-eng-bg);
+    color: var(--color-cream);
+    box-shadow: 0 18px 50px rgb(0 0 0 / 0.35);
+    transform-origin: calc(100% - 40px) 0;
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+    transition: opacity 0.2s, transform 0.3s var(--ease-out-soft), overlay 0.3s allow-discrete, display 0.3s allow-discrete;
+  }
+  .view-box[data-side="kreative"], .view-box[data-loose] { background: var(--color-kre-raise); }
+  .view-box:popover-open { opacity: 1; transform: none; }
+  @starting-style {
+    .view-box:popover-open { opacity: 0; transform: translateY(-6px) scale(0.96); }
+  }
+  @media (min-width: 768px) { .view-box { right: 24px; } }
+  @media (max-width: 767px) { .view-box[data-loose] { top: 75px; } }
+  /* one view's pages giving way to the other's: a breath out, and in (ViewTab) */
+  html[data-swap="out"] body > :not(dialog, script) { opacity: 0.15; transition: opacity 0.18s; }
+  html[data-swap="in"] body > :not(dialog, script) { animation: fade-in 0.4s both; }
+
+  /* The simple view's few small motions (src/app/simple): a page settles in, what comes up the screen
+     rises into place as it is scrolled to, and a link to a part of the page glides there. Nothing loops,
+     but the main line at the foot */
+  .simple-in { animation: simple-in 0.55s var(--ease-out-soft) backwards; }
+  .simple-fade { animation: fade-in 0.35s both; } /* a page only fades: moving, it would throw off where a link lands */
+  .simple-viewer[open] { animation: fade-in 0.25s both; }
+  .simple-card img { transition: scale 0.6s var(--ease-out-soft); }
+  .simple-card:is(:hover, :focus-visible) img { scale: 1.035; }
+  .simple-go { display: inline-block; transition: translate 0.3s var(--ease-out-soft); }
+  a:is(:hover, :focus-visible) .simple-go { translate: 4px 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    html:has(.simple) { scroll-behavior: smooth; }
+    @supports (animation-timeline: view()) {
+      .rise { animation: simple-in linear both; animation-timeline: view(); animation-range: entry 0px entry 130px; }
+    }
+  }
+
+  /* The welcome (Welcome.tsx). On a first visit it shows from the first paint, before its script opens it */
+  html[data-welcome="first"] { overflow: hidden; }
+  html[data-welcome] .welcome { display: block; }
+  .welcome-words, .welcome-tab, .welcome-ground, .welcome-kay { transition: opacity 0.3s; }
+  html:is([data-welcome="going"], [data-welcome="leaving"]) :is(.welcome-words, .welcome-tab) { opacity: 0; pointer-events: none; }
+  html[data-welcome="leaving"] :is(.welcome-ground, .welcome-kay) { opacity: 0; transition: opacity 0.65s ease-in-out; }
+  /* its note is paper in both modes (Kay, 24 December 2026): light mode's own values */
+  .welcome-note {
+    --color-cream: #0b0d0f;
+    --color-eng-accent: #0071a3;
+    --color-kre-gold: #c98c25;
+    background: #f8f6f2;
+    border-radius: 0 8px 8px 0; /* the logo's frame: square on the left, round on the right */
+    text-wrap: pretty;
+  }
+  /* creativity, but with a K: the c turns over, as the site does, and the k is on its other side */
+  .turn-k-letter { position: relative; display: inline-block; }
+  .turn-k-c { position: absolute; inset: 0; animation: turn-c 0.5s 2.4s ease-in both; }
+  .turn-k-k { display: inline-block; animation: turn-k 0.5s 2.9s var(--ease-out-soft) both; }
+  @media (prefers-reduced-motion: reduce) {
+    .turn-k-c { display: none; }
+    .turn-k-k { animation: none; }
+  }
+
   /* The logo strip under each side's hero (LogoStrip): it slides, fading in and out at the sides, and
      stops under the pointer. Reduced motion: still, centred, the list once. */
   .logo-strip-window {
@@ -631,6 +721,17 @@ body {
       display: none;
     }
   }
+}
+
+@keyframes simple-in {
+  from { opacity: 0; translate: 0 14px; }
+}
+@keyframes turn-c {
+  from { transform: perspective(6em) rotateY(0); }
+  to { transform: perspective(6em) rotateY(90deg); opacity: 0; }
+}
+@keyframes turn-k {
+  from { transform: perspective(6em) rotateY(-90deg); opacity: 0; }
 }
 
 @keyframes logo-strip {

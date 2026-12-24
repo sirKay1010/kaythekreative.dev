@@ -8,8 +8,11 @@ import { kreativeHome, kreativePlace, kreativeWork } from "@/lib/content";
  * The tracking bar: one length each for Stills and Stills in motion, under the name of the place
  * where the work lives ("My kreative place"). In the story the lengths fill as it plays and a
  * name switches to that place; on a work page the same bar sits in the same spot and a name goes
- * to that page. Each name sits in the logo's frame, so it reads as something to choose: locked on
- * the one showing, waiting a little way out on the other, closing in under the pointer. Between the
+ * to that page. Each is a button (Kay, 24 December 2026: it wasn't clear that they are two places to
+ * press), "View stills" and "View stills in motion", one at each end of the bar with what each is in
+ * small below. The plate is cut to the logo's frame, square on the left and round on the
+ * right: the one showing is lit, with the frame locked on and the REC light; the other waits, its frame a
+ * little way out and an arrow on it, and lights and closes in under the pointer. Between the
  * two lengths, the story's pause; a work page keeps the gap, so the bar doesn't move.
  */
 
@@ -42,7 +45,7 @@ export default function WorkBar({ at, onPick, fills, middle }: Props) {
     return () => window.clearTimeout(t);
   }, [onPick, at]);
 
-  const item = "work-tab group block w-full cursor-pointer pb-3 pt-2 text-left outline-none";
+  const item = "work-tab group block h-full w-full cursor-pointer outline-none";
   const Name = onPick ? "h2" : "p"; // the story's heading; on a work page, the page has its own
   return (
     <ViewTransition name="work-bar" share="glide" default="none">
@@ -52,59 +55,66 @@ export default function WorkBar({ at, onPick, fills, middle }: Props) {
           <span aria-hidden className="size-2 shrink-0 rounded-full bg-rec shadow-[0_0_10px_var(--color-rec)] md:size-[9px]" />
           {kreativePlace}
         </Name>
-        <ul className="mt-3 flex gap-1.5 md:mt-4">
+        {/* how far along each is */}
+        <div className="mt-5 flex items-center gap-1.5 md:mt-[22px]">
+          {kreativeWork.map((w, i) => [
+            i === 1 && (
+              <div key="middle" className="-my-5 flex h-11 w-11 shrink-0 justify-center">
+                {middle}
+              </div>
+            ),
+            <span key={w.slug} aria-hidden className="block h-[3px] min-w-0 flex-1 overflow-hidden rounded-full bg-kre-ink/25">
+              <span
+                ref={(n) => {
+                  if (fills) fills.current[i] = n;
+                }}
+                className={`block size-full origin-left rounded-full bg-kre-ink ${fills || i !== at ? "[transform:scaleX(0)]" : ""}`}
+              />
+            </span>,
+          ])}
+        </div>
+        <ul className="mt-[22px] flex justify-between gap-2.5">
           {kreativeWork.map((w, i) => {
+            const on = i === at;
             const inside = (
-              <>
-                <span className="flex h-[5px] items-center">
-                  <span className="block h-[3px] w-full overflow-hidden rounded-full bg-kre-ink/25 transition-[height,background-color] group-hover:h-[5px] group-hover:bg-kre-ink/45 group-focus-visible:h-[5px]">
-                    <span
-                      ref={(n) => {
-                        if (fills) fills.current[i] = n;
-                      }}
-                      className={`block size-full origin-left rounded-full bg-kre-ink ${fills || i !== at ? "[transform:scaleX(0)]" : ""}`}
-                    />
-                  </span>
+              <span data-on={on || undefined} className="work-tab-plate relative flex h-full flex-col items-center justify-center gap-[3px] whitespace-nowrap py-2 pl-3 pr-7 text-center sm:px-10 md:px-12">
+                {CORNERS.map(([c, x, y]) => (
+                  <span key={c} aria-hidden className={`work-tab-corner absolute -m-px size-2.5 border-current md:size-3.5 ${c}`} style={{ ["--x" as string]: x, ["--y" as string]: y }} />
+                ))}
+                {/* on a work page, the one open is being viewed already */}
+                <span className="text-[13px] font-semibold leading-tight tracking-[-0.01em] min-[375px]:text-[14px] sm:text-base md:text-lg">{on && !onPick ? w.name : `View ${w.name.toLowerCase()}`}</span>
+                {/* what it is, plainly, in small under it */}
+                <span className="font-serif text-[11px] italic leading-none opacity-70 md:text-xs">{w.kind}</span>
+                <span aria-hidden className="absolute inset-y-0 right-2.5 grid w-2 place-items-center sm:right-4 md:right-5">
+                  {on ? (
+                    <span className="size-[7px] rounded-full bg-rec" />
+                  ) : (
+                    <svg viewBox="0 0 8 12" className="work-tab-go h-3 w-2 fill-none stroke-current" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M1.5 1.5 6 6l-4.5 4.5" />
+                    </svg>
+                  )}
                 </span>
-                <span className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 md:gap-x-4">
-                  <span
-                    data-on={i === at || undefined}
-                    className={`work-tab-name relative inline-block whitespace-nowrap px-2 py-1 text-[15px] font-semibold tracking-[-0.01em] transition-colors sm:px-3 sm:py-1.5 sm:text-lg md:text-2xl ${i === at ? "text-kre-ink" : "text-kre-dim group-hover:text-kre-ink group-focus-visible:text-kre-ink"}`}
-                  >
-                    {CORNERS.map(([c, x, y]) => (
-                      <span key={c} aria-hidden className={`work-tab-corner absolute size-2.5 border-current md:size-3.5 ${c}`} style={{ ["--x" as string]: x, ["--y" as string]: y }} />
-                    ))}
-                    {w.name}
-                  </span>
-                  {/* what it is, plainly, small beside the name */}
-                  <span className={`whitespace-nowrap px-2 font-serif text-[13px] italic leading-none transition-colors sm:px-0 sm:text-[15px] md:text-[17px] ${i === at ? "text-kre-ink/70" : "text-kre-dim/80 group-hover:text-kre-ink/70"}`}>{w.kind}</span>
-                </span>
-              </>
+              </span>
             );
-            return [
-              i === 1 && (
-                <li key="middle" className="-mt-3 flex w-11 shrink-0 justify-center">
-                  {middle}
-                </li>
-              ),
-              <li key={w.slug} className="min-w-0 flex-1">
+            return (
+              <li key={w.slug} className="sm:w-60 md:w-[16.5rem]">
                 {onPick ? (
-                  <button type="button" onClick={() => onPick(i)} aria-current={i === at} className={item}>
+                  <button type="button" onClick={() => onPick(i)} aria-current={on} className={item}>
                     {inside}
                   </button>
                 ) : (
                   <Link
                     href={`${kreativeHome}/${w.slug}`}
-                    aria-current={i === at ? "page" : undefined}
+                    aria-current={on ? "page" : undefined}
                     // the camera pans the way of the tab pressed (WorkPan)
-                    onClick={() => i !== at && (document.documentElement.dataset.pan = i > at ? "right" : "left")}
+                    onClick={() => !on && (document.documentElement.dataset.pan = i > at ? "right" : "left")}
                     className={item}
                   >
                     {inside}
                   </Link>
                 )}
-              </li>,
-            ];
+              </li>
+            );
           })}
         </ul>
       </div>
