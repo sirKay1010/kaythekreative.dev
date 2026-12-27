@@ -27,9 +27,8 @@ export default async function SimpleKreative() {
         <section id="top" className={`simple-in ${wrap} grid items-center gap-10 py-14 md:grid-cols-[1.25fr_1fr] md:gap-16 md:py-20`}>
           <div>
             <h1 className="font-serif text-[clamp(52px,7.4vw,104px)] italic leading-[0.95] tracking-[-0.02em]">{hero.title}</h1>
-            <p className="mt-7 type-kre-h2">{hero.lead}</p>
-            <p className="mt-4 max-w-xl type-body text-kre-ink/80">{hero.body}</p>
-            <p className="mt-4 font-mono text-[11px] leading-relaxed text-kre-ink/85">{hero.readout.join(" · ")}</p>
+            <p className="mt-7 max-w-xl text-balance type-kre-h2">{hero.line}</p>
+            <p className="mt-4 font-mono text-[11px] leading-relaxed text-kre-ink/85">{hero.readout.join(" • ")}</p>
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
               <a href="#contact" className="rounded-full bg-kre-ink px-6 py-3 text-sm font-semibold text-kre-bg transition-colors hover:bg-kre-gold hover:text-graphite">
                 Book a shoot

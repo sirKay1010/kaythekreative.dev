@@ -47,14 +47,15 @@ export default function SideNav({ side, home, sections = true }: { side: Side; h
           <ThemeSwitch className={`opacity-70 md:-mx-3 ${eng ? "text-eng-ink" : "text-kre-ink"}`} />
           <TurnLink
             to={other}
-            className={`group flex items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs transition max-[479px]:gap-1.5 max-[479px]:px-2.5 ${
+            // small, with room around it for a finger
+            className={`group relative flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 transition after:absolute after:-inset-x-1 after:-inset-y-2.5 max-[479px]:gap-1 max-[479px]:px-2 ${
               eng
-                ? "border-rec/60 font-serif italic text-kre-gold hover:bg-rec hover:text-graphite"
-                : "border-eng-accent/50 font-mono uppercase tracking-[0.15em] text-eng-accent max-[479px]:tracking-[0.06em] hover:bg-eng-accent hover:text-eng-bg"
+                ? "border-rec/60 font-serif text-[11px] italic leading-4 text-kre-gold hover:bg-rec hover:text-graphite"
+                : "border-eng-accent/50 font-mono text-[9.5px] uppercase leading-4 tracking-[0.12em] text-eng-accent max-[479px]:tracking-[0.04em] hover:bg-eng-accent hover:text-eng-bg"
             }`}
           >
-            {/* phones: the sign goes first, then below 360px the words do, kept for screen readers */}
-            <span aria-hidden className="inline-block transition-transform duration-500 group-hover:rotate-180 min-[360px]:max-[379px]:hidden">↻</span>
+            {/* below 360px the words go, kept for screen readers */}
+            <span aria-hidden className="inline-block transition-transform duration-500 group-hover:rotate-180">↻</span>
             <span className="max-[359px]:sr-only">{eng ? "turn it over" : "Turn it over"}</span>
           </TurnLink>
         </nav>

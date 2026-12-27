@@ -79,7 +79,7 @@ export function KayThe({ word, hidden }: { word: Word; hidden?: boolean }) {
   const serif = word === "kreative"; // the "..." sits in the mono line, like ENGINEER; kreative is the wordmark
   return (
     <div
-      className="pointer-events-none absolute inset-x-0 bottom-[15svh] px-4 text-center text-cream transition-opacity duration-500 md:bottom-[8vh]"
+      className="pointer-events-none absolute inset-x-0 bottom-[9svh] px-4 text-center text-cream transition-opacity duration-500 md:bottom-[8vh]"
       style={{ opacity: hidden ? 0 : 1 }}
     >
       {/* "Kay the" is part of the name, so it sits in full cream and reads before the word. */}

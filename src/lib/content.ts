@@ -370,10 +370,9 @@ export const kreativeHome = "/kreative";
 
 export const kreativeHero = {
   title: taglines.kreative,
-  lead: "Photographer and filmmaker.",
-  // the engineer hero's line ("blends creativity with code"), played backwards
-  body: "On my other side I blend creativity with code. Here I run it in reverse: an engineer's patience, good light, and pictures that feel like they just happened.",
-  // the brand's place line, across the viewfinder's three readouts
+  // The line under Kay, in both views. Kay is trying lines out: change it here and it changes everywhere
+  line: "Photographer and film maker, creating memories that last",
+  // the brand's place line, across the viewfinder's three readouts, a dot between them
   readout: ["Africa-based", "Currently in The Gambia", "Open to remote work"],
   // Kay, cut out of the photo so the sun shows behind him. Kay chooses another in the studio, under
   // Hero; this is the one when he hasn't. `face` and `sax` are where the camera focuses, as parts

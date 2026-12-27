@@ -6,6 +6,7 @@ import { clock, goldenHour } from "@/lib/goldenHour";
 import { useFormspree } from "@/components/site/useFormspree";
 import Logo from "@/components/site/Logo";
 import { booking } from "./booking";
+import Lens, { SHUTTER } from "./Lens";
 
 /*
  * Booking Kay: a call sheet, the page a crew gets the night before a shoot, filled in by whoever is
@@ -14,8 +15,8 @@ import { booking } from "./booking";
  * "What I'm booked for" writes itself in as the shoot, and the full Kay brings in the engineer's
  * blueprint and asks about the website too.
  *
- * The button is a lens: its aperture stops down on hover and shuts while the sheet is sending. Once it
- * has gone, the sheet is stamped.
+ * The button is a lens (Lens.tsx): its aperture stops down on hover and shuts while the sheet is sending.
+ * Once it has gone, the sheet is stamped.
  */
 
 const { place, lat, lon } = callSheetSun;
@@ -29,21 +30,6 @@ const TO = 20 * 60;
 const along = (m: number) => `${((m - FROM) / (TO - FROM)) * 100}%`;
 
 const KINDS = ["Photo", "Film", "Both"];
-
-// the aperture: a six-sided opening, and each side's edge running on out to the rim
-const R = 6.4;
-const at = (k: number) => [R * Math.cos((k * Math.PI) / 3), R * Math.sin((k * Math.PI) / 3)];
-const HEX = Array.from({ length: 6 }, (_, k) =>
-  at(k)
-    .map((v) => v.toFixed(2))
-    .join(","),
-).join(" ");
-const EDGES = Array.from({ length: 6 }, (_, k) => {
-  const [x0, y0] = at(k);
-  const [x1, y1] = at(k + 1);
-  const l = Math.hypot(x1 - x0, y1 - y0);
-  return `M${x1.toFixed(2)} ${y1.toFixed(2)}l${(((x1 - x0) / l) * 400).toFixed(1)} ${(((y1 - y0) / l) * 400).toFixed(1)}`;
-}).join("");
 
 export default function CallSheet() {
   const { code, writes } = useSyncExternalStore(booking.subscribe, booking.get, booking.none);
@@ -59,8 +45,8 @@ export default function CallSheet() {
   const line = "mt-1 block w-full rounded-none border-0 border-b border-[#1d110b]/35 bg-transparent px-0 py-2 text-[17px] text-[#1d110b] placeholder:text-[#1d110b]/40 focus:border-[#bd361a] focus:outline-none";
   const signed = (
     <div className="ml-auto w-fit">
-      <Logo variant="name-kreative-ink" ground="fixed" alt="kay.the.kreative" className="h-[46px] px-2 md:h-[54px]" />
-      <p className="mt-1.5 border-t border-[#1d110b]/35 pt-1.5 text-[13px] text-[#5b3a28]">Photographer and filmmaker</p>
+      <Logo variant="name-kreative-ink" ground="fixed" alt="kay.the.kreative" className="h-[26px] px-1.5 md:h-[29px]" />
+      <p className="mt-1 border-t border-[#1d110b]/35 pt-1 text-[10.5px] text-[#5b3a28]">Photographer and filmmaker</p>
     </div>
   );
 
@@ -227,21 +213,9 @@ export default function CallSheet() {
                   type="submit"
                   disabled={state === "sending"}
                   data-shut={state === "sending" || undefined}
-                  className="shutter group flex items-center gap-3.5 rounded-full bg-[#1d110b] py-2.5 pl-2.5 pr-7 text-base font-semibold text-[#f1e6d6] transition-colors hover:bg-[#2c1a11]"
+                  className={SHUTTER}
                 >
-                  <svg viewBox="-12 -12 24 24" aria-hidden className="size-12">
-                    <clipPath id="barrel">
-                      <circle r="10" />
-                    </clipPath>
-                    <g clipPath="url(#barrel)">
-                      <circle r="10" fill="#4a2c1c" />
-                      <g className="iris">
-                        <polygon points={HEX} fill="#ffcf8f" />
-                        <path d={EDGES} stroke="#140a06" strokeWidth="0.7" />
-                      </g>
-                    </g>
-                    <circle r="10.6" fill="none" stroke="#f2b562" strokeWidth="1.2" />
-                  </svg>
+                  <Lens />
                   {state === "sending" ? "Sending..." : full ? "Book both sides" : "Book the shoot"}
                 </button>
                 {state === "error" && (
