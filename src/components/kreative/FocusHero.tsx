@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { kreativeHero as hero, landingPeek } from "@/lib/content";
 import type { HeroPlay } from "@/lib/studio/types";
+import Lens, { SHUTTER } from "./Lens";
 import { Figure, preload, Scene, type HeroPhoto } from "./HeroPicture";
 
 /*
@@ -414,7 +415,7 @@ export default function FocusHero({ photos, play = "random" }: { photos: HeroPho
       </div>
 
       {/* ---------- the title, Kay, the words ---------- */}
-      <div className="relative flex h-full flex-col items-center px-8 pb-[4.5rem] pt-[7.75rem] text-center md:pb-28 md:pt-[8.75rem] lg:pb-[5.25rem] lg:pt-[7.5rem] [@media(max-height:740px)]:pt-[7rem]">
+      <div className="relative flex h-full flex-col items-center px-8 pb-[5.75rem] pt-[9.5rem] text-center max-md:[@media(max-height:740px)]:pt-[8.75rem] md:pb-28 md:pt-[8.75rem] lg:pb-[5.25rem] lg:pt-[7.5rem] md:[@media(max-height:740px)]:pt-[7rem]">
         <h1 className="focus-title relative z-10 font-serif italic leading-[0.88] tracking-[-0.02em]">
           {WORDS.map((w, i) => (
             <span key={i}>
@@ -432,11 +433,13 @@ export default function FocusHero({ photos, play = "random" }: { photos: HeroPho
         </h1>
         {/* Kay takes whatever height is left, and fades out behind the words */}
         <div className="hero-pull relative min-h-0 w-full flex-1">{photo.cut && <Figure key={photo.src} photo={photo} figure={figure} first={shown === 0} />}</div>
-        <p ref={body} className="relative z-10 max-w-[37rem] text-pretty type-body text-kre-ink/80 lg:max-w-[50rem] transition-[filter] duration-300">
-          <strong className="font-semibold text-kre-ink">{hero.lead}</strong> {hero.body}
+        <p ref={body} className="relative z-10 max-w-[37rem] text-balance type-body font-medium text-kre-ink transition-[filter] duration-300 lg:max-w-[50rem]">
+          {hero.line}
         </p>
-        <div data-cursor="" className="relative z-10 mt-5 flex items-center justify-center gap-7 md:mt-6">
-          <a href="#contact" className="rounded-full bg-kre-ink px-6 py-3 text-sm font-semibold text-kre-bg transition hover:bg-kre-gold hover:text-graphite">
+        <div data-cursor="" className="relative z-10 mt-5 flex items-center justify-center gap-7 whitespace-nowrap max-[359px]:gap-3 md:mt-6">
+          {/* the call sheet's own button, as it leads there */}
+          <a href="#contact" className={`${SHUTTER} ring-1 ring-[#f2b562]/45`}>
+            <Lens />
             Book a shoot
           </a>
           <a href="#work" className="py-3 text-sm text-kre-ink/80 underline-offset-4 hover:text-kre-ink hover:underline">
@@ -444,9 +447,15 @@ export default function FocusHero({ photos, play = "random" }: { photos: HeroPho
           </a>
         </div>
       </div>
-      <ul className="pointer-events-none absolute inset-x-0 bottom-8 z-10 flex flex-wrap justify-center gap-x-4 gap-y-1 px-8 font-mono text-[10px] text-kre-ink/85 md:bottom-16 lg:inset-x-auto lg:bottom-[4.25rem] lg:right-[4.5rem] lg:gap-x-5 lg:text-[11px]">
-        {hero.readout.map((r) => (
+      {/* on phones, one line at any width: the font's narrow cut, sized to the screen, over the frame's corners */}
+      <ul className="pointer-events-none absolute inset-x-0 bottom-[3.6rem] z-10 flex justify-center font-mono text-[10px] text-kre-ink/85 max-md:text-[2.5vw] max-md:tracking-[-0.04em] max-md:[font-variation-settings:'wdth'_75] md:bottom-16 lg:inset-x-auto lg:bottom-[4.25rem] lg:right-[4.5rem] lg:text-[11px]">
+        {hero.readout.map((r, i) => (
           <li key={r} className="whitespace-nowrap">
+            {i > 0 && (
+              <span aria-hidden className="mx-1.5 text-kre-gold md:mx-2">
+                •
+              </span>
+            )}
             {r}
           </li>
         ))}

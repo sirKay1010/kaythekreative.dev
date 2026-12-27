@@ -765,7 +765,7 @@ export default function Landing() {
             if (!tiltGranted) e.stopPropagation();
           }}
           tabIndex={tiltGranted ? -1 : 0}
-          className={`absolute left-1/2 top-[11%] z-20 flex -translate-x-1/2 items-center gap-2.5 whitespace-nowrap rounded-full border py-2 type-label transition-all duration-700 ${
+          className={`absolute left-1/2 top-[13%] z-20 flex -translate-x-1/2 items-center gap-2.5 whitespace-nowrap rounded-full border py-2 type-label transition-all duration-700 max-md:tracking-[0.08em] ${
             tiltGranted
               ? "pointer-events-none border-transparent bg-transparent px-0 text-cream/60"
               : "border-cream/30 bg-black/35 pl-3 pr-4 text-cream backdrop-blur-sm"
