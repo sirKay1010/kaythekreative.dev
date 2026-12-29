@@ -183,17 +183,18 @@ export function forStory(work: Work[]): Work[] {
 // the photo of Kay the kreative side opens on: the one chosen in the studio, or the one with the sax
 export const heroPhoto = (h: Hero): HeroPhoto => ({ src: photoSrc(h.key), w: h.w, h: h.h, alt: h.alt || "Kay", cut: h.cut, face: [h.face.x, h.face.y, h.face.w], close: h.close, tone: h.cut ? undefined : h.tone });
 // the photos on the studio's Hero page, the sax among them, in Kay's order, and how to go through them.
-// The page opens on the first: at random, a different first each time the page is made again (at
+// The line under him comes with them. The page opens on the first: at random, a different first each time the page is made again (at
 // most every five minutes, and on Publish), as the first photo is part of the page itself
-export async function getHeroes(): Promise<{ photos: HeroPhoto[]; play: HeroPlay }> {
+export async function getHeroes(): Promise<{ photos: HeroPhoto[]; play: HeroPlay; line: string }> {
   const c = await list();
-  if (!c) return { photos: [kreativeHero.photo], play: "one" };
+  if (!c) return { photos: [kreativeHero.photo], play: "one", line: kreativeHero.line };
+  const line = c.heroLine || kreativeHero.line;
   const play = c.heroPlay ?? "random"; // not chosen yet: the rest in a new order, but always opening on the first
   const mine = new Map((c.heroes ?? []).map((h) => [h.id, h]));
   const photos = heroOrder(c).map((id) => (id === SAX ? kreativeHero.photo : heroPhoto(mine.get(id)!)));
-  if (play === "one") return { photos: photos.slice(0, 1), play };
+  if (play === "one") return { photos: photos.slice(0, 1), play, line };
   if (c.heroPlay === "random") photos.unshift(...photos.splice(Math.floor(Math.random() * photos.length), 1));
-  return { photos, play };
+  return { photos, play, line };
 }
 
 /* The logos of who Kay has worked with, for one side of the site: those he has put on it, with a logo, in his order */

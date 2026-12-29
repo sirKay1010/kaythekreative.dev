@@ -19,12 +19,14 @@ import { Figure, preload, Scene, type HeroPhoto } from "./HeroPicture";
  * Saving data, it keeps to the first.
  *
  * The focus is real. It looks about, finds Kay, and everything comes up sharp. Now and then it
- * tries the sax (or what is behind Kay, or the K), then comes back. Tap a word of the title, the paragraph or the empty dark to
+ * tries the sax (or what is behind Kay, or the K), then comes back. Tap the title, the paragraph or the empty dark to
  * focus there instead, and Kay goes soft. It is all done on the DOM in one loop, which sleeps
  * while the hero is off screen. With reduced motion everything stands still, in focus on Kay.
  */
 
 const WORDS = hero.title.split(" ");
+const KS = WORDS.flatMap((w, i) => (/^k/i.test(w) ? [i] : [])); // "Kreative" and "K.": the only words it looks at (Kay's call)
+const nearestK = (i: number) => KS.reduce((a, b) => (Math.abs(b - i) < Math.abs(a - i) ? b : a));
 
 const FPS = 24;
 const HUNT_MS = 420; // from setting off to locking
@@ -33,12 +35,12 @@ const TRY_MS = 1900; // how long it stays on something else when it goes there b
 const REST_MS = 7000; // how long it stays on Kay before it does
 const TURN_MS = 5000; // with more than one photo: how long it stays on Kay before the next
 const PULL_MS = 650; // how long the focus takes to come right off him
-// a change, slowly (Kay's call): the focus goes to the title and lets Kay go soft, the photo goes, the next comes in soft, then the camera finds him
+// a change, slowly (Kay's call): the focus goes to "Kreative" or "K." and lets Kay go soft, the photo goes, the next comes in soft, then the camera finds him
 const BREATHE_MS = 1400; // on the title, Kay soft, before he goes right out
 const CLEAR_MS = 450; // after the change, before the next starts to come back
 const SOFT_MS = 1300; // after the change, before the camera goes to him
 
-type Target = ({ on: "kay" } | { on: "sax" } | { on: "word"; i: number } | { on: "title" } | { on: "body" } | { on: "dark"; x: number; y: number }) & { own?: boolean };
+type Target = ({ on: "kay" } | { on: "sax" } | { on: "word"; i: number } | { on: "body" } | { on: "dark"; x: number; y: number }) & { own?: boolean };
 
 const KAY: Target = { on: "kay" };
 // the viewfinder's frame, inside the page: the mat and the camera's marks both sit on it
@@ -55,7 +57,8 @@ const shuffle = <T,>(xs: T[]) => {
 };
 
 // play: through them in Kay's order, or on in a new order each time round (the studio's Hero page)
-export default function FocusHero({ photos, play = "random" }: { photos: HeroPhoto[]; play?: HeroPlay }) {
+// line: the words under him, from the same page
+export default function FocusHero({ photos, play = "random", line: under }: { photos: HeroPhoto[]; play?: HeroPlay; line: string }) {
   const [shown, setShown] = useState(0);
   const [pulled, setPulled] = useState(false); // the focus right off, while the photo changes
   const photo = photos[shown];
@@ -73,18 +76,9 @@ export default function FocusHero({ photos, play = "random" }: { photos: HeroPho
   const code = useRef<HTMLSpanElement>(null);
   const aim = useRef<(t: Target) => void>(() => {});
   const aimed = useRef<Target>(KAY); // what it is on, kept through a change
-  // where the focus goes for a change: each word and the whole title, once a round, in a new order each time
-  const deck = useRef<Target[]>([]);
-  const draw = () => {
-    if (!deck.current.length) {
-      const was = aimed.current;
-      const all = shuffle<Target>([...WORDS.map((_, i): Target => ({ on: "word", i, own: true })), { on: "title", own: true }]);
-      const same = (t: Target) => t.on === was.on && (t.on !== "word" || (was.on === "word" && t.i === was.i));
-      if (same(all[0])) all.push(all.shift()!); // never the same one twice running
-      deck.current = all;
-    }
-    return deck.current.shift()!;
-  };
+  // where the focus goes for a change: "Kreative" and "K." by turns
+  const turns = useRef(0);
+  const draw = (): Target => ({ on: "word", i: KS[turns.current++ % KS.length], own: true });
 
   useEffect(() => {
     const el = root.current;
@@ -106,13 +100,6 @@ export default function FocusHero({ photos, play = "random" }: { photos: HeroPho
         const [x, y, w] = (t.on === "sax" && photo.sax) || photo.face;
         return { x: r.left - o.left + r.width * x, y: r.top - o.top + r.height * y, w: r.width * w, h: r.width * w };
       }
-      if (t.on === "title") {
-        const rs = title.map((w) => w.getBoundingClientRect());
-        const [l, tp] = [Math.min(...rs.map((r) => r.left)), Math.min(...rs.map((r) => r.top))];
-        const [rt, bt] = [Math.max(...rs.map((r) => r.right)), Math.max(...rs.map((r) => r.bottom))];
-        const air = (rs[0]?.height ?? 0) * 0.16;
-        return { x: (l + rt) / 2 - o.left, y: (tp + bt) / 2 - o.top, w: rt - l + air * 2, h: bt - tp + air };
-      }
       const r = (t.on === "word" ? title[t.i] : para).getBoundingClientRect();
       const air = t.on === "word" ? r.height * 0.16 : 28;
       return { x: r.left - o.left + r.width / 2, y: r.top - o.top + r.height / 2, w: r.width + air * 2, h: r.height + air };
@@ -124,14 +111,14 @@ export default function FocusHero({ photos, play = "random" }: { photos: HeroPho
         n.style.filter = b ? `blur(${b}px)` : "";
       };
       const near = t.on === "kay" || t.on === "sax";
-      title.forEach((w, i) => soft(w, near || t.on === "title" ? 0 : t.on === "word" ? Math.abs(i - t.i) * 1.5 : t.on === "body" ? 5 : 8));
+      title.forEach((w, i) => soft(w, near ? 0 : t.on === "word" ? Math.abs(i - t.i) * 1.5 : t.on === "body" ? 5 : 8));
       const behind = t.on === "dark" && mist !== null; // looking past Kay, at the rest of the photo
       soft(fig, near || behind ? 0 : t.on === "dark" ? 8 : 5);
       if (mist) mist.style.opacity = behind ? "1" : "";
       soft(para, t.on === "dark" ? 3 : 0);
     };
     // how far off it is, as a lens would say; Kay it knows by name
-    const name = (t: Target) => (t.on === "kay" ? "Kay, 2.0 m" : t.on === "sax" ? "1.8 m" : t.on === "word" ? `${(3.2 - t.i * 0.2).toFixed(1)} m` : t.on === "title" ? "3.1 m" : t.on === "body" ? "1.2 m" : "∞");
+    const name = (t: Target) => (t.on === "kay" ? "Kay, 2.0 m" : t.on === "sax" ? "1.8 m" : t.on === "word" ? `${(3.2 - t.i * 0.2).toFixed(1)} m` : t.on === "body" ? "1.2 m" : "∞");
 
     let target: Target = KAY;
     const changed = spot.current !== null; // a new photo, not a new page
@@ -219,7 +206,7 @@ export default function FocusHero({ photos, play = "random" }: { photos: HeroPho
         }
       } else if (target.on === "kay") {
         if (turning && held > TURN_MS && !changing) {
-          // onto the title, a word of it or all of it, and Kay goes soft: the photo changes behind that, and this loop starts again on the next
+          // onto "Kreative" or "K.", and Kay goes soft: the photo changes behind that, and this loop starts again on the next
           changing = true;
           set(draw(), now);
           change.current().then((ok) => {
@@ -346,7 +333,7 @@ export default function FocusHero({ photos, play = "random" }: { photos: HeroPho
     };
     const i = words.current.findIndex(over);
     const o = el.getBoundingClientRect();
-    aim.current(i >= 0 ? { on: "word", i } : over(body.current) ? { on: "body" } : (inPicture() ?? { on: "dark", x: e.clientX - o.left, y: e.clientY - o.top }));
+    aim.current(i >= 0 ? { on: "word", i: nearestK(i) } : over(body.current) ? { on: "body" } : (inPicture() ?? { on: "dark", x: e.clientX - o.left, y: e.clientY - o.top }));
   };
 
   // the frame's marks are the logo's: square crop marks in cyan on the left, round brackets in gold on the right
@@ -415,7 +402,7 @@ export default function FocusHero({ photos, play = "random" }: { photos: HeroPho
       </div>
 
       {/* ---------- the title, Kay, the words ---------- */}
-      <div className="relative flex h-full flex-col items-center px-8 pb-[5.75rem] pt-[9.5rem] text-center max-md:[@media(max-height:740px)]:pt-[8.75rem] md:pb-28 md:pt-[8.75rem] lg:pb-[5.25rem] lg:pt-[7.5rem] md:[@media(max-height:740px)]:pt-[7rem]">
+      <div className="relative flex h-full flex-col items-center px-8 pb-[5.75rem] pt-[max(8.75rem,18svh)] text-center md:pb-28 md:pt-[8.75rem] lg:pb-[5.25rem] lg:pt-[7.5rem] md:[@media(max-height:740px)]:pt-[7rem]">
         <h1 className="focus-title relative z-10 font-serif italic leading-[0.88] tracking-[-0.02em]">
           {WORDS.map((w, i) => (
             <span key={i}>
@@ -434,7 +421,7 @@ export default function FocusHero({ photos, play = "random" }: { photos: HeroPho
         {/* Kay takes whatever height is left, and fades out behind the words */}
         <div className="hero-pull relative min-h-0 w-full flex-1">{photo.cut && <Figure key={photo.src} photo={photo} figure={figure} first={shown === 0} />}</div>
         <p ref={body} className="relative z-10 max-w-[37rem] text-balance type-body font-medium text-kre-ink transition-[filter] duration-300 lg:max-w-[50rem]">
-          {hero.line}
+          {under}
         </p>
         <div data-cursor="" className="relative z-10 mt-5 flex items-center justify-center gap-7 whitespace-nowrap max-[359px]:gap-3 md:mt-6">
           {/* the call sheet's own button, as it leads there */}

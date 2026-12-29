@@ -2,22 +2,22 @@
 
 import { useRouter } from "next/navigation";
 import { useOptimistic, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { arrangeHeroes, dropHero, placeHero } from "@/app/studio/actions";
+import { arrangeHeroes, dropHero, placeHero, writeHeroLine } from "@/app/studio/actions";
 import { Figure, Scene, type HeroPhoto } from "@/components/kreative/HeroPicture";
 import { kreativeHero } from "@/lib/content";
-import { at, CLOSE, closeFor, photoSrc, SAX, type Hero, type HeroPlay } from "@/lib/studio/types";
+import { at, CLOSE, closeFor, LINE_MOST, photoSrc, SAX, type Hero, type HeroPlay } from "@/lib/studio/types";
 import { useDesk } from "./Desk";
-import { button, Files, Plain, PHOTOS, solid, Sure } from "./fields";
+import { button, Files, Plain, PHOTOS, solid, Sure, Words } from "./fields";
 import { sendHero } from "./upload";
 
 /*
  * The photos of Kay the kreative side goes through. He puts them in order (drag them, or move the
  * one chosen with its arrows) and says how the site goes through them: in that order, at random, or
  * only ever the first. For the one chosen he shows where his face is and says how close to go,
- * seeing it as a computer and a phone will.
+ * seeing it as a computer and a phone will. The line under him is written here too.
  */
 type How = Pick<Hero, "face" | "close" | "alt">;
-type Props = { heroes: Hero[]; order: string[]; play: HeroPlay | null }; // null: not chosen yet
+type Props = { heroes: Hero[]; order: string[]; line: string; play: HeroPlay | null }; // null: not chosen yet
 
 const SAXED = kreativeHero.photo; // the site's own, which is always there
 const part = (n: number) => Math.min(1, Math.max(0, n));
@@ -33,7 +33,7 @@ const PLAYS: [HeroPlay, string, string][] = [
   ["one", "Just one", "Only ever the first. Put the one you want first."],
 ];
 
-export default function HeroDesk({ heroes, order: saved, play: savedPlay }: Props) {
+export default function HeroDesk({ heroes, order: saved, line, play: savedPlay }: Props) {
   const { run, busy, say } = useDesk();
   const router = useRouter();
   const [order, setOrder] = useOptimistic(saved);
@@ -131,6 +131,13 @@ export default function HeroDesk({ heroes, order: saved, play: savedPlay }: Prop
   const said = PLAYS.find(([p]) => p === play)?.[2] ?? "Not chosen yet: it opens on the first and goes through the rest in a new order each time round, as it always has.";
   return (
     <div className="grid gap-12">
+      <section className="max-w-2xl">
+        <h2 className="type-label mb-3 text-kre-dim">The line under you</h2>
+        {/* as it is on the site */}
+        <Words value={line} onSave={writeHeroLine} label="The line under you" needed wrap most={LINE_MOST} className="resize-none type-body font-medium text-kre-ink [field-sizing:content]" />
+        <p className="mt-2 text-sm text-kre-dim">Click on it and type, then press Enter. It shows in both views, and goes live when you publish.</p>
+      </section>
+
       <section>
         <h2 className="type-label mb-3 text-kre-dim">How the site goes through them</h2>
         <div role="radiogroup" aria-label="How the site goes through them" className="flex flex-wrap gap-2">

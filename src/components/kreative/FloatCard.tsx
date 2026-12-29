@@ -19,12 +19,10 @@ const FULL = 1.55; // a video card's width over its height, unless they are all 
 const TALL = 9 / 16; // a print's
 const LOOP = 4.8; // seconds: just inside the five that come in one piece
 const SWIPE_MS = 1700; // how long a print stays in front while the deck is looked at
-const FLICK = 28; // px a finger moves to swipe one itself
 
 export function Deck({ shots, open }: { shots: Shot[]; open: boolean }) {
   const [n, setN] = useState(0); // how many have been swiped: print n is in front
   const looked = useRef(false);
-  const finger = useRef<[number, number] | null>(null);
   const many = shots.length > 1;
 
   useEffect(() => {
@@ -37,17 +35,7 @@ export function Deck({ shots, open }: { shots: Shot[]; open: boolean }) {
 
   const cards = many ? [-1, 0, 1, 2] : [0];
   return (
-    <span
-      aria-hidden
-      className="deck"
-      onTouchStart={(e) => (finger.current = [e.touches[0].clientX, e.touches[0].clientY])}
-      onTouchEnd={(e) => {
-        const [x, y] = finger.current ?? [0, 0];
-        const dx = e.changedTouches[0].clientX - x;
-        if (many && finger.current && Math.abs(dx) > FLICK && Math.abs(dx) > Math.abs(e.changedTouches[0].clientY - y)) setN((v) => v + (dx < 0 ? 1 : -1));
-        finger.current = null;
-      }}
-    >
+    <span aria-hidden className="deck">
       {cards.map((d) => {
         const k = n + d;
         if (d < 0 && n === 0) return null; // nothing has been swiped yet

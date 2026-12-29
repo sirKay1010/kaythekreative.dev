@@ -81,7 +81,7 @@ src/app/(play)/engineer/page.tsx  drawing sheets on a fixed grid: cover (Kay's f
                               blank sheet), experience (callouts on a dimension line) with
                               tools and education folded shut until clicked, hire (schedule table), contact (request for build)
 src/app/(play)/kreative/     the kreative side, built section by section as Kay specified: the hero, a
-                              viewfinder framed inside the page with a low sun behind Kay; then the work as a story, "My kreative place", whose tracking bar switches
+                              viewfinder framed inside the page with a low sun behind Kay; then the work as a story, "My kreative place", whose bar switches
                               between two kinds of work, photography and filmmaking (December 2026: Kay cut it from three, and
                               the purple Films place went with it). On the bar they are Stills and Stills in motion (Kay's names, 18
                               December 2026: the second is films, reels, ads and behind the scenes, not only films). Photography's pills are its albums; Filmmaking's are Films,
@@ -97,10 +97,14 @@ src/app/(play)/kreative/     the kreative side, built section by section as Kay 
                               centred above the tabs (in WorkBar, so on the work pages too) and stays put while the places change, in
                               the camera's own lettering with the REC light (Martian Mono capitals, Kay's pick). The
                               titles are Kay's: "Golden Hour" and "Rolling". The tabs are the only way between the two places: two
-                              buttons, "View stills" on the left and "View stills in motion" on the right, under the bar, cut to the logo's frame, with
+                              buttons, "View stills" on the left and "View stills in motion" on the right, cut to the logo's frame, with
                               Photography and Filmmaking in small under them (Kay, 24 December 2026). The one showing is lit, with the REC light,
-                              and opens its page; the other has an arrow, and switches the story to it. The pause sits between the bar's two
-                              lengths, and a click anywhere else in the story opens the page of the place showing (Kay's call).
+                              and opens its page; the other has an arrow, and switches the story to it. The two white lengths
+                              that filled over them are gone, and the nav's menu steps aside while this section is up (`quiet` in
+                              SectionNav; Kay, 27 December 2026: neither did anything there). The pause sits by the button at the
+                              foot, and a click anywhere else in the story opens the page of the place showing (Kay's call). A
+                              finger drawn across rolls the pills, both lanes, either way, and they glide on when it lets go: they
+                              stop while touched and set off again a moment after (`byFinger` in WorkStory; Kay, 27 December 2026).
                               Behind each place, out-of-focus lights (Kay keeps them: no footage, it would be too busy). Over the
                               button, a line of what is there ("The portraits, the golden hour shots, the candids and all things
                               in between.", `things` and `rest`), where "Because you came for" was.
@@ -147,14 +151,14 @@ src/components/kreative/   FocusHero: the viewfinder, a frame inside the page (D
                               behind Kay that follows him at every size; a mat the page's colour covers what falls outside the frame.
                               In light mode it is daylight: the frame on the page's cream, the sun glowing gold on the paper.
                               "Kreative with a K." at the top, Kay in the middle, the words below, and real focus between them
-                              (tap to choose). Keep Kay and the order. Copy in `kreativeHero`: `line` is the one sentence under him, which Kay
-                              is still trying out (27 December 2026), and the simple view reads it too. "Book a shoot" is the call sheet's own
+                              (tap to choose). Keep Kay and the order. Copy in `kreativeHero`. The one sentence under him is the studio's
+                              (Hero, `list.heroLine`; Kay, 29 December 2026), in both views, and `line` is what shows until he writes one. "Book a shoot" is the call sheet's own
                               lens button (Lens.tsx, shared by both, Kay's call). The photos are the studio's Hero
                               page's (HeroPicture draws them): one cut out of its background stands in front of the sun, a whole one
                               fills the frame, placed by his face, its edges drawn out to the sides. The one with the sax
                               (public/kay/kay-sax.webp) is the site's own. It goes through them all (Kay's idea, 18 December 2026),
-                              in his order, at random, or keeps to one, as he sets on the studio's Hero page: the focus comes off him onto the title (a word of it or all of it, each
-                              once a round in a new order), stays there a breath as he goes soft and then right out, the next comes
+                              in his order, at random, or keeps to one, as he sets on the studio's Hero page: the focus comes off him onto "Kreative" or "K." by turns
+                              (only those two: Kay, 27 December 2026), stays there a breath as he goes soft and then right out, the next comes
                               in soft, and the camera finds him again. The next is fetched while one shows. Reduced motion and Save-Data keep to the first
                               Booked ("What I'm booked for", `kreativeOffers`): the first version's four cards; a card's letter is
                               soft until the card is looked at (hover, or the middle of a phone's screen), then brackets lock on and
@@ -169,13 +173,13 @@ src/components/kreative/   FocusHero: the viewfinder, a frame inside the page (D
                               coming soon is "Kreativity in progress" in small (SoonCard), the screen /kreative showed while the side was
                               being made (Kay's call): the viewfinder, the timecode running, the focus going word to word, nothing to open; an
                               album's photos, a small deck of 9:16 prints with its name on the front one, still until the pointer is on it, then swiped off one
-                              after another, or by a finger (`Deck`; Kay, 24 December 2026: by themselves was "wayyy too much motion"; only the
+                              after another (`Deck`; a finger rolls the pills instead; Kay, 24 December 2026: by themselves was "wayyy too much motion"; only the
                               upright photos when there are more than three); or one of its set's videos at a
                               time, centred on black (a reel has bars either side), with arrows to the others and a count (Kay's call;
                               with a mouse the arrows show only while it moves on the card).
                               It loops five silent seconds as it floats, and plays on with its sound. Browsers hold sound back until a visitor clicks something, so the card says
                               "Click for sound" until then; on phones the speaker on the card turns it on),
-                              WorkBar (the tracking bar, shared with the work pages, where the one open drops its "View"; `kind` is
+                              WorkBar (the name and the two buttons, shared with the work pages, where the one open drops its "View"; `kind` is
                               the small line under each). From one work page to the other (WorkPan) the camera pans the
                               way of the tab pressed and pulls focus: the page going drifts off and goes soft, the one coming in
                               drifts in and comes sharp, and the frame lands on its tab. Reframe: on /kreative, a link to a part of
@@ -271,6 +275,7 @@ Kay's brand brief and logo kit (December 2026) are the source; see the memory no
   in his order from the first, at random, or just the first (Kay's ask, 21 December 2026). At random the page opens on a different one
   each time it is made again (at most every five minutes, and on Publish), as the first photo is part of the page. `list.hero` is kept
   as the first, for the site as it was. He puts a square on his face and says how close. They carry no watermark. A see-through PNG counts as cut out.
+  The line under him is written there too, at the top (`list.heroLine`, up to 120 letters; none yet: `kreativeHero.line`).
 - **Deleting for good** is from the bin, one at a time, a shoot's lot, or the whole bin (`emptyBin`, a few at a time, up to 120 a press). It takes them out of R2 and Mux, so it can't be undone, and it holds back anything the live site still shows until a publish. "Tick all" on a shoot's photos bins a whole shoot's photos at once.
 - What a remake replaces goes on `list.old` and is cleared by `clearOld` (when the studio opens, through `/studio/tidy`) after ten minutes, once neither the draft nor the live list shows it.
 - **When the store can't be reached** (a dropped line, an address that won't look up), the kreative pages show the last list that came
@@ -310,7 +315,7 @@ Search the code for `PLACEHOLDER`.
 
 Live at `/kreative` since 18 December 2026, when Kay had "Kreativity in progress" taken down (it lives on, small, on the cards of shoots still to come). Until then it was built at `/kreative/final`, hidden behind the red REC dot on that screen; `/kreative/final` and its work pages now redirect to `/kreative` (`next.config.ts`).
 
-- The viewfinder hero (Kay in a framed viewfinder with a low sun behind him, "Kreative with a K." at the top), then "My kreative place" with the floating pills and a tracking bar (Stills, Stills in motion). A pill opens that kind's own page. Then "What I'm booked for" and the call sheet.
+- The viewfinder hero (Kay in a framed viewfinder with a low sun behind him, "Kreative with a K." at the top), then "My kreative place" with the floating pills and its two buttons (Stills, Stills in motion). A pill opens that kind's own page. Then "What I'm booked for" and the call sheet.
 - The drafts before it (`/kreative/first`, `/kreative/shoot-day`) were deleted in December 2026. They are in git, up to `aae3164`; "Kreativity in progress" is in git up to `cba32e9`.
 
 ## The old site

@@ -9,11 +9,14 @@ import type { Side } from "@/lib/content";
  * The section links in the top bar. A marker slides under whichever section is on screen,
  * drawn as a dimension line on the engineer side and a soft gold line on the kreative side.
  * It is all done on the DOM from a scroll listener, so scrolling never re-renders React.
+ *
+ * `quiet` is a section the menu steps aside for: My kreative place, where it did nothing (Kay, 27 December
+ * 2026). On the pages further in it stays, as the way back to the rest.
  */
 
 type NavLink = { href: string; label: string };
 
-export default function SectionNav({ side, links, home }: { side: Side; links: NavLink[]; home?: string }) {
+export default function SectionNav({ side, links, home, quiet }: { side: Side; links: NavLink[]; home?: string; quiet?: string }) {
   const eng = side === "engineer";
   const A = home ? Link : "a"; // it may be a change of page
   const path = usePathname();
@@ -36,6 +39,8 @@ export default function SectionNav({ side, links, home }: { side: Side; links: N
         const el = document.getElementById(l.href.slice(1));
         if (el && el.getBoundingClientRect().top <= line) active = l.href;
       }
+      const q = quiet && document.getElementById(quiet)?.getBoundingClientRect();
+      ul.toggleAttribute("data-away", !!q && q.top <= line && q.bottom >= line);
       const items = ul.querySelectorAll<HTMLAnchorElement>("a");
       const a = Array.from(items).find((x) => x.hash === active);
       if (active !== current) {
@@ -59,10 +64,10 @@ export default function SectionNav({ side, links, home }: { side: Side; links: N
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
     };
-  }, [links, path]);
+  }, [links, path, quiet]);
 
   return (
-    <ul ref={list} className={`relative hidden gap-6 md:flex ${eng ? "type-label" : "text-sm"}`}>
+    <ul ref={list} className={`relative hidden gap-6 transition-[opacity,visibility] duration-300 data-away:invisible data-away:opacity-0 md:flex ${eng ? "type-label" : "text-sm"}`}>
       {links.map((l) => (
         <li key={l.href}>
           <A

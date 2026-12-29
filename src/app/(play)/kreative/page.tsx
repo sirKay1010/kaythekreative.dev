@@ -22,10 +22,10 @@ export const metadata: Metadata = {
 };
 
 export default async function KreativePage() {
-  const [{ photos, play }, work, brands] = await Promise.all([getHeroes(), getWork(), getBrands("kreative")]);
+  const [{ photos, play, line }, work, brands] = await Promise.all([getHeroes(), getWork(), getBrands("kreative")]);
   return (
     <>
-      <FocusHero photos={photos} play={play} />
+      <FocusHero photos={photos} play={play} line={line} />
       <LogoStrip brands={brands} title={kreativeBrands.title} side="kreative" />
       <WorkStory work={forStory(work)} />
       <Booked />

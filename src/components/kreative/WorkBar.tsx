@@ -1,19 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, ViewTransition, type ReactNode, type RefObject } from "react";
+import { useEffect, ViewTransition } from "react";
 import { kreativeHome, kreativePlace, kreativeWork } from "@/lib/content";
 
 /*
- * The tracking bar: one length each for Stills and Stills in motion, under the name of the place
- * where the work lives ("My kreative place"). In the story the lengths fill as it plays and a
- * name switches to that place; on a work page the same bar sits in the same spot and a name goes
- * to that page. Each is a button (Kay, 24 December 2026: it wasn't clear that they are two places to
- * press), "View stills" and "View stills in motion", one at each end of the bar with what each is in
- * small below. The plate is cut to the logo's frame, square on the left and round on the
- * right: the one showing is lit, with the frame locked on and the REC light; the other waits, its frame a
- * little way out and an arrow on it, and lights and closes in under the pointer. Between the
- * two lengths, the story's pause; a work page keeps the gap, so the bar doesn't move.
+ * The bar over the work: the name of the place where it lives ("My kreative place"), then a button for
+ * each side of it. In the story a button switches to that place, or opens the one showing; on a work page
+ * the same bar sits in the same spot and a button goes to that page. They are buttons as it wasn't clear
+ * that they are two places to press (Kay, 24 December 2026), "View stills" on the left and "View stills in
+ * motion" on the right, with what each is in small below. The plate is cut to the logo's frame, square on
+ * the left and round on the right: the one showing is lit, with the frame locked on and the REC light; the
+ * other waits, its frame a little way out and an arrow on it, and lights and closes in under the pointer.
+ * The two lengths that filled as the story played are gone (Kay, 27 December 2026).
  */
 
 // each corner of a name's frame, and which way is out: square on the left, round on the right
@@ -30,11 +29,9 @@ export const lastSeen = { at: 0 };
 type Props = {
   at: number;
   onPick?: (i: number) => void; // in the story
-  fills?: RefObject<(HTMLSpanElement | null)[]>; // filled from the story's own clock
-  middle?: ReactNode; // between the lengths: the story's pause
 };
 
-export default function WorkBar({ at, onPick, fills, middle }: Props) {
+export default function WorkBar({ at, onPick }: Props) {
   useEffect(() => {
     lastSeen.at = at;
   }, [at]);
@@ -55,24 +52,6 @@ export default function WorkBar({ at, onPick, fills, middle }: Props) {
           <span aria-hidden className="size-2 shrink-0 rounded-full bg-rec shadow-[0_0_10px_var(--color-rec)] md:size-[9px]" />
           {kreativePlace}
         </Name>
-        {/* how far along each is */}
-        <div className="mt-5 flex items-center gap-1.5 md:mt-[22px]">
-          {kreativeWork.map((w, i) => [
-            i === 1 && (
-              <div key="middle" className="-my-5 flex h-11 w-11 shrink-0 justify-center">
-                {middle}
-              </div>
-            ),
-            <span key={w.slug} aria-hidden className="block h-[3px] min-w-0 flex-1 overflow-hidden rounded-full bg-kre-ink/25">
-              <span
-                ref={(n) => {
-                  if (fills) fills.current[i] = n;
-                }}
-                className={`block size-full origin-left rounded-full bg-kre-ink ${fills || i !== at ? "[transform:scaleX(0)]" : ""}`}
-              />
-            </span>,
-          ])}
-        </div>
         <ul className="mt-[22px] flex justify-between gap-2.5">
           {kreativeWork.map((w, i) => {
             const on = i === at;
