@@ -11,15 +11,15 @@ import WorkBar, { lastSeen } from "./WorkBar";
 /*
  * The work as a story (after Spotify Wrapped's "Your listening place"): Stills and
  * Stills in motion, each a place with its own light, and its sets (the albums; films, reels,
- * brand ads and behind the scenes) drifting through as pills. The bar along the top
+ * brand ads and behind the scenes) drifting through as pills. The tracking bar along the top
  * switches between them: its two buttons are the only way across, and the one showing opens its page, as
  * it says ("View stills"). A click anywhere else opens
  * the page of the place showing, and a click on a pill opens it on that set, the pills gliding out
  * of the scene into a row at the top of it.
  *
  * It plays on by itself, slowly (Kay's call): a place stays long enough for its pills to come by, and
- * when it comes round again they carry on from where they were. The pause sits by the button at the
- * foot. It waits while it is off screen and while the pointer is on a pill, which stops too. With reduced motion it only moves when tapped, and the pills stand together in the
+ * when it comes round again they carry on from where they were. The pause sits in the middle of the
+ * bar, which fills as a place plays, so a visitor can see the change coming. It waits while it is off screen and while the pointer is on a pill, which stops too. With reduced motion it only moves when tapped, and the pills stand together in the
  * middle. The light is kept low, so the pills are the brightest thing here.
  *
  * Each pill carries what is in its set (FloatCard): an album is a small deck of upright
@@ -35,8 +35,8 @@ import WorkBar, { lastSeen } from "./WorkBar";
  * the nearer one bigger, lower and faster, with the pills in a lane spread evenly along it.
  */
 
-const PLACE_MS = 15000; // about a third of a lap; its pills carry on from there when it comes round again
-const LAP_S = [46, 53]; // how long a lane's pills take to go round, the nearer lane first
+const PLACE_MS = 15000; // under half a lap; its pills carry on from there when it comes round again
+const LAP_S = [36, 42]; // how long a lane's pills take to go round, the nearer lane first (Kay, 29 December 2026: a little faster)
 const SLIP = 8; // px a finger goes across before it is rolling the pills, not tapping one
 const GLIDE_MS = 360; // how quickly a roll that has been let go slows down
 const REST_MS = 1200; // then how long they stand before they set off again
@@ -65,6 +65,7 @@ const BOKEH: [number, number, number, number, number, number][] = [
 export default function WorkStory({ work }: { work: Work[] }) {
   const router = useRouter();
   const root = useRef<HTMLElement>(null);
+  const fills = useRef<(HTMLSpanElement | null)[]>([]);
   const band = useRef<HTMLDivElement>(null); // where the pills are
   const [at, setAt] = useState(lastSeen.at);
   const [paused, setPaused] = useState(false);
@@ -75,7 +76,7 @@ export default function WorkStory({ work }: { work: Work[] }) {
   const [blocked, setBlocked] = useState(false); // the browser is keeping sound back until a click
   const [reel, setReel] = useState<Record<string, number>>({}); // which of its videos a pill is showing
   const turn = (id: string, d: number, n: number) => setReel((r) => ({ ...r, [id]: ((r[id] ?? 0) + d + n) % n }));
-  // the clock lives outside React, so it runs without re-rendering
+  // the clock lives outside React, so the bar fills without re-rendering
   const run = useRef({ p: 0, held: false, touched: false, drifted: work.map(() => 0) });
   // how many seconds each place's pills had drifted when it last came round: they set off from there
   const [from, setFrom] = useState(() => work.map(() => 0));
@@ -96,7 +97,12 @@ export default function WorkStory({ work }: { work: Work[] }) {
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; // nothing moves or plays by itself, so it needn't know it is on screen
+    // the bar: places before this one full, this one from where its clock is, the rest empty
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    fills.current.forEach((f, i) => {
+      if (f) f.style.transform = `scaleX(${i < at || (reduced && i === at) ? 1 : i === at ? run.current.p : 0})`;
+    });
+    if (reduced) return; // nothing moves or plays by itself, so it needn't know it is on screen
     let raf = 0;
     let last = 0;
     const tick = (now: number) => {
@@ -106,7 +112,9 @@ export default function WorkStory({ work }: { work: Work[] }) {
       const r = run.current;
       if (!paused && !r.touched) r.drifted[at] += dt / 1000;
       if (!paused && !r.held && !r.touched) r.p += dt / PLACE_MS;
-      if (r.p >= 1) go((at + 1) % work.length);
+      if (r.p >= 1) return go((at + 1) % work.length);
+      const fill = fills.current[at];
+      if (fill) fill.style.transform = `scaleX(${r.p.toFixed(4)})`;
     };
     const io = new IntersectionObserver(
       ([e]) => {
@@ -437,7 +445,20 @@ export default function WorkStory({ work }: { work: Work[] }) {
       {/* ---------- the place's name and the tracking bar, then the story's words ---------- */}
       <div className="pointer-events-none relative z-20 flex h-full flex-col items-center justify-between px-6 pb-10 pt-[5.5rem] text-center md:pt-[4.5rem]">
         <div className="pointer-events-auto -mx-2 self-stretch text-left md:mx-2">
-          <WorkBar at={at} onPick={pick} />
+          <WorkBar
+            at={at}
+            onPick={pick}
+            fills={fills}
+            middle={
+              <button type="button" onClick={() => setPaused((p) => !p)} aria-label={paused ? "Play the story" : "Pause the story"} className="work-pause group/pause grid size-11 cursor-pointer place-items-center motion-reduce:hidden">
+                <span className="grid size-9 place-items-center rounded-full border border-kre-ink/35 bg-kre-bg/50 text-kre-ink/85 backdrop-blur-sm transition-colors group-hover/pause:border-kre-ink group-hover/pause:text-kre-ink">
+                  <svg viewBox="0 0 16 16" className="size-3.5 fill-current" aria-hidden>
+                    {paused ? <path d="M4.5 2.5v11l9-5.5z" /> : <path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z" />}
+                  </svg>
+                </span>
+              </button>
+            }
+          />
         </div>
         <div className="relative mt-7 w-full flex-1 md:mt-9">
           {work.map((w, i) => {
@@ -463,18 +484,9 @@ export default function WorkStory({ work }: { work: Work[] }) {
             </p>
           ))}
         </div>
-        <div className="pointer-events-auto relative mt-5">
-          <Link href={`${kreativeHome}/${here.slug}`} className="block rounded-full bg-kre-ink px-6 py-3 text-sm font-semibold text-kre-bg transition hover:bg-kre-gold hover:text-graphite">
-            {here.open}
-          </Link>
-          <button type="button" onClick={() => setPaused((p) => !p)} aria-label={paused ? "Play the story" : "Pause the story"} className="work-pause group/pause absolute left-full top-1/2 ml-2 grid size-11 -translate-y-1/2 cursor-pointer place-items-center motion-reduce:hidden">
-            <span className="grid size-9 place-items-center rounded-full border border-kre-ink/35 bg-kre-bg/50 text-kre-ink/85 backdrop-blur-sm transition-colors group-hover/pause:border-kre-ink group-hover/pause:text-kre-ink">
-              <svg viewBox="0 0 16 16" className="size-3.5 fill-current" aria-hidden>
-                {paused ? <path d="M4.5 2.5v11l9-5.5z" /> : <path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z" />}
-              </svg>
-            </span>
-          </button>
-        </div>
+        <Link href={`${kreativeHome}/${here.slug}`} className="pointer-events-auto mt-5 rounded-full bg-kre-ink px-6 py-3 text-sm font-semibold text-kre-bg transition hover:bg-kre-gold hover:text-graphite">
+          {here.open}
+        </Link>
       </div>
     </section>
   );

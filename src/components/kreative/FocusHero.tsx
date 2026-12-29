@@ -117,8 +117,8 @@ export default function FocusHero({ photos, play = "random", line: under }: { ph
       if (mist) mist.style.opacity = behind ? "1" : "";
       soft(para, t.on === "dark" ? 3 : 0);
     };
-    // how far off it is, as a lens would say; Kay it knows by name
-    const name = (t: Target) => (t.on === "kay" ? "Kay, 2.0 m" : t.on === "sax" ? "1.8 m" : t.on === "word" ? `${(3.2 - t.i * 0.2).toFixed(1)} m` : t.on === "body" ? "1.2 m" : "∞");
+    // how far off it is, as a lens would say; Kay it knows by name, and only that (his call, 29 December 2026)
+    const name = (t: Target) => (t.on === "kay" ? "Kay" : t.on === "sax" ? "1.8 m" : t.on === "word" ? `${(3.2 - t.i * 0.2).toFixed(1)} m` : t.on === "body" ? "1.2 m" : "∞");
 
     let target: Target = KAY;
     const changed = spot.current !== null; // a new photo, not a new page
@@ -402,7 +402,7 @@ export default function FocusHero({ photos, play = "random", line: under }: { ph
       </div>
 
       {/* ---------- the title, Kay, the words ---------- */}
-      <div className="relative flex h-full flex-col items-center px-8 pb-[5.75rem] pt-[max(8.75rem,18svh)] text-center md:pb-28 md:pt-[8.75rem] lg:pb-[5.25rem] lg:pt-[7.5rem] md:[@media(max-height:740px)]:pt-[7rem]">
+      <div className="relative flex h-full flex-col items-center px-8 pb-[5.75rem] pt-[max(8.75rem,18svh)] text-center md:pb-28 md:pt-[8.75rem] lg:pb-[7.75rem] lg:pt-[7.5rem] md:[@media(max-height:740px)]:pt-[7rem]">
         <h1 className="focus-title relative z-10 font-serif italic leading-[0.88] tracking-[-0.02em]">
           {WORDS.map((w, i) => (
             <span key={i}>

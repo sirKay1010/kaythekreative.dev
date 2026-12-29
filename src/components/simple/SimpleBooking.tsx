@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import { callSheetSun, kreativeOffers, person } from "@/lib/content";
+import { useState, useSyncExternalStore } from "react";
+import { callSheetKinds, callSheetSun, kreativeOffers, person } from "@/lib/content";
 import { clock, goldenHour } from "@/lib/goldenHour";
+import DayPicker from "@/components/site/DayPicker";
 import { useFormspree } from "@/components/site/useFormspree";
 import { Section } from "./SimpleChrome";
 
@@ -14,9 +15,13 @@ import { Section } from "./SimpleChrome";
 const field = "mt-1.5 block w-full rounded-lg border border-kre-ink/25 bg-kre-raise/60 px-3.5 py-3 text-base text-kre-ink placeholder:text-kre-dim focus:border-kre-gold focus:outline-none";
 const label = "text-sm font-semibold";
 
+const noop = () => () => {};
+const today = () => new Date().toISOString().slice(0, 10); // The Gambia keeps GMT
+
 export default function SimpleBooking() {
   const [code, setCode] = useState("");
   const [day, setDay] = useState("");
+  const now = useSyncExternalStore(noop, today, () => ""); // what day it is, is only known in the browser
   const full = code === "K";
   const { state, onSubmit } = useFormspree((d) => `[Kreate] ${full ? "[Build] " : ""}${d.get("name") ?? ""}`);
   const sun = day ? goldenHour(new Date(`${day}T12:00Z`), callSheetSun.lat, callSheetSun.lon) : null;
@@ -88,24 +93,26 @@ export default function SimpleBooking() {
                   </label>
                 </>
               )}
-              <label>
-                <span className={label}>Shoot day, if you know it</span>
-                <input type="date" name="when" value={day} onChange={(e) => setDay(e.target.value)} className={`${field} min-h-[50px] appearance-none`} />
+              <div>
+                <span id="shoot-day" className={label}>
+                  Shoot day, if you know it
+                </span>
+                <DayPicker name="when" labelledBy="shoot-day" today={now} value={day} onChange={setDay} className={`${field} min-h-[50px]`} />
                 {light && (
                   <span className="mt-1.5 block text-sm text-kre-dim">
                     Golden hour that day: {light}, {callSheetSun.place}
                   </span>
                 )}
-              </label>
+              </div>
               {light && <input type="hidden" name="golden_hour" value={`${light}, ${callSheetSun.place}`} />}
               <label>
                 <span className={label}>Location</span>
                 <input name="where" placeholder="E.g. Kololi, a studio, your city" className={field} />
               </label>
               <fieldset className="sm:col-span-2">
-                <legend className={label}>What to bring</legend>
+                <legend className={label}>{callSheetKinds.asks}</legend>
                 <div className="mt-2 flex gap-6">
-                  {["Photo", "Film", "Both"].map((k) => (
+                  {callSheetKinds.options.map((k) => (
                     <label key={k} className="flex items-center gap-2 py-1">
                       <input type="radio" name="kind" value={k} defaultChecked={k === "Both"} className="size-4 accent-[#f2b562]" />
                       {k}

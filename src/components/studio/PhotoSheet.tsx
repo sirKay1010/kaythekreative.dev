@@ -2,6 +2,7 @@
 
 import { useEffect, useOptimistic, useRef, useState, type KeyboardEvent } from "react";
 import { movePhoto, savePhotos, saveShoot } from "@/app/studio/actions";
+import { kreativePicks } from "@/lib/content";
 import type { Box, Photo } from "@/lib/studio/types";
 import BlurBoxes from "./BlurBoxes";
 import { useDesk } from "./Desk";
@@ -63,7 +64,7 @@ export default function PhotoSheet({ shoot, photos, cover }: { shoot: string; ph
         ) : (
           <>
             <span className="text-kre-dim">
-              Open a frame to name it, circle it, hide it or blur part of it.<span className="pointer-coarse:hidden"> Drag one to move it.</span> Circled frames hang on the Selected frames wall.
+              Open a frame to name it, circle it, hide it or blur part of it.<span className="pointer-coarse:hidden"> Drag one to move it.</span> Circled frames go in {kreativePicks.title}, first on the photography page.
             </span>
             <Plain onClick={() => setTicked(roll.map((p) => p.id))}>Tick them all</Plain>
           </>

@@ -214,14 +214,16 @@ export const projects: Project[] = [
     year: "2026",
     role: "Design and build",
     summary:
-      "Portfolio website for a creative director. Currently behind a hand-drawn 'under construction' house with a hidden back door.",
+      "Portfolio for a photographer, filmmaker and creative director, built as a house: come in through the front door, and every kind of work has its own room.",
     stack: ["Astro", "TypeScript", "Tailwind CSS", "Sanity", "GSAP"],
     details: [
       "Designed and built the portfolio for a creative director",
-      "For now, a hand-drawn 'under construction' house with a hidden back door",
+      "A front door to click, and a hallway to the rooms behind it",
+      "Films in the cinema, photography pegged up in the darkroom, writing in the study",
+      "A light cord that changes the colours of the whole house",
     ],
     href: "https://houseofshalie.com",
-    image: "/work/houseofshalie.webp",
+    image: "/work/house-of-shalie-door.webp",
   },
   {
     slug: "jusgiveaway",
@@ -364,6 +366,9 @@ export const kreativeInProgress = { title: "Kreativity in progress.", soon: "Com
 // ---------- Kreative side (at /kreative) ----------
 
 // where the call sheet's golden hour is worked out for
+// what is being asked for, in the booking form (Kay, 29 December 2026: "What to bring" said nothing)
+export const callSheetKinds = { asks: "Do you need photos, video or both?", options: ["Photos", "Video", "Both"] };
+
 export const callSheetSun = { place: "Banjul", lat: 13.45, lon: -16.58 };
 
 export const kreativeHome = "/kreative";
@@ -426,6 +431,9 @@ export type Shot = {
 
 // the name of the place where the work lives: over the tabs, in the story and on the work pages
 export const kreativePlace = "My kreative place";
+
+// the first shoot on the photography page, the frames circled in the studio: its name, and the small tag by it (Kay's words)
+export const kreativePicks = { title: "Favorites", tag: "Selected" };
 
 // what floats through a place in the story: its first sets, up to this many cards of shoots still to
 // come on top of them, and up to this many of an album's photos on its card
@@ -595,13 +603,19 @@ export const welcome = {
   alt: "Kay, drawn in particles, standing on the line between his two sides: cyan pixels on the left, warm light on the right",
 };
 
-// what each view is called, on the tab and in the welcome
+// what each view is called, in the menu, on the landing's tab and in the welcome
 export const viewNames = { simple: "Simple view", kreative: "Kreative experience" };
 
-// the tab at the top of each side: back outside, to the seam
-export const stepOut = "Step out";
+// the menu at the top right of each side (SideMenu). The way to the other view is named by viewNames and
+// told by viewBox, and turning it over by the other side's label
+export const sideMenu = {
+  name: "Menu",
+  out: { label: "Step out", note: "Back to where the two sides meet" },
+  turn: "Turn it over",
+  theme: { label: "Theme", dark: "Dark", light: "Light" },
+};
 
-// the small box the tab opens (ViewTab): what the other view is, in a sentence, and the way to it
+// what the other view is, in a sentence (in the menu, and in the small box the landing's tab opens), and that box's way to it
 export const viewBox = {
   simple: { note: "The same pages and words, kept plain and quick.", go: "Switch to simple view" },
   kreative: { note: "The full site, with all the fun and motion.", go: "Enjoy the kreative experience" },

@@ -5,13 +5,14 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
 import type { Shot, Work } from "@/lib/content";
 import { CREDIT_FIELDS } from "@/lib/studio/types";
-import { aspect, Framed, Picture } from "./pictures";
+import { aspect, coverOf, Framed, Picture } from "./pictures";
+import { ShootsBar, ShootStack } from "./Shoots";
 import { isStream, stream, type Stream } from "./stream";
 
 /*
  * Filmmaking as an orbit (Kay's idea, 22 December 2026, from a cinematographer's site, simplified).
  * Down the left, the work: each set (Films, Reels, Brand ads, Behind the scenes) with its shoots
- * under it. On the right, the set's videos float as stills on a sphere that turns slowly, the near
+ * under it; on a phone, a bar along the top that opens them as a wall of stacks (Shoots.tsx). On the right, the set's videos float as stills on a sphere that turns slowly, the near
  * ones bigger and brighter; it stops under the pointer, and a drag turns it. One pressed, or a shoot
  * chosen on the left, glides to the middle and plays with its sound; the rest go soft behind it, and
  * around it are its details: the shoot, Kay's role, the crew, the kit (the studio's credits for that
@@ -26,6 +27,8 @@ const TILT = 0.26;
 const pad = (n: number) => String(Math.floor(n)).padStart(2, "0");
 const timecode = (t: number) => `${pad(t / 3600)}:${pad((t / 60) % 60)}:${pad(t % 60)}:${pad((t % 1) * 24)}`;
 const length = (s?: number) => (s ? `${Math.floor(s / 60)}:${pad(s % 60)}` : "");
+const clipsIn = (n: number) => `${n} ${n === 1 ? "clip" : "clips"}`;
+const FOOT = 34; // on a phone, a strip under the orbit for the words there
 const label = Object.fromEntries(CREDIT_FIELDS.map(([f, l]) => [f, l])) as Record<string, string>;
 
 // "1080/1920" → "9:16 · 1080p"
@@ -203,16 +206,17 @@ export default function Orbit({ work, more, set: askedSet = null, shoot: askedSh
     if (!el) return;
     const o = m.current;
     let w = el.clientWidth;
-    let h = el.clientHeight;
+    const tall = () => el.clientHeight - (window.innerWidth < 1024 ? FOOT : 0);
+    let h = tall();
     const ro = new ResizeObserver(() => {
       w = el.clientWidth;
-      h = el.clientHeight;
+      h = tall();
       o.phone = window.innerWidth < 1024;
       o.dirty = true;
     });
     ro.observe(el);
     const place = () => {
-      const scale = Math.min(1.1, Math.max(0.62, w / 1000));
+      const scale = Math.min(1.1, Math.max(0.62, w / 1000), Math.max(0.24, h / 460)); // smaller on a short screen, a phone held sideways
       const [rx, ry] = [w * 0.37, h * 0.32];
       const [ca, sa, ct, st] = [Math.cos(o.angle), Math.sin(o.angle), Math.cos(TILT), Math.sin(TILT)];
       points.forEach(([x, y, z], i) => {
@@ -448,7 +452,7 @@ export default function Orbit({ work, more, set: askedSet = null, shoot: askedSh
   const shoot = shootOf(shot);
 
   return (
-    <div className="orbit grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] gap-4 lg:grid-cols-[16rem_minmax(0,1fr)] lg:grid-rows-[auto_minmax(0,1fr)_auto] lg:gap-x-10 lg:gap-y-0 xl:grid-cols-[18rem_minmax(0,1fr)]">
+    <div className="orbit grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] gap-4 lg:grid-cols-[var(--work-list)_minmax(0,1fr)] lg:grid-rows-[auto_minmax(0,1fr)_auto] lg:gap-x-[var(--work-gap)] lg:gap-y-0">
       <h1 className="type-kre-h2 max-lg:sr-only lg:col-start-1 lg:row-start-1 lg:mb-5">{work.heading}</h1>
 
       {/* ---------- the work: the sets, and the shoots of the one open under it ---------- */}
@@ -509,46 +513,69 @@ export default function Orbit({ work, more, set: askedSet = null, shoot: askedSh
         </a>
       )}
 
-      {/* on a phone: the sets along the top, the shoots of the one chosen under them */}
-      <div className="grid gap-3 lg:hidden">
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+      {/* on a phone: the set showing, and the way to any other, or to a shoot in one, as photography has it */}
+      {active && (
+        <ShootsBar cover={coverOf(work, active.id)} tag={clipsIn(active.clips.length)} title={active.title} count={`${groups.reduce((n, g) => n + g.shoots.length, 0)} shoots, ${clipsIn(groups.reduce((n, g) => n + g.clips.length, 0))}`}>
+          {/* the kinds of video first, all in sight: one pressed goes into the orbit */}
+          <ul aria-label="The kinds of video" className="grid grid-cols-4 gap-x-2.5 border-b border-kre-ink/10 pb-4">
+            {groups.map((g) => (
+              <li key={g.id}>
+                <button
+                  type="button"
+                  aria-current={g.id === set || undefined}
+                  aria-label={`${g.title}, ${clipsIn(g.clips.length)}`}
+                  onClick={() => chooseSet(g.id)}
+                  className="roll-link block w-full pt-1 text-left"
+                >
+                  <ShootStack of={{ id: g.id, title: g.title, shots: g.clips, cover: coverOf(work, g.id) }} lit={g.id === set} />
+                  <span className={`mt-2 block text-[13px] font-semibold leading-tight ${g.id === set ? "text-kre-gold" : ""}`}>{g.title}</span>
+                  <span className="mt-0.5 block whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.08em] text-kre-dim">{clipsIn(g.clips.length)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
           {groups.map((g) => (
-            <button
-              key={g.id}
-              type="button"
-              onClick={() => chooseSet(g.id)}
-              aria-pressed={g.id === set}
-              className={`shrink-0 rounded-full border px-3.5 py-1.5 type-label transition-colors ${g.id === set ? "border-rec-ink/60 text-kre-ink" : "border-kre-ink/15 text-kre-dim"}`}
-            >
-              {g.title} <span className="text-kre-dim">{g.clips.length}</span>
-            </button>
+            <section key={g.id} aria-label={g.title} className="border-b border-kre-ink/10 pb-5 pt-4 last-of-type:border-b-0">
+              <h2 className={`flex items-center justify-between type-label ${g.id === set ? "text-rec-ink" : "text-kre-dim"}`}>
+                {g.title}
+                <span className="text-kre-dim">
+                  {g.shoots.length} {g.shoots.length === 1 ? "shoot" : "shoots"}
+                </span>
+              </h2>
+              <ul className="mt-1 grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-4">
+                {g.shoots.map(({ shoot: s, clips: cs }) => {
+                  const on = shoot?.id === s.id && ring === g.id;
+                  return (
+                    <li key={s.id}>
+                      <button
+                        type="button"
+                        aria-current={on || undefined}
+                        aria-label={`${s.title}, ${clipsIn(cs.length)}`}
+                        onClick={(e) => chooseShoot(g, s.id, e.currentTarget)}
+                        className="roll-link block w-full pt-1 text-left"
+                      >
+                        <ShootStack of={{ id: s.id, title: s.title, shots: cs, cover: cs.find((c) => c.src) ?? cs[0] }} lit={on} />
+                        <span className={`mt-2 block truncate font-serif text-[15px] italic leading-tight ${on ? "text-kre-gold" : ""}`}>{s.title}</span>
+                        <span className="mt-0.5 block font-mono text-[10px] uppercase tracking-[0.12em] text-kre-dim">{cs.length > 1 ? clipsIn(cs.length) : length(cs[0].seconds) || clipsIn(1)}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
           ))}
           {more && (
-            <a href={more.href} target="_blank" rel="noopener noreferrer" className="shrink-0 self-center px-1 text-sm text-kre-dim">
-              Instagram ↗
+            <a href={more.href} target="_blank" rel="noopener noreferrer" className="inline-block py-2 text-sm text-kre-dim">
+              {more.label} ↗
             </a>
           )}
-        </div>
-        {active && active.shoots.length > 0 && (
-          <div key={active.id} className="orbit-shoots-row -mx-4 flex gap-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
-            {active.shoots.map(({ shoot: s }) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={(e) => chooseShoot(active, s.id, e.currentTarget)}
-                className={`orbit-pick shrink-0 font-serif text-[17px] italic ${shoot?.id === s.id ? "text-kre-gold" : "text-kre-ink/75"}`}
-              >
-                {s.title}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
+        </ShootsBar>
+      )}
 
       {/* ---------- the orbit, and the one in the middle ---------- */}
       <div
         ref={stage}
-        className="orbit-stage relative min-h-0 touch-pan-y select-none overflow-hidden overscroll-contain lg:isolate lg:col-start-2 lg:row-span-3 lg:row-start-1"
+        className="orbit-stage relative min-h-0 touch-pan-y select-none overflow-hidden overscroll-contain lg:isolate lg:col-start-2 lg:mt-[var(--work-bar)] lg:row-span-3 lg:row-start-1"
         data-cursor="Scroll or drag"
         onPointerDown={onDown}
         onPointerMove={onMove}
@@ -603,7 +630,7 @@ export default function Orbit({ work, more, set: askedSet = null, shoot: askedSh
             </>
           ) : (
             <span className="text-kre-dim">
-              {group?.title} · {clips.length} {clips.length === 1 ? "clip" : "clips"}
+              {group?.title} · {clipsIn(clips.length)}
             </span>
           )}
         </p>
