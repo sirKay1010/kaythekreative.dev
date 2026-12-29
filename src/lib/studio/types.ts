@@ -17,7 +17,7 @@ export type Photo = {
   title: string; // empty: the shoot's title is used
   alt: string;
   shown: boolean;
-  pick: boolean; // circled: one of the "Selected frames"
+  pick: boolean; // circled: one of the Favorites
   binned: boolean;
   turn?: number; // when it was sent: keeps a batch in order however its photos arrive
   blurs?: Box[]; // what Kay has blurred: a number plate, a face

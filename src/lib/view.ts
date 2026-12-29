@@ -34,6 +34,28 @@ export const swapTo = (view: View, refresh: () => void) =>
     refresh();
   });
 
+// the parts both views' pages have, to come back to the one being read
+const PARTS = ["work", "experience", "hire", "book", "contact"];
+const reading = () => PARTS.filter((id) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) < window.innerHeight * 0.4).pop();
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** From one view to the other: the page breathes out, and its twin comes in at the same part of it. */
+export const changeTo = async (view: View, refresh: () => void) => {
+  const page = document.documentElement;
+  if (page.dataset.swap) return;
+  const part = reading();
+  remember(view);
+  page.dataset.swap = "out";
+  await wait(180);
+  await swapTo(view, refresh);
+  const to = part && document.getElementById(part);
+  if (to) to.scrollIntoView({ behavior: "instant" });
+  else window.scrollTo({ top: 0, behavior: "instant" });
+  page.dataset.swap = "in";
+  await wait(420);
+  delete page.dataset.swap;
+};
+
 // a first visit gets the welcome from the first paint, so the page never flashes before it. Not in the
 // studio, on the old site, or where cookies are blocked (it would come back on every page), and search
 // engines get the page itself

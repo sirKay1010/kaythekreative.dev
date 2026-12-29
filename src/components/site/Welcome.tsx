@@ -5,14 +5,18 @@ import { useCallback, useEffect, useRef, type MouseEvent } from "react";
 import { viewNames, welcome as copy } from "@/lib/content";
 import { remember, swapTo, viewNow, welcoming, type Phase, type View } from "@/lib/view";
 import type { Portrait } from "@/components/engineer/portrait";
+import Logo from "./Logo";
 import { GOLD, PLAIN, TAB, TabFace } from "./ViewTab";
 
 /*
  * The welcome (Kay's idea, 24 December 2026): on a first visit, whichever page it is to, and never again
  * (the tab in the corner switches views from then on: ViewTab). Kay in particles stands on the seam
  * between his two sides, cyan pixels on the left and warm light on the right, behind a note framed as in
- * the logo, and looks toward the cursor. The note is paper in both modes (Kay's call), and its buttons only
- * change by a shade under the pointer.
+ * the logo, and looks toward the cursor. The note goes with the theme, and is the logo itself (Kay, 29
+ * December 2026: it was always white, and "simple static and boring", but nothing too much): it comes up as
+ * the framed K, the frame opens out into the note, cool on the left and warm on the right, the words come in,
+ * and the red dot lands in its corner. Once, in under two seconds, and then it is still. With the pointer on a
+ * choice, that side of the frame steps out a little. The buttons only change by a shade.
  *
  * The kreative experience: his particles leave him and become the K. On the landing it is the landing's
  * own K, in its place, so the welcome lifts and it carries on from there; on any other page they are let
@@ -115,7 +119,7 @@ export default function Welcome() {
     done();
   };
 
-  const corner = "pointer-events-none absolute size-5 md:size-6";
+  const corner = "welcome-corner absolute";
   return (
     <dialog
       ref={dialog}
@@ -139,14 +143,18 @@ export default function Welcome() {
       <div className="welcome-words absolute inset-0 flex flex-col items-center justify-center px-4 pb-[max(1.25rem,4svh)] pt-14">
         <div ref={slot} role="img" aria-label={copy.alt} className="max-h-[min(44svh,23.5rem)] min-h-0 w-full max-w-md flex-1" />
         <div ref={note} tabIndex={-1} className="welcome-note relative w-full max-w-[19.25rem] px-[18px] py-4 text-cream md:max-w-[26rem] md:px-6 md:py-5 [@media(max-height:700px)]:py-3.5" style={{ outline: "none" }}>
-          <span aria-hidden className={`${corner} left-0 top-0 border-l-2 border-t-2 border-eng-accent`} />
-          <span aria-hidden className={`${corner} bottom-0 left-0 border-b-2 border-l-2 border-eng-accent`} />
-          <span aria-hidden className={`${corner} right-0 top-0 rounded-tr-lg border-r-2 border-t-2 border-kre-gold`} />
-          <span aria-hidden className={`${corner} bottom-0 right-0 rounded-br-lg border-b-2 border-r-2 border-kre-gold`} />
-          <h2 id="welcome-title" className="text-center text-[20px] font-semibold leading-tight tracking-[-0.01em] md:text-[23px]">
+          <div aria-hidden className="welcome-plate">
+            <span className={`${corner} left-0 top-0 border-l-2 border-t-2 border-eng-accent`} data-side="left" />
+            <span className={`${corner} bottom-0 left-0 border-b-2 border-l-2 border-eng-accent`} data-side="left" data-foot />
+            <span className={`${corner} right-0 top-0 rounded-tr-lg border-r-2 border-t-2 border-kre-gold`} data-side="right" />
+            <span className={`${corner} bottom-0 right-0 rounded-br-lg border-b-2 border-r-2 border-kre-gold`} data-side="right" data-foot />
+            <span className="welcome-dot absolute right-2.5 top-2.5 size-[7px] rounded-full bg-rec" />
+          </div>
+          <Logo variant="logo" size={57} className="welcome-logo absolute" />
+          <h2 id="welcome-title" className="welcome-line relative text-center text-[20px] font-semibold leading-tight tracking-[-0.01em] md:text-[23px]">
             {copy.title}
           </h2>
-          <p className="mt-2 text-[14px] leading-[1.55] text-cream/85 md:text-[14.5px]">
+          <p className="welcome-line relative mt-2 text-[14px] leading-[1.55] text-cream/85 md:text-[14.5px]">
             {copy.body}
             {/* the c turns over into a k, once, as the words get to it */}
             <span className="whitespace-nowrap font-semibold text-cream">
@@ -160,17 +168,17 @@ export default function Welcome() {
             </span>
             {copy.after}
           </p>
-          <p className="mt-2 text-[14px] leading-[1.55] text-cream/85 md:text-[14.5px] [@media(max-height:700px)]:mt-1.5">
+          <p className="welcome-line relative mt-2 text-[14px] leading-[1.55] text-cream/85 md:text-[14.5px] [@media(max-height:700px)]:mt-1.5">
             {copy.straight}
             <span className="hidden md:inline">click</span>
             <span className="md:hidden">tap</span> <b className="whitespace-nowrap font-semibold text-cream">{viewNames.simple}</b>
             {copy.else}
           </p>
-          <div className="mt-3.5 flex items-stretch gap-2.5">
-            <a href="/view?to=simple" rel="nofollow" onClick={(e) => pick("simple", e)} className={`${PLAIN} grid place-items-center px-3 py-2.5 text-[9.5px] leading-tight tracking-[0.06em] sm:px-4 sm:text-[10px] sm:tracking-[0.12em]`}>
+          <div className="welcome-line relative mt-3.5 flex items-stretch gap-2.5">
+            <a href="/view?to=simple" rel="nofollow" onClick={(e) => pick("simple", e)} data-pick="left" className={`${PLAIN} grid place-items-center px-3 py-2.5 text-[9.5px] leading-tight tracking-[0.06em] sm:px-4 sm:text-[10px] sm:tracking-[0.12em]`}>
               {viewNames.simple}
             </a>
-            <a href="/view?to=kreative" rel="nofollow" onClick={(e) => pick("kreative", e)} className={`${GOLD} flex-1 px-3 py-3 text-[15px] leading-none`}>
+            <a href="/view?to=kreative" rel="nofollow" onClick={(e) => pick("kreative", e)} data-pick="right" className={`${GOLD} flex-1 px-3 py-3 text-[15px] leading-none`}>
               The {viewNames.kreative.toLowerCase()}
             </a>
           </div>

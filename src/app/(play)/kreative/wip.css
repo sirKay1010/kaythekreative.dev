@@ -115,9 +115,9 @@
      have the space between the title and the caption (both set in WorkStory), the far lane along its
      top and the near one along its foot. They drift far enough past the edges that those in a lane
      never meet; stop under the pointer; and stand where they can be seen with the keyboard */
-  .story-pills { --over: 13rem; top: calc(var(--over) + 0.95 * clamp(38px, min(6vw, 9.6svh), 88px)); bottom: 10.1rem; container-type: size; }
+  .story-pills { --over: 14.6rem; top: calc(var(--over) + 0.95 * clamp(38px, min(6vw, 9.6svh), 88px)); bottom: 10.1rem; container-type: size; }
   @media (min-width: 768px) {
-    .story-pills { --over: 13.4rem; bottom: 9.4rem; }
+    .story-pills { --over: 15.2rem; bottom: 9.4rem; }
   }
   .story-pill {
     --strip: clamp(84px, min(44cqh - 4px, 40vw), 236px);
@@ -376,6 +376,17 @@ html[data-pan="left"] { --work-pan: -7vw; }
 
 /* ---------- The work pages ---------- */
 @layer components {
+  /* the list down the left, and the space beside it. On a computer the two buttons (WorkBar) are laid over the
+     top of that space, in the middle of it, and the ring and the orbit start under them */
+  .work-page { --work-list: 16rem; --work-gap: 2.5rem; --work-bar: 3.75rem; position: relative; }
+  @media (min-width: 1024px) {
+    .work-bar-page { position: absolute; inset-inline: calc(max(2rem, (100% - 100rem) / 2) + var(--work-list) + var(--work-gap)) max(2rem, (100% - 100rem) / 2); z-index: 10; pointer-events: none; }
+    .work-bar-page a { pointer-events: auto; }
+  }
+  @media (min-width: 1280px) {
+    .work-page { --work-list: 18rem; }
+  }
+
   /* Filmmaking, an orbit: the set's clips float on a turning sphere (Orbit.tsx places them), and one
      chosen comes to the middle, the rest gone soft behind it, its details either side */
   .orbit-ring { opacity: 0; transition: opacity 0.8s, filter 0.6s var(--ease-out-soft); }
@@ -397,7 +408,8 @@ html[data-pan="left"] { --work-pan: -7vw; }
   [aria-expanded="false"] .orbit-chev { rotate: -90deg; }
   /* an opened set's shoots come in one after another */
   .orbit-fold:not([data-shut]) .orbit-shoot { animation: orbit-shoot 0.4s calc(0.08s + var(--n, 0) * 30ms) var(--ease-out-soft) backwards; }
-  .orbit-shoots-row { animation: orbit-shoot 0.35s var(--ease-out-soft); }
+  /* the wall of shoots, on a phone, comes up from the foot of the screen */
+  .shoots-wall[open] { animation: shoots-up 0.38s var(--ease-out-soft); }
   .orbit-thumb { opacity: 0.55; transition: opacity 0.2s; }
   .orbit-thumb:is(:hover, :focus-visible, [aria-current]) { opacity: 1; }
 
@@ -504,7 +516,7 @@ html[data-pan="left"] { --work-pan: -7vw; }
 
   @media (prefers-reduced-motion: reduce) {
     .orbit-ring, .orbit-card, .orbit-fold, .orbit-chev { transition: none; }
-    .orbit-detail, .orbit-pop, .orbit-ring[data-swap] .orbit-pop, .orbit-fold .orbit-shoot, .orbit-shoots-row { animation: none; }
+    .orbit-detail, .orbit-pop, .orbit-ring[data-swap] .orbit-pop, .orbit-fold .orbit-shoot, .shoots-wall[open] { animation: none; }
     .reel-pop, .reel-ring[data-swap] .reel-pop, .reel-hub-title, .reel-head { animation: none; }
     .roll-back, .roll-front { transition: none; }
   }
@@ -538,4 +550,7 @@ html[data-pan="left"] { --work-pan: -7vw; }
 }
 @keyframes reframe-name {
   from { opacity: 0; letter-spacing: 0.7em; }
+}
+@keyframes shoots-up {
+  from { translate: 0 28%; opacity: 0; }
 }

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import type { Shot, Work } from "@/lib/content";
+import { kreativePicks, type Shot, type Work } from "@/lib/content";
 import { aspect, coverOf, Picture, Play } from "@/components/kreative/pictures";
 import Player from "@/components/kreative/Player";
 import { at, CREDIT_FIELDS } from "@/lib/studio/types";
@@ -91,7 +91,7 @@ export default function SimpleWork({ work, settle, set = null, shoot = null, ope
   // the circled ones first, as on the full page
   const picks = work.shots.filter((s) => s.pick);
   const albums = [
-    ...(picks.length ? [{ id: "picks", title: "The picks", sub: "", other: undefined, shots: picks, cover: picks[0] as Shot | undefined }] : []),
+    ...(picks.length ? [{ id: "picks", title: kreativePicks.title, sub: "", other: undefined, shots: picks, cover: picks[0] as Shot | undefined }] : []),
     ...work.sets.map((s) => ({ ...s, cover: coverOf(work, s.id), shots: work.shots.filter((x) => x.set === s.id) })).filter((s) => s.shots.length),
   ];
   const k = albums.findIndex((a) => a.id === (set ?? shot?.set));

@@ -1,17 +1,18 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { callSheetSun, kreativeOffers, person } from "@/lib/content";
+import { callSheetKinds, callSheetSun, kreativeOffers, person } from "@/lib/content";
 import { clock, goldenHour } from "@/lib/goldenHour";
 import { useFormspree } from "@/components/site/useFormspree";
 import Logo from "@/components/site/Logo";
+import DayPicker from "@/components/site/DayPicker";
 import { booking } from "./booking";
 import Lens, { SHUTTER } from "./Lens";
 
 /*
  * Booking Kay: a call sheet, the page a crew gets the night before a shoot, filled in by whoever is
  * booking, and signed by Kay at the foot. The golden hour on it is real, worked out for Banjul: today's,
- * until a shoot day is picked, then that day's, with the evening drawn to scale under it. A card in
+ * until a shoot day is picked (DayPicker), then that day's, with the evening drawn to scale under it. A card in
  * "What I'm booked for" writes itself in as the shoot, and the full Kay brings in the engineer's
  * blueprint and asks about the website too.
  *
@@ -29,7 +30,7 @@ const FROM = 17.5 * 60;
 const TO = 20 * 60;
 const along = (m: number) => `${((m - FROM) / (TO - FROM)) * 100}%`;
 
-const KINDS = ["Photo", "Film", "Both"];
+const KINDS = callSheetKinds.options;
 
 export default function CallSheet() {
   const { code, writes } = useSyncExternalStore(booking.subscribe, booking.get, booking.none);
@@ -43,10 +44,12 @@ export default function CallSheet() {
 
   const label = "text-[13px] font-semibold text-[#5b3a28]";
   const line = "mt-1 block w-full rounded-none border-0 border-b border-[#1d110b]/35 bg-transparent px-0 py-2 text-[17px] text-[#1d110b] placeholder:text-[#1d110b]/40 focus:border-[#bd361a] focus:outline-none";
+  // signed on the line: the letters stand on it and the y's tail goes through, as it does by hand. The artwork
+  // keeps 0.39 of its height under the letters for that tail, so the line is drawn up by as much
   const signed = (
-    <div className="ml-auto w-fit">
-      <Logo variant="name-kreative-ink" ground="fixed" alt="kay.the.kreative" className="h-[26px] px-1.5 md:h-[29px]" />
-      <p className="mt-1 border-t border-[#1d110b]/35 pt-1 text-[10.5px] text-[#5b3a28]">Photographer and filmmaker</p>
+    <div className="grid w-fit [--sign:26px] md:[--sign:29px]">
+      <Logo variant="name-kreative-ink" ground="fixed" alt="kay.the.kreative" className="z-10 h-[var(--sign)] px-1.5" />
+      <p className="-mt-[calc(var(--sign)*0.39)] border-t border-[#1d110b]/35 pt-[calc(var(--sign)*0.39)] text-[10.5px] text-[#5b3a28]">Photographer and filmmaker</p>
     </div>
   );
 
@@ -78,26 +81,19 @@ export default function CallSheet() {
             <div>
               <p className="stamp inline-block">Received</p>
               <p className="mx-auto mb-12 mt-8 max-w-sm font-serif text-2xl italic leading-snug">Got it. I&apos;ll be in touch about dates soon.</p>
-              {signed}
+              <div className="flex justify-end">{signed}</div>
             </div>
           </div>
         ) : (
           <form onSubmit={onSubmit}>
             <div className="relative border-b border-[#1d110b]/25">
               <div className="grid grid-cols-2 divide-x divide-[#1d110b]/25">
-                <label className="block px-5 pb-2 pt-3 md:px-9">
-                  <span className={label}>
+                <div className="relative px-5 pb-2 pt-3 md:px-9">
+                  <span id="shoot-day" className={`${label} block`}>
                     Shoot day<span className="max-sm:hidden">, if you know it</span>
                   </span>
-                  <input
-                    type="date"
-                    name="when"
-                    min={now || undefined}
-                    value={day}
-                    onChange={(e) => setDay(e.target.value)}
-                    className={`mt-0.5 block h-8 w-full min-w-0 appearance-none rounded-none border-0 bg-transparent p-0 text-left text-[16px] font-semibold tabular-nums focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#bd361a] ${day ? "" : "text-[#1d110b]/55"}`}
-                  />
-                </label>
+                  <DayPicker name="when" labelledBy="shoot-day" today={now} value={day} onChange={setDay} className="mt-0.5 h-8 text-[16px] font-semibold" />
+                </div>
                 <div className="px-5 pb-2 pt-3 md:px-9" aria-live="polite">
                   <p className={label}>Golden hour {day ? "that day" : "today"}</p>
                   <p className="mt-0.5 flex h-8 items-center text-[16px] font-semibold tabular-nums">{light || "Just before sunset"}</p>
@@ -184,7 +180,7 @@ export default function CallSheet() {
                 </label>
               </div>
               <fieldset>
-                <legend className={label}>What to bring</legend>
+                <legend className={label}>{callSheetKinds.asks}</legend>
                 <div className="mt-2.5 flex flex-wrap gap-2.5">
                   {KINDS.map((k, i) => (
                     <label
@@ -208,7 +204,7 @@ export default function CallSheet() {
                 />
               </label>
               <input type="hidden" name="side" value="kreative" />
-              <div className="flex flex-wrap items-end gap-x-5 gap-y-9">
+              <div className="flex flex-wrap items-end gap-x-5 gap-y-9 max-sm:gap-y-3">
                 <button
                   type="submit"
                   disabled={state === "sending"}
@@ -223,7 +219,8 @@ export default function CallSheet() {
                     That didn&apos;t send. Email me directly at {person.email}.
                   </p>
                 )}
-                {signed}
+                {/* on a phone it is signed first, at the right, with the button just under it (Kay, 29 December 2026) */}
+                <div className="max-sm:order-first max-sm:flex max-sm:basis-full max-sm:justify-end sm:ml-auto">{signed}</div>
               </div>
             </div>
           </form>

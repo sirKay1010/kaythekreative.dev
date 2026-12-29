@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import Logo from "@/components/site/Logo";
 import MainLine from "@/components/site/MainLine";
 import SectionNav from "@/components/site/SectionNav";
-import ThemeSwitch from "@/components/site/ThemeSwitch";
+import SideMenu from "@/components/site/SideMenu";
 import { person, sideNames, socials, type Side } from "@/lib/content";
 import { logoSize } from "@/lib/studio/types";
 import type { SiteBrand } from "@/lib/work";
@@ -31,7 +31,6 @@ const LINKS: Record<Side, { href: string; label: string }[]> = {
 
 export function SimpleNav({ side, home }: { side: Side; home?: string }) {
   const eng = side === "engineer";
-  const other: Side = eng ? "kreative" : "engineer";
   return (
     <header className={`sticky top-0 z-40 border-b ${eng ? "border-eng-line bg-eng-bg text-eng-ink" : "border-kre-ink/10 bg-kre-bg text-kre-ink"}`}>
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 md:px-8">
@@ -44,13 +43,7 @@ export function SimpleNav({ side, home }: { side: Side; home?: string }) {
         </Link>
         <nav className="flex items-center gap-2 sm:gap-4 lg:gap-7">
           <SectionNav side={side} links={LINKS[side]} home={home} />
-          <ThemeSwitch className="opacity-70" />
-          <Link
-            href={`/${other}`}
-            className={`whitespace-nowrap underline-offset-4 hover:underline ${eng ? "font-serif text-[15px] italic text-kre-gold" : "font-mono text-[11px] uppercase tracking-[0.08em] text-eng-accent sm:tracking-[0.15em]"}`}
-          >
-            {eng ? "Photo and film" : "Engineering"} <span className="simple-go">→</span>
-          </Link>
+          <SideMenu side={side} view="simple" className="[--bar:72rem]" />
         </nav>
       </div>
     </header>
