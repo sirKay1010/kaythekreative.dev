@@ -8,11 +8,12 @@ type Save<T> = (value: T) => Promise<Done<unknown>>;
 
 /*
  * Words you change by typing straight on them: a title looks like the title. It saves when you
- * press Enter or click away; Escape puts back what was there.
+ * press Enter or click away; Escape puts back what was there. `wrap` is for a sentence: it shows
+ * whole, over two lines if it needs them, and Enter still saves. `most` is as many letters as it takes.
  */
-type WordsProps = { value: string; onSave: Save<string>; label: string; placeholder?: string; className?: string; needed?: boolean; numeric?: boolean; lines?: number };
+type WordsProps = { value: string; onSave: Save<string>; label: string; placeholder?: string; className?: string; needed?: boolean; numeric?: boolean; lines?: number; wrap?: boolean; most?: number };
 
-export function Words({ value, onSave, label, placeholder, className = "", needed, numeric, lines }: WordsProps) {
+export function Words({ value, onSave, label, placeholder, className = "", needed, numeric, lines, wrap, most }: WordsProps) {
   const { run } = useDesk();
   const [typed, setTyped] = useState(value);
   const [was, setWas] = useState(value);
@@ -34,7 +35,10 @@ export function Words({ value, onSave, label, placeholder, className = "", neede
     );
   };
   const onKey = (e: KeyboardEvent<HTMLElement>) => {
-    if (e.key === "Enter" && !lines) e.currentTarget.blur();
+    if (e.key === "Enter" && !lines) {
+      e.preventDefault();
+      e.currentTarget.blur();
+    }
     if (e.key === "Escape") {
       e.stopPropagation();
       setTyped(value);
@@ -44,14 +48,15 @@ export function Words({ value, onSave, label, placeholder, className = "", neede
     value: typed,
     "aria-label": label,
     placeholder,
+    maxLength: most,
     onBlur: keep,
     onKeyDown: onKey,
     className: `w-full min-w-0 rounded-md bg-transparent outline-none transition-shadow placeholder:text-kre-dim/70 hover:shadow-[0_1px_0_var(--color-kre-dim)] focus:shadow-[0_2px_0_var(--color-kre-gold)] ${className}`,
   };
   return (
     <span className="relative block w-full min-w-0">
-      {lines ? (
-        <textarea {...shared} rows={lines} onChange={(e) => setTyped(e.target.value)} />
+      {lines || wrap ? (
+        <textarea {...shared} rows={lines ?? 2} onChange={(e) => setTyped(e.target.value)} />
       ) : (
         <input {...shared} type="text" inputMode={numeric ? "numeric" : undefined} autoComplete="off" onChange={(e) => setTyped(e.target.value)} />
       )}

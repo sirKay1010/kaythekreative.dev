@@ -18,7 +18,7 @@ export const metadata: Metadata = {
  * form, in the full page's order and colours. One photo of him, and the story's sets as a grid that stays put.
  */
 export default async function SimpleKreative() {
-  const [{ photos }, all, brands] = await Promise.all([getHeroes(), getWork(), getBrands("kreative")]);
+  const [{ photos, line }, all, brands] = await Promise.all([getHeroes(), getWork(), getBrands("kreative")]);
   const kay = photos[0];
   return (
     <div className="simple min-h-svh bg-kre-bg text-kre-ink">
@@ -27,7 +27,7 @@ export default async function SimpleKreative() {
         <section id="top" className={`simple-in ${wrap} grid items-center gap-10 py-14 md:grid-cols-[1.25fr_1fr] md:gap-16 md:py-20`}>
           <div>
             <h1 className="font-serif text-[clamp(52px,7.4vw,104px)] italic leading-[0.95] tracking-[-0.02em]">{hero.title}</h1>
-            <p className="mt-7 max-w-xl text-balance type-kre-h2">{hero.line}</p>
+            <p className="mt-7 max-w-xl text-balance type-kre-h2">{line}</p>
             <p className="mt-4 font-mono text-[11px] leading-relaxed text-kre-ink/85">{hero.readout.join(" • ")}</p>
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
               <a href="#contact" className="rounded-full bg-kre-ink px-6 py-3 text-sm font-semibold text-kre-bg transition-colors hover:bg-kre-gold hover:text-graphite">

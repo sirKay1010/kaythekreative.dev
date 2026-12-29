@@ -32,7 +32,6 @@
   .vf-needle { animation: meter 5s ease-in-out infinite alternate; }
 
   /* the hero as a viewfinder: the title over Kay, Kay fading out behind the words, the square */
-  .focus-title { font-size: min(16vw, 9.4svh); text-wrap: balance; }
   .focus-kay {
     top: -3%;
     height: 144%;
@@ -89,8 +88,9 @@
   @media (min-width: 640px) {
     .focus-title { font-size: clamp(56px, min(8.2vw, 14svh), 140px); }
   }
-  /* short phones: the title on one line, to leave Kay some room */
-  @media (max-width: 639px) and (max-height: 740px) {
+  /* phones: the title on one line. Never by the screen's height: a phone's grows as its address bar goes
+     away, and the title used to jump to two lines as the page was scrolled */
+  @media (max-width: 639px) {
     .focus-title { font-size: 11.6vw; white-space: nowrap; }
   }
   .focus-square { color: var(--color-kre-ink); opacity: 0; transition: color 0.15s, opacity 0.2s; }
@@ -115,9 +115,9 @@
      have the space between the title and the caption (both set in WorkStory), the far lane along its
      top and the near one along its foot. They drift far enough past the edges that those in a lane
      never meet; stop under the pointer; and stand where they can be seen with the keyboard */
-  .story-pills { --over: 14.6rem; top: calc(var(--over) + 0.95 * clamp(38px, min(6vw, 9.6svh), 88px)); bottom: 10.1rem; container-type: size; }
+  .story-pills { --over: 13rem; top: calc(var(--over) + 0.95 * clamp(38px, min(6vw, 9.6svh), 88px)); bottom: 10.1rem; container-type: size; }
   @media (min-width: 768px) {
-    .story-pills { --over: 15.2rem; bottom: 9.4rem; }
+    .story-pills { --over: 13.4rem; bottom: 9.4rem; }
   }
   .story-pill {
     --strip: clamp(84px, min(44cqh - 4px, 40vw), 236px);
@@ -142,7 +142,7 @@
     position: absolute;
     inset: auto 0.5rem 0.5rem;
     z-index: 5;
-    pointer-events: none; /* a finger on the name swipes the prints under it */
+    pointer-events: none;
     padding: 2.6rem 0.55rem 0.5rem;
     border-radius: 0 0 9px 9px;
     background: linear-gradient(transparent, rgb(11 6 4 / 0.55) 45%, rgb(11 6 4 / 0.88));
@@ -162,7 +162,6 @@
     height: calc(var(--strip) + var(--peek));
     margin-inline: -0.5rem;
     overflow: hidden;
-    touch-action: pan-y pinch-zoom;
   }
   .deck-print {
     position: absolute;
@@ -176,9 +175,13 @@
   .deck-print[data-at="0"] { z-index: 3; box-shadow: 0 -3px 14px rgb(0 0 0 / 0.45); }
   .deck-print[data-at="1"] { z-index: 2; transform: translateY(-4px) scale(0.93); filter: brightness(0.72); }
   .deck-print[data-at="2"] { z-index: 1; transform: translateY(-8px) scale(0.86); filter: brightness(0.5); animation: fade-in 0.5s backwards; }
-  .story-pill:hover,
   .story-pill[data-peek],
+  .story-pills[data-held] .story-pill,
   #work:not([data-live]) .story-pill { animation-play-state: paused; }
+  /* only a real pointer: a phone goes on calling the last pill touched hovered, and it would stand still as the rest roll on */
+  @media (hover: hover) {
+    .story-pill:hover { animation-play-state: paused; }
+  }
   .story-pill[data-peek] { z-index: 10; }
   .story-pill-face { transition: scale 0.3s var(--ease-out-soft); }
   .story-pill .chip-rim::after { transition: opacity 0.3s; }

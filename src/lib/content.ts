@@ -370,8 +370,8 @@ export const kreativeHome = "/kreative";
 
 export const kreativeHero = {
   title: taglines.kreative,
-  // The line under Kay, in both views. Kay is trying lines out: change it here and it changes everywhere
-  line: "Photographer and film maker, creating memories that last",
+  // The line under Kay, in both views, until he writes another in the studio, under Hero (getHeroes in work.ts)
+  line: "Photographer and filmmaker, framing memories, moments and stories",
   // the brand's place line, across the viewfinder's three readouts, a dot between them
   readout: ["Africa-based", "Currently in The Gambia", "Open to remote work"],
   // Kay, cut out of the photo so the sun shows behind him. Kay chooses another in the studio, under

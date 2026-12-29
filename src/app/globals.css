@@ -336,6 +336,13 @@ body {
     animation-play-state: paused !important;
   }
 
+  /* the seam page's "Tap me": a light, slow pulse, the pill swelling a touch as a ring goes out from it (Kay's ask) */
+  .invite { animation: invite 2.6s ease-in-out infinite; }
+  [data-still] .invite { animation: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .invite { animation: none; }
+  }
+
   /* Spotify-style glowing chip rim, in gold and rec red with a touch of cyan at its tail */
   .chip-rim {
     position: relative;
@@ -787,6 +794,11 @@ body {
   from { opacity: 0; }
 }
 /* The phone in the landing's "Tilt to turn it over" pill */
+@keyframes invite {
+  0%, 100% { scale: 1; box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-cream) 34%, transparent); }
+  35% { scale: 1.03; }
+  70% { scale: 1; box-shadow: 0 0 0 11px color-mix(in srgb, var(--color-cream) 0%, transparent); }
+}
 @keyframes rock {
   0%, 100% { transform: rotate(-14deg); }
   50% { transform: rotate(14deg); }

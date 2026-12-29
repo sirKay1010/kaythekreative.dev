@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, ViewTransition, type CSSProperties, type FocusEvent, type PointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, ViewTransition, type CSSProperties, type FocusEvent, type MouseEvent, type PointerEvent } from "react";
 import { kreativeHome, kreativeInProgress, type Work } from "@/lib/content";
 import FloatCard, { Deck, SoonCard } from "./FloatCard";
 import { coverOf, pillTone, Thumb } from "./pictures";
@@ -11,24 +11,25 @@ import WorkBar, { lastSeen } from "./WorkBar";
 /*
  * The work as a story (after Spotify Wrapped's "Your listening place"): Stills and
  * Stills in motion, each a place with its own light, and its sets (the albums; films, reels,
- * brand ads and behind the scenes) drifting through as pills. The tracking bar along the top
+ * brand ads and behind the scenes) drifting through as pills. The bar along the top
  * switches between them: its two buttons are the only way across, and the one showing opens its page, as
  * it says ("View stills"). A click anywhere else opens
  * the page of the place showing, and a click on a pill opens it on that set, the pills gliding out
  * of the scene into a row at the top of it.
  *
  * It plays on by itself, slowly (Kay's call): a place stays long enough for its pills to come by, and
- * when it comes round again they carry on from where they were. The pause sits in the middle of the
- * bar. It waits while it is off screen and while the pointer is on a pill, which stops too. With reduced motion it only moves when tapped, and the pills stand together in the
+ * when it comes round again they carry on from where they were. The pause sits by the button at the
+ * foot. It waits while it is off screen and while the pointer is on a pill, which stops too. With reduced motion it only moves when tapped, and the pills stand together in the
  * middle. The light is kept low, so the pills are the brightest thing here.
  *
  * Each pill carries what is in its set (FloatCard): an album is a small deck of upright
  * prints, its name on the front one; a set of videos is a few silent seconds of one of them, centred on black, with
  * arrows to the others. Point at one (or reach it with the keyboard) and it stops: the prints
- * are swiped off one after another, only then (Kay's call), and the video plays on with its sound. On a
- * phone a finger swipes the prints. Browsers keep sound back until a visitor has
+ * are swiped off one after another, only then (Kay's call), and the video plays on with its sound. Browsers keep sound back until a visitor has
  * clicked or tapped something, so until then the pill says so. Phones have no pointer: there the
- * speaker on a video's pill turns its sound on, and a tap anywhere else on a pill opens the page.
+ * speaker on a video's pill turns its sound on, and a tap anywhere else on a pill opens the page. A finger
+ * drawn across rolls the pills with it, either way, and they glide on when it lets go (Kay, 27 December
+ * 2026): they stop while they are touched, and set off again a moment after.
  *
  * The pills are placed here, not in the content, so a set can be added or renamed freely: two lanes,
  * the nearer one bigger, lower and faster, with the pills in a lane spread evenly along it.
@@ -36,6 +37,9 @@ import WorkBar, { lastSeen } from "./WorkBar";
 
 const PLACE_MS = 15000; // about a third of a lap; its pills carry on from there when it comes round again
 const LAP_S = [46, 53]; // how long a lane's pills take to go round, the nearer lane first
+const SLIP = 8; // px a finger goes across before it is rolling the pills, not tapping one
+const GLIDE_MS = 360; // how quickly a roll that has been let go slows down
+const REST_MS = 1200; // then how long they stand before they set off again
 const MOVING_MS = 1500; // how long the arrows stay once the mouse rests
 // the places' ground and light, low at night and daylight on paper (.place in wip.css)
 const GROUND = "var(--place-ground)";
@@ -61,7 +65,7 @@ const BOKEH: [number, number, number, number, number, number][] = [
 export default function WorkStory({ work }: { work: Work[] }) {
   const router = useRouter();
   const root = useRef<HTMLElement>(null);
-  const fills = useRef<(HTMLSpanElement | null)[]>([]);
+  const band = useRef<HTMLDivElement>(null); // where the pills are
   const [at, setAt] = useState(lastSeen.at);
   const [paused, setPaused] = useState(false);
   const [seen, setSeen] = useState(false); // it is on screen
@@ -71,8 +75,8 @@ export default function WorkStory({ work }: { work: Work[] }) {
   const [blocked, setBlocked] = useState(false); // the browser is keeping sound back until a click
   const [reel, setReel] = useState<Record<string, number>>({}); // which of its videos a pill is showing
   const turn = (id: string, d: number, n: number) => setReel((r) => ({ ...r, [id]: ((r[id] ?? 0) + d + n) % n }));
-  // the clock lives outside React, so the bar fills without re-rendering
-  const run = useRef({ p: 0, held: false, drifted: work.map(() => 0) });
+  // the clock lives outside React, so it runs without re-rendering
+  const run = useRef({ p: 0, held: false, touched: false, drifted: work.map(() => 0) });
   // how many seconds each place's pills had drifted when it last came round: they set off from there
   const [from, setFrom] = useState(() => work.map(() => 0));
   const go = useCallback((to: number) => {
@@ -92,12 +96,7 @@ export default function WorkStory({ work }: { work: Work[] }) {
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    // the bar: places before this one full, this one from where its clock is, the rest empty
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    fills.current.forEach((f, i) => {
-      if (f) f.style.transform = `scaleX(${i < at || (reduced && i === at) ? 1 : i === at ? run.current.p : 0})`;
-    });
-    if (reduced) return; // nothing moves or plays by itself, so it needn't know it is on screen
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; // nothing moves or plays by itself, so it needn't know it is on screen
     let raf = 0;
     let last = 0;
     const tick = (now: number) => {
@@ -105,11 +104,9 @@ export default function WorkStory({ work }: { work: Work[] }) {
       const dt = last ? Math.min(100, now - last) : 0;
       last = now;
       const r = run.current;
-      if (!paused) r.drifted[at] += dt / 1000;
-      if (!paused && !r.held) r.p += dt / PLACE_MS;
-      if (r.p >= 1) return go((at + 1) % work.length);
-      const fill = fills.current[at];
-      if (fill) fill.style.transform = `scaleX(${r.p.toFixed(4)})`;
+      if (!paused && !r.touched) r.drifted[at] += dt / 1000;
+      if (!paused && !r.held && !r.touched) r.p += dt / PLACE_MS;
+      if (r.p >= 1) go((at + 1) % work.length);
     };
     const io = new IntersectionObserver(
       ([e]) => {
@@ -135,6 +132,95 @@ export default function WorkStory({ work }: { work: Work[] }) {
   const hold = (held: boolean) => {
     run.current.held = held;
   };
+
+  // a finger rolls the pills: their own animations are wound on or back, so what is under it stays under it.
+  // The lanes keep their depths, the further one going by more slowly, as they do by themselves
+  const roll = useRef({ id: -1, x: 0, last: 0, v: 0, pace: 0, moved: false, over: 0, raf: 0, rest: 0 });
+  const wind = (ms: number) => {
+    run.current.drifted[at] += ms / 1000;
+    band.current?.querySelectorAll(".story-pill").forEach((p) =>
+      p.getAnimations().forEach((a) => {
+        const t = Number(a.currentTime) + ms;
+        a.currentTime = t < 0 ? t + Number(a.effect?.getComputedTiming().duration) : t; // a whole lap on is the same place
+      }),
+    );
+  };
+  // how fast a pill goes by itself, in px a millisecond (it goes to the left, so below nought)
+  const paceOf = (pill: Element | null | undefined) => {
+    const a = pill?.getAnimations()[0];
+    if (!pill || !a) return 0; // reduced motion: they stand
+    const { delay = 0, duration } = a.effect!.getComputedTiming();
+    const was = a.currentTime;
+    const at = (part: number) => {
+      a.currentTime = delay + Number(duration) * (1 + part); // a lap on, as before nought it hasn't begun
+      return new DOMMatrix(getComputedStyle(pill).transform).m41;
+    };
+    const pace = (at(0.75) - at(0.25)) / (Number(duration) / 2);
+    a.currentTime = was;
+    return pace;
+  };
+  const letGo = useCallback(() => {
+    cancelAnimationFrame(roll.current.raf);
+    clearTimeout(roll.current.rest);
+    roll.current.id = -1;
+    run.current.touched = false;
+    if (band.current) delete band.current.dataset.held;
+  }, []);
+  useEffect(() => letGo, [at, letGo]); // on to the other place: this roll is over
+  const byFinger = {
+    onPointerDown: (e: PointerEvent<HTMLElement>) => {
+      const el = band.current;
+      const r = roll.current;
+      if (e.pointerType === "mouse" || !el || r.id !== -1) return;
+      const b = el.getBoundingClientRect();
+      if (e.clientY < b.top || e.clientY > b.bottom) return;
+      letGo();
+      const pace = paceOf((e.target as Element).closest(".story-pill") ?? el.querySelector(".story-pill[data-near]"));
+      if (!pace) return;
+      Object.assign(r, { id: e.pointerId, x: e.clientX, last: e.timeStamp, v: 0, pace, moved: false });
+      run.current.touched = true;
+      el.dataset.held = "";
+    },
+    onPointerMove: (e: PointerEvent<HTMLElement>) => {
+      const r = roll.current;
+      if (e.pointerId !== r.id) return;
+      const dx = e.clientX - r.x;
+      if (!r.moved && Math.abs(dx) < SLIP) return;
+      const dt = Math.max(1, e.timeStamp - r.last);
+      wind((r.moved ? dx : dx - Math.sign(dx) * SLIP) / r.pace);
+      if (r.moved) r.v = r.v * 0.6 + (dx / dt) * 0.4;
+      Object.assign(r, { moved: true, x: e.clientX, last: e.timeStamp });
+    },
+    onPointerUp: (e: PointerEvent<HTMLElement>) => lift(e),
+    onPointerCancel: (e: PointerEvent<HTMLElement>) => lift(e), // the page is being scrolled instead
+    // letting go of a roll isn't a press on what was under it
+    onClickCapture: (e: MouseEvent<HTMLElement>) => {
+      if (!roll.current.moved || e.timeStamp - roll.current.over > 350) return;
+      e.preventDefault();
+      e.stopPropagation();
+    },
+  };
+  const lift = (e: PointerEvent<HTMLElement>) => {
+    const r = roll.current;
+    if (e.pointerId !== r.id) return;
+    r.id = -1;
+    r.over = e.timeStamp;
+    const rest = () => {
+      r.rest = window.setTimeout(letGo, REST_MS);
+    };
+    if (!r.moved || e.timeStamp - r.last > 90) return rest(); // held still before it let go
+    let last = 0;
+    const glide = (now: number) => {
+      const dt = last ? Math.min(50, now - last) : 16;
+      last = now;
+      wind((r.v * dt) / r.pace);
+      r.v *= Math.exp(-dt / GLIDE_MS);
+      if (Math.abs(r.v) > 0.02) r.raf = requestAnimationFrame(glide);
+      else rest();
+    };
+    r.raf = requestAnimationFrame(glide);
+  };
+
   const meant = useRef(0); // the moment it takes to tell resting on a pill from passing over it
   const close = (id: string) => {
     clearTimeout(meant.current);
@@ -205,7 +291,7 @@ export default function WorkStory({ work }: { work: Work[] }) {
   const live = seen && !paused;
 
   return (
-    <section ref={root} id="work" data-live={live || undefined} data-own-focus aria-labelledby="kreative-place" className="place grain relative h-svh min-h-[640px] overflow-hidden bg-kre-bg text-kre-ink">
+    <section ref={root} id="work" {...byFinger} data-live={live || undefined} data-own-focus aria-labelledby="kreative-place" className="place grain relative h-svh min-h-[640px] overflow-hidden bg-kre-bg text-kre-ink">
       {/* ---------- the places ---------- */}
       {work.map((w, i) => (
         <div key={w.slug} aria-hidden className="absolute inset-0 transition-opacity duration-[900ms]" style={{ opacity: i === at ? 1 : 0 }}>
@@ -238,12 +324,13 @@ export default function WorkStory({ work }: { work: Work[] }) {
       <div aria-hidden className="place-shade absolute inset-0" />
 
       {/* ---------- a click anywhere opens the place showing (the button below does it for the keyboard) ---------- */}
-      <Link href={`${kreativeHome}/${here.slug}`} aria-hidden tabIndex={-1} data-cursor={`Open ${here.name}`} className="absolute inset-0 z-10 touch-manipulation outline-none" />
+      <Link href={`${kreativeHome}/${here.slug}`} aria-hidden tabIndex={-1} data-cursor={`Open ${here.name}`} className="absolute inset-0 z-10 touch-pan-y touch-pinch-zoom outline-none" />
 
       {/* ---------- the pills, at their own depths ---------- */}
       <div
         key={here.slug}
-        className="story-pills pointer-events-none absolute inset-x-0 z-[25] [animation:fade-in_0.9s] motion-reduce:inset-x-4 motion-reduce:top-[47%] motion-reduce:bottom-[22%] motion-reduce:flex motion-reduce:flex-wrap motion-reduce:content-center motion-reduce:justify-center motion-reduce:gap-x-4 motion-reduce:gap-y-3"
+        ref={band}
+        className="story-pills pointer-events-none absolute select-none [-webkit-touch-callout:none] inset-x-0 z-[25] [animation:fade-in_0.9s] motion-reduce:inset-x-4 motion-reduce:top-[47%] motion-reduce:bottom-[22%] motion-reduce:flex motion-reduce:flex-wrap motion-reduce:content-center motion-reduce:justify-center motion-reduce:gap-x-4 motion-reduce:gap-y-3"
       >
         {pills.map((s, j) => {
           const cover = coverOf(here, s.id);
@@ -294,14 +381,14 @@ export default function WorkStory({ work }: { work: Work[] }) {
             </span>
           );
           return (
-            <div key={s.id} data-peek={peek === s.id || undefined} data-tall={!here.moving || undefined} data-near={j % DEPTH.length === 0 || undefined} {...onPill(s.id)} className="story-pill pointer-events-auto absolute motion-reduce:static" style={place(j, pills.length, from[at])}>
+            <div key={s.id} data-peek={peek === s.id || undefined} data-tall={!here.moving || undefined} data-near={j % DEPTH.length === 0 || undefined} {...onPill(s.id)} className="story-pill pointer-events-auto absolute touch-pan-y touch-pinch-zoom motion-reduce:static" style={place(j, pills.length, from[at])}>
               {s.soon ? (
                 // nothing to open yet: a card that only says it is on its way
                 <div className="rounded-2xl" data-cursor="Coming soon">
                   {face}
                 </div>
               ) : (
-                <Link href={`${kreativeHome}/${here.slug}?set=${s.id}`} data-cursor={here.moving ? "Watch" : "View"} className="block touch-manipulation rounded-2xl">
+                <Link href={`${kreativeHome}/${here.slug}?set=${s.id}`} data-cursor={here.moving ? "Watch" : "View"} className="block rounded-2xl">
                   <ViewTransition name={`pill-${s.id}`} share="glide" default="none">
                     {face}
                   </ViewTransition>
@@ -350,20 +437,7 @@ export default function WorkStory({ work }: { work: Work[] }) {
       {/* ---------- the place's name and the tracking bar, then the story's words ---------- */}
       <div className="pointer-events-none relative z-20 flex h-full flex-col items-center justify-between px-6 pb-10 pt-[5.5rem] text-center md:pt-[4.5rem]">
         <div className="pointer-events-auto -mx-2 self-stretch text-left md:mx-2">
-          <WorkBar
-            at={at}
-            onPick={pick}
-            fills={fills}
-            middle={
-              <button type="button" onClick={() => setPaused((p) => !p)} aria-label={paused ? "Play the story" : "Pause the story"} className="work-pause group/pause grid size-11 cursor-pointer place-items-center motion-reduce:hidden">
-                <span className="grid size-9 place-items-center rounded-full border border-kre-ink/35 bg-kre-bg/50 text-kre-ink/85 backdrop-blur-sm transition-colors group-hover/pause:border-kre-ink group-hover/pause:text-kre-ink">
-                  <svg viewBox="0 0 16 16" className="size-3.5 fill-current" aria-hidden>
-                    {paused ? <path d="M4.5 2.5v11l9-5.5z" /> : <path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z" />}
-                  </svg>
-                </span>
-              </button>
-            }
-          />
+          <WorkBar at={at} onPick={pick} />
         </div>
         <div className="relative mt-7 w-full flex-1 md:mt-9">
           {work.map((w, i) => {
@@ -389,9 +463,18 @@ export default function WorkStory({ work }: { work: Work[] }) {
             </p>
           ))}
         </div>
-        <Link href={`${kreativeHome}/${here.slug}`} className="pointer-events-auto mt-5 rounded-full bg-kre-ink px-6 py-3 text-sm font-semibold text-kre-bg transition hover:bg-kre-gold hover:text-graphite">
-          {here.open}
-        </Link>
+        <div className="pointer-events-auto relative mt-5">
+          <Link href={`${kreativeHome}/${here.slug}`} className="block rounded-full bg-kre-ink px-6 py-3 text-sm font-semibold text-kre-bg transition hover:bg-kre-gold hover:text-graphite">
+            {here.open}
+          </Link>
+          <button type="button" onClick={() => setPaused((p) => !p)} aria-label={paused ? "Play the story" : "Pause the story"} className="work-pause group/pause absolute left-full top-1/2 ml-2 grid size-11 -translate-y-1/2 cursor-pointer place-items-center motion-reduce:hidden">
+            <span className="grid size-9 place-items-center rounded-full border border-kre-ink/35 bg-kre-bg/50 text-kre-ink/85 backdrop-blur-sm transition-colors group-hover/pause:border-kre-ink group-hover/pause:text-kre-ink">
+              <svg viewBox="0 0 16 16" className="size-3.5 fill-current" aria-hidden>
+                {paused ? <path d="M4.5 2.5v11l9-5.5z" /> : <path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z" />}
+              </svg>
+            </span>
+          </button>
+        </div>
       </div>
     </section>
   );
@@ -406,12 +489,13 @@ const place = (j: number, n: number, drifted: number) => {
   const laps = Math.ceil((n - lane) / DEPTH.length); // pills in this lane
   const t = LAP_S[lane] * Math.max(1, laps / 3);
   const along = (START[lane] + lap / laps) % 1;
+  const gone = (((t * along + drifted) % t) + t) % t; // a finger may have wound it back past its start
   return {
     ["--rest" as string]: `${[50, 26, 74, 38][lap]}%`, // where it stops while it has the keyboard
     ["--laps" as string]: laps,
     ["--s" as string]: DEPTH[lane],
     ["--t" as string]: `${t.toFixed(1)}s`,
-    ["--d" as string]: `${-(t * along + drifted).toFixed(1)}s`,
+    ["--d" as string]: `${-gone.toFixed(2)}s`,
     ["--z" as string]: DEPTH.length - lane, // where the lanes cross (short screens), the nearer passes in front
   };
 };

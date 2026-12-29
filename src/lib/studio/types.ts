@@ -129,6 +129,7 @@ export const CLOSE = [0.7, 2.6] as const; // as far and as near as it goes
 // new order each time round, or only ever the first
 export type HeroPlay = "order" | "random" | "one";
 export const HERO_PLAY: HeroPlay[] = ["order", "random", "one"];
+export const LINE_MOST = 120; // letters in the line under him: more, and it crowds him out on a small phone
 export const SAX = "sax"; // the site's own photo, with the sax, where it stands in the order
 
 // every photo of Kay, in the order the site goes through them. New ones join at the end. Before Kay
@@ -201,6 +202,7 @@ export type Catalogue = {
   hero?: string | null; // the first in the order (null: the sax), kept for the site as it was before the order
   heroOrder?: string[]; // the order the site goes through them, SAX among them; none yet: heroOrder() works it out
   heroPlay?: HeroPlay; // none yet: it opens on the first and goes through the rest in a new order, as it did before there was a choice
+  heroLine?: string; // the line under him there; none yet: the one in content.ts
   brands?: Brand[]; // in the order the site shows them
   old?: Old[];
 };

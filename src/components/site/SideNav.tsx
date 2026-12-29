@@ -43,7 +43,7 @@ export default function SideNav({ side, home, sections = true }: { side: Side; h
           </span>
         </Link>
         <nav className="flex items-center gap-2 sm:gap-5 md:gap-7">
-          {sections && <SectionNav side={side} links={LINKS[side]} home={home} />}
+          {sections && <SectionNav side={side} links={LINKS[side]} home={home} quiet={eng ? undefined : "work"} />}
           <ThemeSwitch className={`opacity-70 md:-mx-3 ${eng ? "text-eng-ink" : "text-kre-ink"}`} />
           <TurnLink
             to={other}

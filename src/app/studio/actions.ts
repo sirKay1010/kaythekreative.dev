@@ -11,7 +11,7 @@ import { undevelop } from "@/lib/studio/photos";
 import { remove, uploadAddress } from "@/lib/studio/r2";
 import { catchUp, retire, retireLogo, secret } from "@/lib/studio/remake";
 import { letIn, letOut, requireKay, tries } from "@/lib/studio/session";
-import { BRAND_SIDES, CLOSE, CREDIT_FIELDS, HERO_PLAY, heroOrder, onSide, marksOf, sameMark, SAX, SOON, SPOTS, slug, toMark, unused, type BrandSide, type Catalogue, type CreditField, type Credits, type FilmSet, type Hero, type HeroPlay, type Photo, type Shoot, type Soon, type Video, type Watermark } from "@/lib/studio/types";
+import { BRAND_SIDES, CLOSE, CREDIT_FIELDS, HERO_PLAY, heroOrder, LINE_MOST, onSide, marksOf, sameMark, SAX, SOON, SPOTS, slug, toMark, unused, type BrandSide, type Catalogue, type CreditField, type Credits, type FilmSet, type Hero, type HeroPlay, type Photo, type Shoot, type Soon, type Video, type Watermark } from "@/lib/studio/types";
 import { WORK_TAG } from "@/lib/work";
 
 /*
@@ -337,7 +337,7 @@ export const dropWatermark = async (key: string) =>
     list.watermarks = marksOf(list).filter((x) => x.key !== key);
   });
 
-// ---------- The kreative side's opening photo ----------
+// ---------- The kreative side's opening: the photos of Kay, and the line under him ----------
 
 const heroOf = (list: Catalogue, id: string): Hero => {
   const h = list.heroes?.find((x) => x.id === id);
@@ -369,6 +369,14 @@ export const arrangeHeroes = async (order: string[], play: HeroPlay | null) =>
     if (play !== null && !HERO_PLAY.includes(play)) throw new Say("Choose how it goes through them first.");
     arranged(list, Array.isArray(order) ? order.map(String) : []);
     if (play) list.heroPlay = play;
+  });
+
+// the line under him, in both views
+export const writeHeroLine = async (line: string) =>
+  edit((list) => {
+    const said = words(line, LINE_MOST);
+    if (!said) throw new Say("Write a line first.");
+    list.heroLine = said;
   });
 
 export const dropHero = async (id: string) =>
