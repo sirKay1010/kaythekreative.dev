@@ -136,7 +136,7 @@ export const engineerPortrait = {
   alt: "Kay's portrait drawn in cyan pixels: the afro, a steady look, the patterned shirt. It turns its head toward your cursor.",
   tag: "A", // the detail callout on the small figure
   open: "About me",
-  openLabel: "Fig. 01, About me: opens Detail A, Kay's portrait enlarged with a few words about him",
+  openLabel: "Fig. 01, About me: opens Detail A, the portrait enlarged with a few words about me",
 };
 
 export const engineerAbout = {
@@ -188,8 +188,7 @@ export const projects: Project[] = [
     summary:
       "The bank's merchant QR-payments platform: a staff portal for onboarding merchants and a merchant portal for tracking and reconciling payments.",
     stack: [".NET 10", "ASP.NET Core", "EF Core", "SQL Server", "xUnit"],
-    // GTQR results only as relative measures Kay has given (e.g. "40%" / "faster onboarding"),
-    // never raw counts. PLACEHOLDER until he shares one.
+    // no figures for GTQR on the site at all (Kay, 30 December 2026)
     details: [
       "Led it end to end: architecture, security, automated testing, deployment and UAT",
       "A staff portal for onboarding merchants",
@@ -625,7 +624,7 @@ export const welcome: Greeting = {
 export const welcomeSaid = {
   fold: "Fold it away", // the link under the tiles, once the note is open
   less: "Read less", // the short look's
-  alt: "Kay, drawn in particles, standing on the line between his two sides: cyan pixels on the left, warm light on the right",
+  alt: "Kay, drawn in particles, standing on the line between two sides: cyan pixels on the left, warm light on the right",
 };
 
 // what each view is called, in the menu and in the welcome
@@ -666,7 +665,7 @@ export const errorPage = {
 // when that changes: the forms (useFormspree.ts), the counting (Visits.tsx), and what the browser keeps (view.ts, ThemeSwitch, kit.tsx)
 export const privacyNote = {
   title: "Privacy note",
-  about: "What Kay does with your name, email and message when you write to him, what this website counts, and what your browser remembers.",
+  about: "What I do with your name, email and message when you write to me, what this website counts, and what your browser remembers.",
   date: { iso: "2026-12-30", said: "30 December 2026" },
   intro: "On a shoot, you'd sign a release for me. This is the same form the other way round: what I do with what you give me, signed by me.",
   clauses: [

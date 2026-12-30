@@ -34,7 +34,7 @@ const security = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   // motion sensors are left on: the landing turns with the phone
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
 ];
 
 const cache = (value: string) => [{ key: "Cache-Control", value }];
@@ -72,6 +72,7 @@ const nextConfig: NextConfig = {
     // here needs a new name to show up at once.
     { source: "/kay/:path*", headers: week },
     { source: "/work/:path*", headers: week },
+    { source: "/brand/:path*", headers: week },
     { source: "/old/_next/static/:path*", headers: cache("public, max-age=31536000, immutable") },
   ],
 };
