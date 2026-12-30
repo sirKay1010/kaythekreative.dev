@@ -42,7 +42,7 @@ export function Deck({ shots, open }: { shots: Shot[]; open: boolean }) {
         const shot = shots[((k % shots.length) + shots.length) % shots.length];
         return (
           <span key={k} data-at={d} className="deck-print">
-            <Picture shot={{ ...shot, alt: "", title: "" }} sizes="170px" eager />
+            <Picture shot={{ ...shot, alt: "", title: "" }} sizes="158px" eager />
           </span>
         );
       })}

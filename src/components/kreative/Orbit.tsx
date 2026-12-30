@@ -615,7 +615,7 @@ export default function Orbit({ work, more, set: askedSet = null, shoot: askedSh
                 style={{ width: bw, height: bh, "--i": i } as CSSProperties}
               >
                 <span className="orbit-pop absolute inset-0 overflow-hidden rounded-[3px] bg-kre-raise shadow-[0_12px_40px_-12px_rgb(0_0_0/0.6)]">
-                  <Picture shot={{ ...c, alt: "" }} sizes={r < 1 ? "160px" : "260px"} />
+                  <Picture shot={{ ...c, alt: "" }} sizes={r < 1 ? "160px" : "236px"} eager={i < 12} />
                 </span>
               </button>
             );

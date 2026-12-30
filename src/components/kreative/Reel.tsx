@@ -594,7 +594,7 @@ export default function Reel({ work, more, set: asked = null, open: askedOpen = 
               >
                 <span className="reel-pop reel-print absolute inset-0 rounded-[2px] p-[3px]">
                   <span className="relative block size-full overflow-hidden bg-kre-raise">
-                    <Picture shot={{ ...s, alt: "" }} sizes="80px" />
+                    <Picture shot={{ ...s, alt: "" }} sizes="80px" eager={i < 12} />
                   </span>
                   {s.pick && roll?.n !== null && <span aria-hidden className="absolute -right-1 -top-1 size-3.5 rounded-full border-2 border-rec" />}
                 </span>

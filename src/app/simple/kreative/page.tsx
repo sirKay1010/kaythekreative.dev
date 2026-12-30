@@ -38,7 +38,7 @@ export default async function SimpleKreative() {
             {/* eslint-disable-next-line @next/next/no-img-element -- its sizes are already made, in the store */}
             <img
               {...sources(kay)}
-              sizes="(min-width: 768px) 420px, 100vw"
+              sizes="(min-width: 768px) 420px, 62vw"
               alt={kay.alt}
               fetchPriority="high"
               className={`absolute inset-0 size-full ${kay.cut ? "object-contain object-bottom" : "object-cover"}`}
@@ -86,7 +86,7 @@ export default async function SimpleKreative() {
                         <li key={s.id} className="rise">
                           <Link href={`${page}?set=${s.id}`} className="simple-card group block">
                             <span className="relative block aspect-[3/2] overflow-hidden rounded-lg bg-kre-raise">
-                              {cover && <Picture shot={{ ...cover, title: "", alt: "" }} sizes="(min-width: 768px) 360px, 45vw" />}
+                              {cover && <Picture shot={{ ...cover, title: "", alt: "" }} sizes="(min-width: 768px) 360px, 40vw" />}
                               {w.moving && <Play className="right-2.5 top-2.5 size-4" />}
                             </span>
                             <span className="mt-2 block font-semibold leading-snug group-hover:underline">{s.title}</span>
