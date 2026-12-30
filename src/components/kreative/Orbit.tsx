@@ -131,6 +131,8 @@ export default function Orbit({ work, more, set: askedSet = null, shoot: askedSh
   });
   const [rolling, setRolling] = useState(false);
   const [showing, setShowing] = useState<string | null>(null);
+  const [short, setShort] = useState(false); // it ran out of film, and waits for more
+  const loading = short || !showing || showing !== shot?.video;
   const [muted, setMuted] = useState(false);
   const [time, setTime] = useState(0);
   useEffect(() => {
@@ -146,6 +148,7 @@ export default function Orbit({ work, more, set: askedSet = null, shoot: askedSh
       v.load();
     }
     setShowing(null);
+    setShort(false);
     setRolling(false);
     setTime(0);
   }, []);
@@ -705,7 +708,11 @@ export default function Orbit({ work, more, set: askedSet = null, shoot: askedSh
                   playsInline
                   preload="none"
                   className={`absolute inset-0 size-full object-contain transition-opacity duration-300 ${showing && showing === shot?.video ? "opacity-100" : "opacity-0"}`}
-                  onPlaying={() => setShowing(live.current.video)}
+                  onPlaying={() => {
+                    setShowing(live.current.video);
+                    setShort(false);
+                  }}
+                  onWaiting={() => setShort(true)}
                   onPlay={() => setRolling(true)}
                   onPause={() => setRolling(false)}
                   onCanPlay={(e) => rolling && e.currentTarget.paused && e.currentTarget.play().catch(() => {})}
@@ -731,7 +738,10 @@ export default function Orbit({ work, more, set: askedSet = null, shoot: askedSh
                   className="pointer-events-none absolute left-6 top-5 z-20 flex items-center gap-1.5 font-mono text-[11px] tracking-[0.14em] text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.8)]"
                 >
                   <span className={`size-2 rounded-full ${rolling ? "vf-rec bg-rec" : "bg-white/60"}`} />
-                  {rolling ? "REC" : "STBY"} {timecode(time)}
+                  {!rolling ? "STBY" : loading ? "LOADING" : "REC"} {timecode(time)}
+                </span>
+                <span role="status" className="sr-only">
+                  {rolling && loading ? "Loading" : ""}
                 </span>
                 {!rolling && (
                   <span

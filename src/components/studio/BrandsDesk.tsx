@@ -114,7 +114,7 @@ function Row({ brand: b, n, first, last, sending, onMove, onLogo }: { brand: Bra
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Light on={b.shown} onSave={(on) => showBrand(b.id, on)} label={`${b.name} on the site`} small />
-          <div role="radiogroup" aria-label={`Which side ${b.name} is on`} className="flex rounded-full border border-kre-ink/15 p-0.5 text-xs">
+          <div role="radiogroup" aria-label={`Which side ${b.name} is on`} className="flex rounded-full border border-kre-ink/15 p-0.5 text-xs max-sm:text-[11px]">
             {BRAND_SIDES.map(([s, name]) => (
               <button
                 key={s}
@@ -122,7 +122,7 @@ function Row({ brand: b, n, first, last, sending, onMove, onLogo }: { brand: Bra
                 role="radio"
                 aria-checked={b.side === s}
                 onClick={() => b.side !== s && run(() => sideBrand(b.id, s))}
-                className={`whitespace-nowrap rounded-full px-2.5 py-1 transition ${b.side === s ? "bg-kre-ink font-semibold text-kre-bg" : "text-kre-dim hover:text-kre-ink"}`}
+                className={`whitespace-nowrap rounded-full px-2.5 py-1 transition max-sm:px-[7px] ${b.side === s ? "bg-kre-ink font-semibold text-kre-bg" : "text-kre-dim hover:text-kre-ink"}`}
               >
                 {name}
               </button>

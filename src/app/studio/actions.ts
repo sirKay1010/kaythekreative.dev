@@ -10,7 +10,7 @@ import { cancelUpload, newUpload, removeAsset } from "@/lib/studio/mux";
 import { undevelop } from "@/lib/studio/photos";
 import { remove, uploadAddress } from "@/lib/studio/r2";
 import { catchUp, retire, retireLogo, secret } from "@/lib/studio/remake";
-import { letIn, letOut, requireKay, tries } from "@/lib/studio/session";
+import { guess, letIn, letOut, requireKay } from "@/lib/studio/session";
 import { BRAND_SIDES, CLOSE, CREDIT_FIELDS, HERO_PLAY, heroOrder, LINE_MOST, OFFER_MOST, onSide, marksOf, sameMark, SAX, SOON, SPOTS, slug, toMark, unused, WELCOME_LOOKS, WELCOME_MOST, type BrandSide, type Catalogue, type CreditField, type Credits, type FilmSet, type Greeting, type Hero, type HeroPlay, type OfferWord, type Photo, type Shoot, type Soon, type Video, type Watermark, type WelcomeLook } from "@/lib/studio/types";
 import { kreativeOffers } from "@/lib/content";
 import { WORK_TAG } from "@/lib/work";
@@ -76,13 +76,10 @@ const place = <T extends { id: string }>(xs: T[], id: string, before: string | n
 export async function signIn(_: string | null, form: FormData): Promise<string | null> {
   const password = String(form.get("password") ?? "").slice(0, 400);
   if (!hasPassword()) return "The studio has no password yet. Run npm run studio:password in the project first.";
-  const t = await tries();
-  if (t.tooMany) return `Too many wrong passwords. Try again in ${t.minutes} ${t.minutes === 1 ? "minute" : "minutes"}.`;
-  if (!(await rightPassword(password, process.env.STUDIO_PASSWORD_HASH!))) {
-    await t.wrong();
-    return "That isn't it.";
-  }
-  await t.right();
+  const go = await guess();
+  if ("wait" in go) return go.wait;
+  if (!(await rightPassword(password, process.env.STUDIO_PASSWORD_HASH!))) return "That isn't it.";
+  await go.right();
   await letIn();
   redirect("/studio");
 }
