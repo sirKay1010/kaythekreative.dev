@@ -11,7 +11,8 @@ import { undevelop } from "@/lib/studio/photos";
 import { remove, uploadAddress } from "@/lib/studio/r2";
 import { catchUp, retire, retireLogo, secret } from "@/lib/studio/remake";
 import { letIn, letOut, requireKay, tries } from "@/lib/studio/session";
-import { BRAND_SIDES, CLOSE, CREDIT_FIELDS, HERO_PLAY, heroOrder, LINE_MOST, onSide, marksOf, sameMark, SAX, SOON, SPOTS, slug, toMark, unused, WELCOME_LOOKS, WELCOME_MOST, type BrandSide, type Catalogue, type CreditField, type Credits, type FilmSet, type Greeting, type Hero, type HeroPlay, type Photo, type Shoot, type Soon, type Video, type Watermark, type WelcomeLook } from "@/lib/studio/types";
+import { BRAND_SIDES, CLOSE, CREDIT_FIELDS, HERO_PLAY, heroOrder, LINE_MOST, OFFER_MOST, onSide, marksOf, sameMark, SAX, SOON, SPOTS, slug, toMark, unused, WELCOME_LOOKS, WELCOME_MOST, type BrandSide, type Catalogue, type CreditField, type Credits, type FilmSet, type Greeting, type Hero, type HeroPlay, type OfferWord, type Photo, type Shoot, type Soon, type Video, type Watermark, type WelcomeLook } from "@/lib/studio/types";
+import { kreativeOffers } from "@/lib/content";
 import { WORK_TAG } from "@/lib/work";
 
 /*
@@ -98,7 +99,7 @@ const newShoot = (list: Catalogue, name: unknown, more: Pick<Shoot, "year" | "so
   const id = slug(title);
   if (!id) throw new Say("Give the shoot a name first.");
   const shoot: Shoot = {
-    id: unused(id, [...list.shoots.map((s) => s.id), "film", "watermark", "brands", "welcome", "bin", "sign-in", "photo", "again", "mark", "tidy", "hero", "hero-photo", "logo"]),
+    id: unused(id, [...list.shoots.map((s) => s.id), "film", "watermark", "brands", "welcome", "booking", "bin", "sign-in", "photo", "again", "mark", "tidy", "hero", "hero-photo", "logo"]),
     title,
     sub: "",
     shown: false,
@@ -423,6 +424,22 @@ export const writeWelcome = async (patch: Partial<Greeting>) =>
 
 // back to the words the site came with (content.ts). The look stays as it is
 export const firstWelcome = async () => edit((list) => void (list.welcome = list.welcome?.look ? { look: list.welcome.look } : undefined));
+
+// ---------- The booking cards: their words, and who each was for ----------
+
+export const writeOffer = async (code: string, patch: Partial<Record<OfferWord, string>>) =>
+  edit((list) => {
+    if (!kreativeOffers.some((o) => o.code === code)) throw new Say("That card isn't one of the four.");
+    const said = only<Record<OfferWord, string>>(patch, {
+      title: (x) => words(x, OFFER_MOST.title),
+      body: (x) => words(x, OFFER_MOST.body),
+      proof: (x) => words(x, OFFER_MOST.proof), // may be empty: then it doesn't show
+    });
+    if (said.title === "" || said.body === "") throw new Say("That one can't be empty.");
+    list.offers = { ...list.offers, [code]: { ...list.offers?.[code], ...said } };
+  });
+
+export const firstOffers = async () => edit((list) => void delete list.offers);
 
 // what is left to do. Read afresh, as the page's own list may be a moment behind
 export const leftToMark = async () => act(async () => toMark(await readList("draft")));

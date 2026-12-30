@@ -3,7 +3,7 @@ import path from "node:path";
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import type { HeroPhoto } from "@/components/kreative/HeroPicture";
-import { kreativeHero, kreativeHome, kreativeWork, storyPictures, storyPills, storySoon, welcome, type Shot, type Work, type WorkSet } from "./content";
+import { kreativeHero, kreativeHome, kreativeOffers, kreativeWork, storyPictures, storyPills, storySoon, welcome, type Offer, type Shot, type Work, type WorkSet } from "./content";
 import { aspect, coverOf } from "@/components/kreative/pictures";
 import { readList } from "./studio/catalogue";
 import { HOME, stored } from "./studio/r2";
@@ -202,6 +202,10 @@ export async function getHeroes(): Promise<{ photos: HeroPhoto[]; play: HeroPlay
 // the welcome a first visit opens on: which look, and its words, as Kay has them in the studio (in every
 // page's own HTML, as it shows from the first paint)
 export const getWelcome = async (): Promise<Greeting> => ({ ...welcome, ...(await list())?.welcome });
+
+// the cards in "What I'm booked for", with what Kay has changed of them in the studio
+export const offersOf = (c: Catalogue | null): Offer[] => kreativeOffers.map((o) => ({ ...o, ...c?.offers?.[o.code] }));
+export const getOffers = async () => offersOf(await list());
 
 /* The logos of who Kay has worked with, for one side of the site: those he has put on it, with a logo, in his order */
 export type SiteBrand = { id: string; name: string; tone: string; colour: string; ground: string; w: number; h: number };

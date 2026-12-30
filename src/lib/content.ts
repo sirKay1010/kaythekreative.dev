@@ -340,24 +340,26 @@ export const education = [
 // The heading over the logo strip under the kreative hero. The logos are the studio's (/studio/brands)
 export const kreativeBrands = { title: "Brands I've worked with" };
 
+// The cards in "What I'm booked for". Kay changes their words in the studio, under Booking (getOffers in work.ts), and
+// these are what shows until he does. `proof` is who it was for: empty, it doesn't show. K is always both sides
 export const kreativeOffers: Offer[] = [
   {
     code: "A",
     title: "Brand and product content",
     body: "Photo and short-form video for launches, menus, products and socials. Made to be posted, not just admired.",
-    proof: "PLACEHOLDER client",
+    proof: "",
   },
   {
     code: "B",
     title: "Portraits and personal brands",
     body: "Portraits that look like the person on a good day. For founders, artists, profiles and press kits.",
-    proof: "PLACEHOLDER shoot",
+    proof: "",
   },
   {
     code: "C",
     title: "Events and behind the scenes",
     body: "Coverage that catches the in-between moments, delivered fast enough to post while people still care.",
-    proof: "PLACEHOLDER event",
+    proof: "",
   },
   {
     code: "K",

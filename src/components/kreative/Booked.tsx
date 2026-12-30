@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { kreativeOffers } from "@/lib/content";
+import type { Offer } from "@/lib/content";
 import { booking } from "./booking";
 
 /*
- * What Kay is booked for: four plain cards, the full Kay last. Made a
+ * What Kay is booked for: four plain cards, the full Kay last. Their words are the studio's (Booking). Made a
  * little more of a camera: a card's letter is out of focus until the card is looked at, then it
  * pulls sharp as brackets close in on the card, the way the hero's square locks on Kay. On a
  * computer that is the card under the pointer; on a phone, the card crossing the middle of the
@@ -23,7 +23,7 @@ const CORNERS = [
   ["bottom-3 right-3 rounded-br-lg border-b-2 border-r-2", -1, -1],
 ] as const;
 
-export default function Booked() {
+export default function Booked({ offers }: { offers: Offer[] }) {
   const list = useRef<HTMLDivElement>(null);
 
   // phones have no pointer to look with: the card in the middle of the screen is the one in focus
@@ -39,7 +39,7 @@ export default function Booked() {
     <section id="book" className="mx-auto max-w-7xl scroll-mt-14 px-4 py-20 md:px-8 md:py-28">
       <h2 className="mb-12 max-w-3xl type-kre-h1 md:mb-14">What I&apos;m booked for</h2>
       <div ref={list} className="grid gap-4 md:grid-cols-2">
-        {kreativeOffers.map((o) => {
+        {offers.map((o) => {
           const full = o.code === "K";
           return (
             <article

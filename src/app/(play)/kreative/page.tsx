@@ -7,7 +7,7 @@ import CallSheet from "@/components/kreative/CallSheet";
 import Reframe from "@/components/kreative/Reframe";
 import LogoStrip from "@/components/site/LogoStrip";
 import { kreativeBrands } from "@/lib/content";
-import { forStory, getBrands, getHeroes, getWork } from "@/lib/work";
+import { forStory, getBrands, getHeroes, getOffers, getWork } from "@/lib/work";
 
 /*
  * The kreative side: the hero, a viewfinder framed inside the page with a low sun behind Kay; then
@@ -22,14 +22,14 @@ export const metadata: Metadata = {
 };
 
 export default async function KreativePage() {
-  const [{ photos, play, line }, work, brands] = await Promise.all([getHeroes(), getWork(), getBrands("kreative")]);
+  const [{ photos, play, line }, work, brands, offers] = await Promise.all([getHeroes(), getWork(), getBrands("kreative"), getOffers()]);
   return (
     <>
       <FocusHero photos={photos} play={play} line={line} />
       <LogoStrip brands={brands} title={kreativeBrands.title} side="kreative" />
       <WorkStory work={forStory(work)} />
-      <Booked />
-      <CallSheet />
+      <Booked offers={offers} />
+      <CallSheet offers={offers} />
       <SiteFooter side="kreative" />
       {/* from section to section, the camera reframes */}
       <Reframe />

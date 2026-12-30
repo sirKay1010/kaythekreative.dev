@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { callSheetKinds, callSheetSun, kreativeOffers, mail, mailTo } from "@/lib/content";
+import { callSheetKinds, callSheetSun, mail, mailTo, type Offer } from "@/lib/content";
 import { clock, goldenHour } from "@/lib/goldenHour";
 import { useFormspree } from "@/components/site/useFormspree";
 import Logo from "@/components/site/Logo";
@@ -32,7 +32,7 @@ const along = (m: number) => `${((m - FROM) / (TO - FROM)) * 100}%`;
 
 const KINDS = callSheetKinds.options;
 
-export default function CallSheet() {
+export default function CallSheet({ offers }: { offers: Offer[] }) {
   const { code, writes } = useSyncExternalStore(booking.subscribe, booking.get, booking.none);
   const full = code === "K"; // both sides: the shoot and the website
   const { state, onSubmit } = useFormspree("kreative", (d) => `${full ? `${mail.engineer.subject} ` : ""}${d.get("name") ?? ""}`, 900);
@@ -131,7 +131,7 @@ export default function CallSheet() {
                       className={`${line} cursor-pointer appearance-none truncate pr-8 ${code ? "font-serif !text-[clamp(21px,2.3vw,28px)] italic leading-tight" : "!text-[#1d110b]/55"} ${writes ? "write-in" : ""}`}
                     >
                       <option value="">Pick one, or tell me below</option>
-                      {kreativeOffers.map((o) => (
+                      {offers.map((o) => (
                         <option key={o.code} value={o.code}>
                           {o.title}
                         </option>
@@ -142,7 +142,7 @@ export default function CallSheet() {
                     </svg>
                   </span>
                 </label>
-                <input type="hidden" name="shoot" value={kreativeOffers.find((o) => o.code === code)?.title ?? "Not picked"} />
+                <input type="hidden" name="shoot" value={offers.find((o) => o.code === code)?.title ?? "Not picked"} />
                 {/* the full Kay: the engineer's sheet, clipped to this one */}
                 <div className="other-side" data-open={full || undefined}>
                   <fieldset disabled={!full} className="min-w-0 overflow-hidden">

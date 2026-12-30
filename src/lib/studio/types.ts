@@ -191,6 +191,10 @@ export const shortNote = (lines: ReturnType<typeof noteLines>) => {
   return [lines.slice(0, n), lines.slice(n)] as const;
 };
 
+// a card in "What I'm booked for": its words, and as many letters as each takes
+export const OFFER_MOST = { title: 50, body: 200, proof: 60 } as const;
+export type OfferWord = keyof typeof OFFER_MOST;
+
 /*
  * The logos of who Kay has worked with, shown on each side of the site (Clients and teams on the
  * engineering side, the credits on photo and film's). A brand with no logo yet waits in the studio:
@@ -239,6 +243,7 @@ export type Catalogue = {
   heroPlay?: HeroPlay; // none yet: it opens on the first and goes through the rest in a new order, as it did before there was a choice
   heroLine?: string; // the line under him there; none yet: the one in content.ts
   brands?: Brand[]; // in the order the site shows them
+  offers?: Record<string, Partial<Record<OfferWord, string>>>; // what he has changed of the booking cards, by their letter; the rest is in content.ts
   welcome?: Partial<Greeting>; // what Kay has changed of the welcome; the rest is in content.ts
   old?: Old[];
 };

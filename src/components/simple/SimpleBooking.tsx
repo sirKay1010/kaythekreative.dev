@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { callSheetKinds, callSheetSun, kreativeOffers, mail, mailTo } from "@/lib/content";
+import { callSheetKinds, callSheetSun, mail, mailTo, type Offer } from "@/lib/content";
 import { clock, goldenHour } from "@/lib/goldenHour";
 import DayPicker from "@/components/site/DayPicker";
 import { useFormspree } from "@/components/site/useFormspree";
@@ -18,7 +18,7 @@ const label = "text-sm font-semibold";
 const noop = () => () => {};
 const today = () => new Date().toISOString().slice(0, 10); // The Gambia keeps GMT
 
-export default function SimpleBooking() {
+export default function SimpleBooking({ offers }: { offers: Offer[] }) {
   const [code, setCode] = useState("");
   const [day, setDay] = useState("");
   const now = useSyncExternalStore(noop, today, () => ""); // what day it is, is only known in the browser
@@ -30,14 +30,14 @@ export default function SimpleBooking() {
     <>
       <Section id="book" side="kreative" title="What I'm booked for">
         <ul className="grid gap-x-12 gap-y-10 md:grid-cols-2">
-          {kreativeOffers.map((o) => (
+          {offers.map((o) => (
             <li key={o.code} className="rise">
               <p aria-hidden className="mb-2 font-serif text-5xl italic leading-none text-kre-gold/80">
                 {o.code}
               </p>
               <h3 className="type-kre-h2">{o.title}</h3>
               <p className="mt-2 type-body text-kre-ink/80">{o.body}</p>
-              {!o.proof.startsWith("PLACEHOLDER") && <p className="mt-2 font-serif text-sm italic text-kre-dim">{o.proof}</p>}
+              {o.proof && <p className="mt-2 font-serif text-sm italic text-kre-dim">{o.proof}</p>}
               <a href="#contact" onClick={() => setCode(o.code)} aria-label={`Book this: ${o.title}`} className="mt-3 inline-block text-sm font-semibold text-kre-gold underline-offset-4 hover:underline">
                 {o.code === "K" ? "Book both" : "Book this"} ↓
               </a>
@@ -73,14 +73,14 @@ export default function SimpleBooking() {
                 <span className={label}>The shoot</span>
                 <select value={code} onChange={(e) => setCode(e.target.value)} className={field}>
                   <option value="">Pick one, or tell me below</option>
-                  {kreativeOffers.map((o) => (
+                  {offers.map((o) => (
                     <option key={o.code} value={o.code}>
                       {o.title}
                     </option>
                   ))}
                 </select>
               </label>
-              <input type="hidden" name="shoot" value={kreativeOffers.find((o) => o.code === code)?.title ?? "Not picked"} />
+              <input type="hidden" name="shoot" value={offers.find((o) => o.code === code)?.title ?? "Not picked"} />
               {full && (
                 <>
                   <label>

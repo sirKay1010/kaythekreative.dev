@@ -5,7 +5,7 @@ import { sources } from "@/components/kreative/HeroPicture";
 import SimpleBooking from "@/components/simple/SimpleBooking";
 import { Logos, Section, SimpleFooter, SimpleNav, wrap } from "@/components/simple/SimpleChrome";
 import { kreativeBrands, kreativeHero as hero, kreativeHome, kreativeInProgress, kreativePlace } from "@/lib/content";
-import { forStory, getBrands, getHeroes, getWork } from "@/lib/work";
+import { forStory, getBrands, getHeroes, getOffers, getWork } from "@/lib/work";
 
 export const metadata: Metadata = {
   title: "Kreative with a K",
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
  * form, in the full page's order and colours. One photo of him, and the story's sets as a grid that stays put.
  */
 export default async function SimpleKreative() {
-  const [{ photos, line }, all, brands] = await Promise.all([getHeroes(), getWork(), getBrands("kreative")]);
+  const [{ photos, line }, all, brands, offers] = await Promise.all([getHeroes(), getWork(), getBrands("kreative"), getOffers()]);
   const kay = photos[0];
   return (
     <div className="simple min-h-svh bg-kre-bg text-kre-ink">
@@ -109,7 +109,7 @@ export default async function SimpleKreative() {
           </div>
         </Section>
 
-        <SimpleBooking />
+        <SimpleBooking offers={offers} />
       </main>
       <SimpleFooter side="kreative" />
     </div>
