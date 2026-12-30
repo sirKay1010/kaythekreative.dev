@@ -61,7 +61,7 @@ function Sheet({ id, n, label, className = "", children }: { id: string; n: stri
           Sheet {n} <span className="text-eng-dim">· {label}</span>
         </p>
         <span aria-hidden className="sheet-edge h-[2px] flex-1 bg-eng-accent/25" />
-        <p aria-hidden className="flex items-baseline gap-2 border border-eng-mark-ink/50 bg-eng-bg px-3 py-1 text-eng-mark-ink">
+        <p aria-hidden className="flex items-baseline gap-2 whitespace-nowrap border border-eng-mark-ink/50 bg-eng-bg px-3 py-1 text-eng-mark-ink">
           <span className="text-xl font-medium tracking-[-0.04em] md:text-2xl">{n}</span>
           <span className="text-[11px] tracking-[0.16em] text-eng-mark-ink/80 md:text-[13px]">/ {SHEETS}</span>
         </p>

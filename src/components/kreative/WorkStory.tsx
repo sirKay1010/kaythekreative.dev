@@ -299,7 +299,7 @@ export default function WorkStory({ work }: { work: Work[] }) {
   const live = seen && !paused;
 
   return (
-    <section ref={root} id="work" {...byFinger} data-live={live || undefined} data-own-focus aria-labelledby="kreative-place" className="place grain relative h-svh min-h-[640px] overflow-hidden bg-kre-bg text-kre-ink">
+    <section ref={root} id="work" {...byFinger} data-live={live || undefined} data-own-focus aria-labelledby="kreative-place" className="place grain relative h-svh min-h-[640px] overflow-hidden motion-reduce:max-sm:min-h-[880px] bg-kre-bg text-kre-ink">
       {/* ---------- the places ---------- */}
       {work.map((w, i) => (
         <div key={w.slug} aria-hidden className="absolute inset-0 transition-opacity duration-[900ms]" style={{ opacity: i === at ? 1 : 0 }}>
@@ -338,7 +338,7 @@ export default function WorkStory({ work }: { work: Work[] }) {
       <div
         key={here.slug}
         ref={band}
-        className="story-pills pointer-events-none absolute select-none [-webkit-touch-callout:none] inset-x-0 z-[25] [animation:fade-in_0.9s] motion-reduce:inset-x-4 motion-reduce:top-[47%] motion-reduce:bottom-[22%] motion-reduce:flex motion-reduce:flex-wrap motion-reduce:content-center motion-reduce:justify-center motion-reduce:gap-x-4 motion-reduce:gap-y-3"
+        className="story-pills pointer-events-none absolute select-none [-webkit-touch-callout:none] inset-x-0 z-[25] [animation:fade-in_0.9s] motion-reduce:inset-x-4 motion-reduce:top-[47%] motion-reduce:bottom-[22%] motion-reduce:max-sm:top-[34%] motion-reduce:max-sm:bottom-[21%] motion-reduce:flex motion-reduce:flex-wrap motion-reduce:content-center motion-reduce:justify-center motion-reduce:gap-x-4 motion-reduce:gap-y-3"
       >
         {pills.map((s, j) => {
           const cover = coverOf(here, s.id);

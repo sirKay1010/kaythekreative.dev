@@ -238,6 +238,11 @@ body {
   font-size: 30px;
   line-height: 38px;
   letter-spacing: -0.01em;
+  /* the smallest phones: a highlighted line of 15 letters still fits */
+  @media (width < 22rem) {
+    font-size: 27px;
+    line-height: 35px;
+  }
   @media (width >= 48rem) {
     font-size: 40px;
     line-height: 48px;

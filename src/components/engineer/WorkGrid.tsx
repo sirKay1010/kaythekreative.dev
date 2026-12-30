@@ -85,13 +85,13 @@ export default function WorkGrid({ projects }: { projects: Project[] }) {
                 <button
                   type="button"
                   onClick={() => show(i)}
-                  className="text-eng-accent after:absolute after:inset-0 after:content-[''] hover:text-eng-ink"
+                  className="whitespace-nowrap text-eng-accent after:absolute after:inset-0 after:content-[''] hover:text-eng-ink"
                 >
-                  Details +
+                  Details +<span className="sr-only"> on {p.title}</span>
                 </button>
                 {p.href && (
-                  <a href={p.href} target="_blank" rel="noopener noreferrer" className="relative z-10 text-eng-ink/80 hover:text-eng-accent">
-                    Visit ↗
+                  <a href={p.href} target="_blank" rel="noopener noreferrer" className="relative z-10 whitespace-nowrap text-eng-ink/80 hover:text-eng-accent">
+                    Visit ↗<span className="sr-only"> {p.title}</span>
                   </a>
                 )}
                 {p.stat && (

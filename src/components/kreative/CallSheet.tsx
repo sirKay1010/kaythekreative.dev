@@ -97,7 +97,7 @@ export default function CallSheet({ offers }: { offers: Offer[] }) {
                 </div>
                 <div className="px-5 pb-2 pt-3 md:px-9" aria-live="polite">
                   <p className={label}>Golden hour {day ? "that day" : "today"}</p>
-                  <p className="mt-0.5 flex h-8 items-center text-[16px] font-semibold tabular-nums">{light || "Just before sunset"}</p>
+                  <p className="mt-0.5 flex h-8 items-center whitespace-nowrap text-[16px] font-semibold tabular-nums max-[359px]:text-[14px] max-[359px]:tracking-[-0.02em]">{light || "Just before sunset"}</p>
                   {day && <input type="hidden" name="golden_hour" value={`${light}, ${place}`} />}
                 </div>
               </div>
