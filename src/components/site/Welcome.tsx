@@ -1,22 +1,27 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, type MouseEvent } from "react";
-import { viewNames, welcome as copy } from "@/lib/content";
-import { remember, swapTo, viewNow, welcoming, type Phase, type View } from "@/lib/view";
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
+import { flushSync } from "react-dom";
+import type { Greeting } from "@/lib/studio/types";
+import { remember, swapTo, TRY_WELCOME, viewNow, welcoming, type Phase, type View } from "@/lib/view";
 import type { Portrait } from "@/components/engineer/portrait";
-import Logo from "./Logo";
-import { GOLD, PLAIN, TAB, TabFace } from "./ViewTab";
+import { elsewhere } from "./ViewTab";
+import WelcomeScene, { standing } from "./WelcomeScene";
 
 /*
  * The welcome (Kay's idea, 24 December 2026): on a first visit, whichever page it is to, and never again
- * (the tab in the corner switches views from then on: ViewTab). Kay in particles stands on the seam
+ * (the menu on each side switches views from then on: SideMenu). Kay in particles stands on the seam
  * between his two sides, cyan pixels on the left and warm light on the right, behind a note framed as in
  * the logo, and looks toward the cursor. The note goes with the theme, and is the logo itself (Kay, 29
  * December 2026: it was always white, and "simple static and boring", but nothing too much): it comes up as
  * the framed K, the frame opens out into the note, cool on the left and warm on the right, the words come in,
  * and the red dot lands in its corner. Once, in under two seconds, and then it is still. With the pointer on a
  * choice, that side of the frame steps out a little. The buttons only change by a shade.
+ *
+ * It has two looks, and which one shows and all its words are Kay's to change in the studio, under Welcome
+ * (30 December 2026). What it looks like is in WelcomeScene; this is what it does. The studio also plays it
+ * full size over its own page, with the words being tried (tryWelcome): then nothing is remembered.
  *
  * The kreative experience: his particles leave him and become the K. On the landing it is the landing's
  * own K, in its place, so the welcome lifts and it carries on from there; on any other page they are let
@@ -37,7 +42,7 @@ const say = (phase?: Phase) => {
   else delete document.documentElement.dataset.welcome;
 };
 
-export default function Welcome() {
+export default function Welcome({ words }: { words: Greeting }) {
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -45,6 +50,7 @@ export default function Welcome() {
   const note = useRef<HTMLDivElement>(null);
   const kay = useRef<Portrait | null>(null);
   const busy = useRef(false);
+  const [trying, setTrying] = useState<Greeting | null>(null); // the studio, seeing it full size
 
   const done = useCallback(() => {
     say();
@@ -52,6 +58,7 @@ export default function Welcome() {
     kay.current?.destroy();
     kay.current = null;
     busy.current = false;
+    setTrying(null);
   }, []);
 
   useEffect(() => {
@@ -67,10 +74,9 @@ export default function Welcome() {
       kay.current = runPortrait({
         canvas: canvas.current,
         src: window.matchMedia("(max-width: 767px)").matches ? SMALL_SET : LARGE_SET,
-        // he stands behind the note: a little lower than his place, his shoulders going down behind it
         layout: () => {
           const r = box.getBoundingClientRect();
-          return fitLayout(r.left, r.top + r.height * 0.05, r.width, r.height);
+          return fitLayout(...standing(r.left, r.top, r.width, r.height));
         },
         box,
         touch: box,
@@ -79,20 +85,28 @@ export default function Welcome() {
       });
     };
     if (welcoming()) up();
+    const onTry = (e: Event) => {
+      if (welcoming()) return;
+      flushSync(() => setTrying((e as CustomEvent<Greeting>).detail));
+      say("first");
+      up();
+    };
+    window.addEventListener(TRY_WELCOME, onTry);
     return () => {
       alive = false;
+      window.removeEventListener(TRY_WELCOME, onTry);
       kay.current?.destroy();
       kay.current = null;
     };
   }, []);
 
   const pick = async (view: View, e?: MouseEvent) => {
-    if (e && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) return;
+    if (e && elsewhere(e)) return;
     e?.preventDefault();
     if (busy.current) return;
     busy.current = true;
-    const change = view !== viewNow();
-    remember(view);
+    const change = !trying && view !== viewNow();
+    if (!trying) remember(view);
     say("going");
     const pages = change ? swapTo(view, router.refresh) : null; // put in place under the welcome
     const home = window.location.pathname === "/";
@@ -119,76 +133,18 @@ export default function Welcome() {
     done();
   };
 
-  const corner = "welcome-corner absolute";
   return (
     <dialog
       ref={dialog}
       aria-labelledby="welcome-title"
-      className="welcome fixed inset-0 m-0 h-svh max-h-none w-screen max-w-none overflow-hidden border-0 bg-transparent p-0 text-cream backdrop:bg-transparent"
+      className="welcome fixed inset-0 m-0 h-svh max-h-none w-screen max-w-none overflow-hidden border-0 bg-transparent p-0 text-cream [container-type:size] backdrop:bg-transparent"
       onCancel={(e) => {
         e.preventDefault();
         pick("kreative"); // Escape goes in
       }}
     >
-      <div aria-hidden className="welcome-ground absolute inset-0">
-        <div className="blueprint absolute inset-y-0 left-0 w-1/2" />
-        <div className="kreative grain absolute inset-y-0 right-0 w-1/2 overflow-hidden bg-kre-bg" style={{ position: "absolute" }}>
-          <span className="leak" style={{ left: "10%", top: "8%", width: "36vw", height: "36vw", background: "var(--warm)", ["--dur" as string]: "17s", opacity: 0.32 }} />
-          <span className="leak" style={{ left: "44%", top: "50%", width: "28vw", height: "28vw", background: "var(--color-kre-gold)", ["--dur" as string]: "21s", ["--dx" as string]: "-10vw", opacity: 0.26 }} />
-        </div>
-        <span className="absolute inset-y-0 left-1/2 w-px bg-cream/15" />
-      </div>
-      <canvas ref={canvas} aria-hidden className="welcome-kay pointer-events-none absolute inset-0 size-full" />
-
-      <div className="welcome-words absolute inset-0 flex flex-col items-center justify-center px-4 pb-[max(1.25rem,4svh)] pt-14">
-        <div ref={slot} role="img" aria-label={copy.alt} className="max-h-[min(44svh,23.5rem)] min-h-0 w-full max-w-md flex-1" />
-        <div ref={note} tabIndex={-1} className="welcome-note relative w-full max-w-[19.25rem] px-[18px] py-4 text-cream md:max-w-[26rem] md:px-6 md:py-5 [@media(max-height:700px)]:py-3.5" style={{ outline: "none" }}>
-          <div aria-hidden className="welcome-plate">
-            <span className={`${corner} left-0 top-0 border-l-2 border-t-2 border-eng-accent`} data-side="left" />
-            <span className={`${corner} bottom-0 left-0 border-b-2 border-l-2 border-eng-accent`} data-side="left" data-foot />
-            <span className={`${corner} right-0 top-0 rounded-tr-lg border-r-2 border-t-2 border-kre-gold`} data-side="right" />
-            <span className={`${corner} bottom-0 right-0 rounded-br-lg border-b-2 border-r-2 border-kre-gold`} data-side="right" data-foot />
-            <span className="welcome-dot absolute right-2.5 top-2.5 size-[7px] rounded-full bg-rec" />
-          </div>
-          <Logo variant="logo" size={57} className="welcome-logo absolute" />
-          <h2 id="welcome-title" className="welcome-line relative text-center text-[20px] font-semibold leading-tight tracking-[-0.01em] md:text-[23px]">
-            {copy.title}
-          </h2>
-          <p className="welcome-line relative mt-2 text-[14px] leading-[1.55] text-cream/85 md:text-[14.5px]">
-            {copy.body}
-            {/* the c turns over into a k, once, as the words get to it */}
-            <span className="whitespace-nowrap font-semibold text-cream">
-              <span className="turn-k-letter">
-                <span aria-hidden className="turn-k-c">
-                  c
-                </span>
-                <span className="turn-k-k text-kre-gold">{copy.word[0]}</span>
-              </span>
-              {copy.word.slice(1)}
-            </span>
-            {copy.after}
-          </p>
-          <p className="welcome-line relative mt-2 text-[14px] leading-[1.55] text-cream/85 md:text-[14.5px] [@media(max-height:700px)]:mt-1.5">
-            {copy.straight}
-            <span className="hidden md:inline">click</span>
-            <span className="md:hidden">tap</span> <b className="whitespace-nowrap font-semibold text-cream">{viewNames.simple}</b>
-            {copy.else}
-          </p>
-          <div className="welcome-line relative mt-3.5 flex items-stretch gap-2.5">
-            <a href="/view?to=simple" rel="nofollow" onClick={(e) => pick("simple", e)} data-pick="left" className={`${PLAIN} grid place-items-center px-3 py-2.5 text-[9.5px] leading-tight tracking-[0.06em] sm:px-4 sm:text-[10px] sm:tracking-[0.12em]`}>
-              {viewNames.simple}
-            </a>
-            <a href="/view?to=kreative" rel="nofollow" onClick={(e) => pick("kreative", e)} data-pick="right" className={`${GOLD} flex-1 px-3 py-3 text-[15px] leading-none`}>
-              The {viewNames.kreative.toLowerCase()}
-            </a>
-          </div>
-        </div>
-      </div>
-
-      {/* the same tab, in its own place, so "above" is where they will find it from now on */}
-      <a href="/view?to=simple" rel="nofollow" onClick={(e) => pick("simple", e)} data-lit className={`${TAB} welcome-tab absolute flex`}>
-        <TabFace view="simple" />
-      </a>
+      {/* with reduced motion Kay is drawn once, so again when the note unfolds and he gives way */}
+      <WelcomeScene key={trying ? "trying" : "first"} words={trying ?? words} pick={pick} canvas={canvas} slot={slot} note={note} titleId="welcome-title" onFold={() => kay.current?.setActive(true)} />
     </dialog>
   );
 }

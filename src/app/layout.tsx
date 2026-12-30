@@ -5,6 +5,7 @@ import Welcome from "@/components/site/Welcome";
 import { themeScript } from "@/components/site/ThemeSwitch";
 import { person, site, socials } from "@/lib/content";
 import { welcomeScript } from "@/lib/view";
+import { getWelcome } from "@/lib/work";
 
 const mono = localFont({
   src: "./fonts/martian-mono-latin-standard-normal.woff2",
@@ -69,7 +70,8 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const words = await getWelcome();
   return (
     // the simple view glides to a part of a page; this keeps a change of page from gliding too
     <html lang="en" data-scroll-behavior="smooth" className={`${mono.variable} ${sans.variable} ${serif.variable}`} suppressHydrationWarning>
@@ -80,7 +82,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <script dangerouslySetInnerHTML={{ __html: welcomeScript }} />
         {children}
-        <Welcome />
+        <Welcome words={words} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(about) }} />
       </body>
     </html>

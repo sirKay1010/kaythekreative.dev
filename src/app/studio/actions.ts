@@ -11,7 +11,7 @@ import { undevelop } from "@/lib/studio/photos";
 import { remove, uploadAddress } from "@/lib/studio/r2";
 import { catchUp, retire, retireLogo, secret } from "@/lib/studio/remake";
 import { letIn, letOut, requireKay, tries } from "@/lib/studio/session";
-import { BRAND_SIDES, CLOSE, CREDIT_FIELDS, HERO_PLAY, heroOrder, LINE_MOST, onSide, marksOf, sameMark, SAX, SOON, SPOTS, slug, toMark, unused, type BrandSide, type Catalogue, type CreditField, type Credits, type FilmSet, type Hero, type HeroPlay, type Photo, type Shoot, type Soon, type Video, type Watermark } from "@/lib/studio/types";
+import { BRAND_SIDES, CLOSE, CREDIT_FIELDS, HERO_PLAY, heroOrder, LINE_MOST, onSide, marksOf, sameMark, SAX, SOON, SPOTS, slug, toMark, unused, WELCOME_LOOKS, WELCOME_MOST, type BrandSide, type Catalogue, type CreditField, type Credits, type FilmSet, type Greeting, type Hero, type HeroPlay, type Photo, type Shoot, type Soon, type Video, type Watermark, type WelcomeLook } from "@/lib/studio/types";
 import { WORK_TAG } from "@/lib/work";
 
 /*
@@ -98,7 +98,7 @@ const newShoot = (list: Catalogue, name: unknown, more: Pick<Shoot, "year" | "so
   const id = slug(title);
   if (!id) throw new Say("Give the shoot a name first.");
   const shoot: Shoot = {
-    id: unused(id, [...list.shoots.map((s) => s.id), "film", "watermark", "bin", "sign-in", "photo", "again", "mark", "tidy", "hero", "hero-photo"]),
+    id: unused(id, [...list.shoots.map((s) => s.id), "film", "watermark", "brands", "welcome", "bin", "sign-in", "photo", "again", "mark", "tidy", "hero", "hero-photo", "logo"]),
     title,
     sub: "",
     shown: false,
@@ -387,6 +387,41 @@ export const dropHero = async (id: string) =>
     arranged(list, heroOrder(list));
     retire(list, { key: h.key, w: h.w, original: h.original });
   });
+
+// ---------- The welcome: which look a first visit gets, and its words ----------
+
+// the note keeps the lines Kay gave it, and one empty line at most between them
+const lined = (x: unknown, most: number) =>
+  String(x ?? "")
+    .slice(0, most * 2)
+    .split(/\r?\n/)
+    .map((l) => l.replace(/\s+/g, " ").trim())
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim()
+    .slice(0, most);
+
+export const writeWelcome = async (patch: Partial<Greeting>) =>
+  edit((list) => {
+    const said = only<Greeting>(patch, {
+      look: (x) => {
+        if (!WELCOME_LOOKS.includes(x as WelcomeLook)) throw new Say("Pick one of the two looks.");
+        return x as WelcomeLook;
+      },
+      title: (x) => words(x, WELCOME_MOST.title),
+      note: (x) => lined(x, WELCOME_MOST.note), // may be empty: then there is no note
+      read: (x) => words(x, WELCOME_MOST.read),
+      simple: (x) => words(x, WELCOME_MOST.simple),
+      simpleLine: (x) => words(x, WELCOME_MOST.simpleLine),
+      kreative: (x) => words(x, WELCOME_MOST.kreative),
+      kreativeLine: (x) => words(x, WELCOME_MOST.kreativeLine),
+    });
+    for (const k of ["title", "read", "simple", "kreative"] as const) if (said[k] === "") throw new Say("That one can't be empty.");
+    list.welcome = { ...list.welcome, ...said };
+  });
+
+// back to the words the site came with (content.ts). The look stays as it is
+export const firstWelcome = async () => edit((list) => void (list.welcome = list.welcome?.look ? { look: list.welcome.look } : undefined));
 
 // what is left to do. Read afresh, as the page's own list may be a moment behind
 export const leftToMark = async () => act(async () => toMark(await readList("draft")));

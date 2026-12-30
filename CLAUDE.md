@@ -16,7 +16,7 @@ Personal site for Kayode "Kay" Kolawole. One person, two sides: a software engin
 - Headline: "KAY THE" (mono, full cream) on its own line above the decoding word, ENGINEER (Martian Mono) or kreative, which is Kay's wordmark in Condiment (the kit's own outlines, `word-kreative`), written in left to right. The word's line is ENGINEER's height whichever shows, so KAY THE never moves (Kay's note). At the K it scrambles to "..." (mono), and ENGINEER decodes again, or kreative writes itself in, on whichever side the mark turns to. Kay keeps this headline as it is (December 2026: he saw sketches for a new one and chose this), even though the brand retires "Kay the Engineer" and "Kay the kreative" elsewhere. Top left is Kay's full name, top right kay.the.kreative in Condiment, photo and film's wordmark, as it sits over that half (Kay's pick). No CV or email links on the landing: those live inside each side.
 - Both sides carry a "turn it over" switch to the other side. Every turn-over link (the menu's, the footer's "Now meet the...", the about card) is a `TurnLink`, and plays the particle flip (`TurnOver`, in the (play) layout) from where it was clicked: the particles stream into this side's mark, turn over through the K while the ground turns behind a sliding seam (cyan pixels left of it, warm light right of it), and glide off to show the other page. Reduced motion just goes to the page.
 - The nav (top left of each side) has the logo, then Kayode Kolawole and the side's plain label (Software engineer, Photographer and filmmaker).
-- **The menu** (`SideMenu.tsx`, words in `sideMenu`; Kay, 29 December 2026) is at the top right of each side's bar, on phones and desktop, in both views: Step out, Turn it over, the other view, Theme. They were a tab, a pill, another tab and an icon, each in its own corner. The button is two lines in the logo's frame; pressed, the lines cross, the frame opens, and the four come down one after another, each a plate hung from the one above on two cords, swinging and settling as a sign does (all CSS, `.side-menu`). They fold up from the foot. A press on the page only closes it. The theme leaves it open. The landing has no bar, so it keeps its own controls: the tab at the top right and the switch by the gauge.
+- **The menu** (`SideMenu.tsx`, words in `sideMenu`; Kay, 29 December 2026) is at the top right of each side's bar, on phones and desktop, in both views: Step out, Turn it over, the other view, Theme. They were a tab, a pill, another tab and an icon, each in its own corner. The button is two lines in the logo's frame; pressed, the lines cross, the frame opens, and the four come down one after another, each a plate hung from the one above on two cords, swinging and settling as a sign does (all CSS, `.side-menu`). They fold up from the foot. A press on the page only closes it. The theme leaves it open. The landing has no bar and no menu, only the theme switch by its gauge.
 - At the foot of each side, under the socials: the frame-lands loop for that side, then the main line. Each loop is the kit's own, with that side's wordmark: kaythekreative in Big Shoulders, kay.the.kreative in Condiment. All in view at once, so they keep one clock (`footerBeat.ts`, Kay's call): as the loop moves to each of its four stops, the main line changes its pair and the socials turn a place. `FrameLands` puts the kit's file in the page (its animation names scoped) so it can keep that time.
 - The photo and film side's cursor (`FrameCursor`, mouse only) is from the logo: a solid rec red dot follows it, blinking like the REC light; resting, the logo's frame lands on it like a camera's focus (cyan square corners left, gold round ones right) and the dot hops up into the logo's own place for it, under the top-right corner, shrinking to the logo's dot (placed from the kit's small cut). Over a piece that says what it does, a word writes itself in beside the dot in the camera's lettering, like a viewfinder's readout beside its REC light (Kay, 22 December 2026): "Scroll or drag" on the stills ring and the films orbit, "View" on a print, "Play" or "Pause" on a clip, "Previous" and "Next" on an open photo's sides, "Close" on the soft orbit behind an open clip, "Open Stills" and "View" or "Watch" in the story, "Focus" on the hero, "Book this" on a booking card. It is `data-cursor="..."` on the piece (`data-cursor=""` inside one says nothing), and the frame doesn't land there. No arrow cursors anywhere: on Windows the left and right ones show as a two-sided arrow, which Kay hates. The engineering side's is `CursorTrail` (cyan pixels snapping to the grid).
 
@@ -26,19 +26,24 @@ Kay's idea, 24 December 2026. **The kreative experience** is the site as describ
 structure, words, colours and lettering with the spectacle taken out: simple, but not static (Kay, after a first version that
 was "a little too simple"). Add to it lightly, nothing over the top.
 
-- **The welcome** (`Welcome.tsx`, copy in `welcome`) comes up on a first visit only, on whichever page that is. Kay in particles
+- **The welcome's two looks** (Kay, 30 December 2026): "The note", as described below, and "Two tiles", a tile for each view under the
+  heading (Simple, Kreative; empty and outlined, as the buttons are) with the note folded behind "Read my note". Which one shows and every word is Kay's in the studio, under
+  Welcome (`list.welcome`, `getWelcome` in `work.ts`); `welcome` in `content.ts` is only what shows until he writes his own. In the note a
+  new line begins where he pressed Enter, an empty one leaves a gap, and on a computer the box widens to keep each line on one row.
+  `WelcomeScene.tsx` draws both, for the site and the studio's previews alike, and sizes itself to its box (container queries, never `md:`).
+- **The welcome** (`Welcome.tsx`) comes up on a first visit only, on whichever page that is. Kay in particles
   (`portrait.ts`, its `seam`, `gather` and `scatter`) stands on the seam, cyan pixels left and warm light right, behind a note framed
   as in the logo. The note goes with the theme (Kay, 29 December 2026; it was paper in both), and opens once out of the logo itself: the framed K comes up,
   its frame opens into the note, cool on the left and warm on the right, the words come in and the red dot lands in its corner. Under two seconds, then still
-  (he wanted it less plain, with nothing too much). Its heading centred, its buttons (`PLAIN`, `GOLD`, shared with the tab's box) only a shade
+  (he wanted it less plain, with nothing too much). Its heading centred, its buttons both empty, each outlined in its own colour (Simple view square and cyan, the kreative one slightly round and gold; Kay, 30 December 2026), only a shade
   deeper under the pointer (Kay's call). He tried a speech bubble with the mouth moving and didn't like it: never make his face move. The kreative experience: he becomes the K, which on the landing is the landing's own K in its place
   (`landing/mark.ts` is shared so they match, and the landing waits on the K while `data-welcome` is set); on other pages the K is let
   go and the page is there. Simple view: he drops into one straight line. Esc goes in. Search engines and blocked cookies don't get it.
-- **Switching:** on a side it is in the menu at the top right (`SideMenu`, above), with a sentence on the other view (`viewBox`). On
-  the landing it is a small tab in the top right corner (`ViewTab.tsx`), which drops a small box with the same sentence and the way to
-  it. Neither brings the welcome back (Kay's call). The switch is a fade, and lands on the same part of the page (`changeTo` in
+- **Switching:** on a side it is in the menu at the top right (`SideMenu`, above), with a sentence on the other view (`viewNotes`),
+  and only there: Kay had the small tab at the top right of the landing and the welcome taken off (30 December 2026). It doesn't bring
+  the welcome back (Kay's call). The switch is a fade, and lands on the same part of the page (`changeTo` in
   `src/lib/view.ts`). Not in the studio, on /old, or on the 404 and error pages.
-- **Back** (in `ViewTab.tsx` too; Kay, 24 December 2026) is a tab in the top left corner of My kreative place's pages, the only ones
+- **Back** (`ViewTab.tsx`, which also says when a view's pages are in; Kay, 24 December 2026) is a tab in the top left corner of My kreative place's pages, the only ones
   further in, in both views, and stays there: to the place itself, or from an album in the simple view to all of them.
 - **How it works** (`src/lib/view.ts`): a cookie, `view=simple` or `view=kreative`, kept a year. With `view=simple`, the rewrites in
   `next.config.ts` answer the same address with the page from `src/app/simple`. Both sets are static, there is no middleware, and a
@@ -115,7 +120,7 @@ src/app/(play)/kreative/     the kreative side, built section by section as Kay 
                               Between the hero and the story, "Brands I've worked with" (LogoStrip). Below the story, "What I'm booked for" (Kay's pick: simple, made a little
                               livelier), then the call sheet, standing in until Kay gets to it
 src/app/studio/               Kay's private studio (see "The studio"). (desk)/ is the signed-in part: shoots, one shoot, film sets, the
-                              bin, brands. actions.ts is everything it can do; photo/route.ts develops an uploaded photo, logo/route.ts a logo
+                              bin, brands, the welcome. actions.ts is everything it can do; photo/route.ts develops an uploaded photo, logo/route.ts a logo
 src/app/robots.ts, sitemap.ts for search engines. The sitemap lists the pages (the kreative work pages too), never /old or the studio
 src/app/not-found.tsx, error.tsx  an address that isn't on the site (404 torn down the seam) and a page that broke
                               (the logo torn and pulled apart). Both stand on the landing's seam (components/site/Seam.tsx)
@@ -297,6 +302,9 @@ Kay's brand brief and logo kit (December 2026) are the source; see the memory no
 - Videos are Mux "basic" quality, 1080p at most: free to prepare, about 25 cents a month to store the lot, inside the $20 credit. Don't turn on "plus" or MP4 downloads without asking: they cost.
 - A video's still is the middle of it, or the nearest clear moment if that is black or a title card (`clearMoment`); Kay moves it with the slider.
 - `dbf` and `naming-ceremony` show children's faces: Kay cleared both to go online on 18 December 2026.
+- **Welcome** (`/studio/welcome`, `list.welcome`; Kay, 30 December 2026) is the first visit's welcome: which of its two looks people get,
+  and its words, for the seasons too. The previews are the real thing at a computer's and a phone's size and follow the typing; "Play it
+  full size" plays it over the studio without remembering a view (`tryWelcome`). "Put the first words back" returns to `content.ts`.
 - **Brands** (`/studio/brands`, `list.brands`; Kay's ask, 21 December 2026) are the logos of who Kay has worked with, in the strip
   under each side's hero (LogoStrip): Clients and teams, and Brands I've worked with. Each is on one side or both, on the site or put
   away, in his order; one shows only once it has a logo, so a brand can wait for its logo. A logo can be any PNG, SVG, JPEG or WebP:

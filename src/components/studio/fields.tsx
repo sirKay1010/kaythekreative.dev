@@ -9,11 +9,12 @@ type Save<T> = (value: T) => Promise<Done<unknown>>;
 /*
  * Words you change by typing straight on them: a title looks like the title. It saves when you
  * press Enter or click away; Escape puts back what was there. `wrap` is for a sentence: it shows
- * whole, over two lines if it needs them, and Enter still saves. `most` is as many letters as it takes.
+ * whole, over two lines if it needs them, and Enter still saves; with `lines`, Enter begins a new line.
+ * `most` is as many letters as it takes. `onType` hears every letter, for a preview.
  */
-type WordsProps = { value: string; onSave: Save<string>; label: string; placeholder?: string; className?: string; needed?: boolean; numeric?: boolean; lines?: number; wrap?: boolean; most?: number };
+type WordsProps = { value: string; onSave: Save<string>; label: string; placeholder?: string; className?: string; needed?: boolean; numeric?: boolean; lines?: number; wrap?: boolean; most?: number; onType?: (value: string) => void };
 
-export function Words({ value, onSave, label, placeholder, className = "", needed, numeric, lines, wrap, most }: WordsProps) {
+export function Words({ value, onSave, label, placeholder, className = "", needed, numeric, lines, wrap, most, onType }: WordsProps) {
   const { run } = useDesk();
   const [typed, setTyped] = useState(value);
   const [was, setWas] = useState(value);
@@ -23,11 +24,15 @@ export function Words({ value, onSave, label, placeholder, className = "", neede
     setWas(value);
     setTyped(value);
   }
+  const type = (next: string) => {
+    setTyped(next);
+    onType?.(next);
+  };
   const keep = () => {
     const next = typed.trim();
-    if (next === value || (needed && !next)) return setTyped(value);
+    if (next === value || (needed && !next)) return typed === value || type(value);
     run(
-      () => onSave(next).then((d) => (d.ok ? d : (setTyped(value), d))),
+      () => onSave(next).then((d) => (d.ok ? d : (type(value), d))),
       () => {
         setSaved(true);
         setTimeout(() => setSaved(false), 1600);
@@ -41,7 +46,7 @@ export function Words({ value, onSave, label, placeholder, className = "", neede
     }
     if (e.key === "Escape") {
       e.stopPropagation();
-      setTyped(value);
+      type(value);
     }
   };
   const shared = {
@@ -56,9 +61,9 @@ export function Words({ value, onSave, label, placeholder, className = "", neede
   return (
     <span className="relative block w-full min-w-0">
       {lines || wrap ? (
-        <textarea {...shared} rows={lines ?? 2} onChange={(e) => setTyped(e.target.value)} />
+        <textarea {...shared} rows={lines ?? 2} onChange={(e) => type(e.target.value)} />
       ) : (
-        <input {...shared} type="text" inputMode={numeric ? "numeric" : undefined} autoComplete="off" onChange={(e) => setTyped(e.target.value)} />
+        <input {...shared} type="text" inputMode={numeric ? "numeric" : undefined} autoComplete="off" onChange={(e) => type(e.target.value)} />
       )}
       <span role="status" className={`pointer-events-none absolute -top-3 right-0 rounded bg-kre-gold px-1.5 text-[11px] font-semibold text-graphite transition-opacity ${saved ? "opacity-100" : "opacity-0"}`}>
         {saved ? "Saved" : ""}

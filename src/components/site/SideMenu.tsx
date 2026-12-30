@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, type CSSProperties, type MouseEvent, type ReactNode } from "react";
-import { sideMenu, sideNames, viewBox, viewNames, type Side } from "@/lib/content";
+import { sideMenu, sideNames, viewNotes, viewNames, type Side } from "@/lib/content";
 import { changeTo, type View } from "@/lib/view";
 import { ThemeIcon, useTheme } from "./ThemeSwitch";
 import TurnLink from "./TurnLink";
@@ -78,7 +78,7 @@ export default function SideMenu({ side, view, className = "" }: { side: Side; v
       )}
     </TurnLink>,
     <a key="view" href={`/view?to=${other}`} rel="nofollow" onClick={swap} className={plate}>
-      {face(<ViewIcon view={other} className="size-3.5" />, viewNames[other], viewBox[other].note)}
+      {face(<ViewIcon view={other} className="size-3.5" />, viewNames[other], viewNotes[other])}
     </a>,
     <button key="theme" type="button" onClick={flip} aria-pressed={light} aria-label="Light mode" className={`${plate} w-full cursor-pointer text-left`}>
       {face(

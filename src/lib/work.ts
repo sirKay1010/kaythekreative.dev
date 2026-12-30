@@ -1,12 +1,13 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { unstable_cache } from "next/cache";
+import { cache } from "react";
 import type { HeroPhoto } from "@/components/kreative/HeroPicture";
-import { kreativeHero, kreativeHome, kreativeWork, storyPictures, storyPills, storySoon, type Shot, type Work, type WorkSet } from "./content";
+import { kreativeHero, kreativeHome, kreativeWork, storyPictures, storyPills, storySoon, welcome, type Shot, type Work, type WorkSet } from "./content";
 import { aspect, coverOf } from "@/components/kreative/pictures";
 import { readList } from "./studio/catalogue";
 import { HOME, stored } from "./studio/r2";
-import { alive, heroOrder, logoSrc, onSide, photoSrc, SAX, stillSrc, type Catalogue, type Hero, type HeroPlay, type Photo, type Shoot, type Video } from "./studio/types";
+import { alive, heroOrder, logoSrc, onSide, photoSrc, SAX, stillSrc, type Catalogue, type Greeting, type Hero, type HeroPlay, type Photo, type Shoot, type Video } from "./studio/types";
 
 /*
  * The work the kreative pages show, from what Kay has put on the site in the studio. The words
@@ -45,7 +46,8 @@ const lastOne = (why: unknown) => {
   return last;
 };
 
-async function list(): Promise<Catalogue | null> {
+// asked for once a page, however many parts of it need the list
+const list = cache(async (): Promise<Catalogue | null> => {
   if (!stored()) return null; // no keys (a pull request's check): the stand-ins
   if (!last && copy) last = await readFile(copy, "utf8").then((t) => JSON.parse(t) as Catalogue, () => null);
   const asked = fresh();
@@ -64,7 +66,7 @@ async function list(): Promise<Catalogue | null> {
     console.error("The work could not be read, so this build starts with the stand-ins.", e);
     return null;
   }
-}
+});
 
 // a shoot still to come: a "Kreativity in progress" card in the story, and none of its work till Kay says it is ready
 const soonSets = (c: Catalogue, where: "stills" | "motion"): WorkSet[] =>
@@ -196,6 +198,10 @@ export async function getHeroes(): Promise<{ photos: HeroPhoto[]; play: HeroPlay
   if (c.heroPlay === "random") photos.unshift(...photos.splice(Math.floor(Math.random() * photos.length), 1));
   return { photos, play, line };
 }
+
+// the welcome a first visit opens on: which look, and its words, as Kay has them in the studio (in every
+// page's own HTML, as it shows from the first paint)
+export const getWelcome = async (): Promise<Greeting> => ({ ...welcome, ...(await list())?.welcome });
 
 /* The logos of who Kay has worked with, for one side of the site: those he has put on it, with a logo, in his order */
 export type SiteBrand = { id: string; name: string; tone: string; colour: string; ground: string; w: number; h: number };
