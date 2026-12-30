@@ -607,9 +607,7 @@ body {
     filter: blur(calc((1 - var(--in)) * 5px + max(0px, (1 - var(--z, 1)) * 3px)));
   }
 
-  /* The two views (src/lib/view.ts). A small tab hanging from the bar: Back, at the top left of My kreative
-     place's pages (ViewTab). On the landing, with no bar, and in the welcome it is a small tag at the top right,
-     naming the other view */
+  /* A small tab hanging from the bar: Back, at the top left of My kreative place's pages (ViewTab) */
   .view-tab {
     height: 21px;
     padding-inline: 8px;
@@ -622,32 +620,7 @@ body {
     transition: color 0.2s, border-color 0.2s, background-color 0.2s;
   }
   .view-tab::before { content: ""; position: absolute; inset: -4px -8px -10px; } /* a thumb's worth to aim at */
-  .view-tab[data-loose], .view-tab[data-lit] { border-top: 1px solid color-mix(in srgb, var(--color-cream) 16%, transparent); border-radius: 7px; }
   .view-tab:is(:hover, :focus-visible) { color: var(--color-cream); border-color: color-mix(in srgb, var(--color-cream) 45%, transparent); }
-  .view-tab[data-lit] { color: var(--color-cream); border-color: color-mix(in srgb, var(--color-cream) 40%, transparent); background: var(--color-kre-raise); } /* in the welcome: easy to see, and with the theme, as its note is */
-  .view-tab[data-lit]:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--color-cream) 9%, var(--color-kre-raise)); }
-  /* the small box it opens, dropping out of it: a line on the other view, and the way there */
-  .view-box {
-    inset: 85px 10px auto auto;
-    margin: 0;
-    width: 17rem;
-    padding: 14px;
-    border: 1px solid color-mix(in srgb, var(--color-cream) 18%, transparent);
-    border-radius: 10px;
-    background: var(--color-kre-raise);
-    color: var(--color-cream);
-    box-shadow: 0 18px 50px rgb(0 0 0 / 0.35);
-    transform-origin: calc(100% - 40px) 0;
-    opacity: 0;
-    transform: translateY(-6px) scale(0.96);
-    transition: opacity 0.2s, transform 0.3s var(--ease-out-soft), overlay 0.3s allow-discrete, display 0.3s allow-discrete;
-  }
-  .view-box:popover-open { opacity: 1; transform: none; }
-  @starting-style {
-    .view-box:popover-open { opacity: 0; transform: translateY(-6px) scale(0.96); }
-  }
-  @media (min-width: 768px) { .view-box { right: 24px; } }
-  @media (max-width: 767px) { .view-box { top: 75px; } }
 
   /* The booking form's calendar (DayPicker): a leaf of paper, cut to the logo's frame, that comes down out of
      its field. A day is ringed in red pencil, faintly under the pointer, and drawn round when it is picked */
@@ -764,7 +737,7 @@ body {
   @media (prefers-reduced-motion: reduce) {
     .side-menu, .side-menu > li, .side-menu:is(:popover-open, [data-open]) > li, .menu-line, .menu-button path { transition: none; }
   }
-  /* one view's pages giving way to the other's: a breath out, and in (ViewTab) */
+  /* one view's pages giving way to the other's: a breath out, and in (changeTo in src/lib/view.ts) */
   html[data-swap="out"] body > :not(dialog, script) { opacity: 0.15; transition: opacity 0.18s; }
   html[data-swap="in"] body > :not(dialog, script) { animation: fade-in 0.4s both; }
 
@@ -788,8 +761,8 @@ body {
   /* The welcome (Welcome.tsx). On a first visit it shows from the first paint, before its script opens it */
   html[data-welcome="first"] { overflow: hidden; }
   html[data-welcome] .welcome { display: block; }
-  .welcome-words, .welcome-tab, .welcome-ground, .welcome-kay { transition: opacity 0.3s; }
-  html:is([data-welcome="going"], [data-welcome="leaving"]) :is(.welcome-words, .welcome-tab) { opacity: 0; pointer-events: none; }
+  .welcome-words, .welcome-ground, .welcome-kay { transition: opacity 0.3s; }
+  html:is([data-welcome="going"], [data-welcome="leaving"]) .welcome-words { opacity: 0; pointer-events: none; }
   html[data-welcome="leaving"] :is(.welcome-ground, .welcome-kay) { opacity: 0; transition: opacity 0.65s ease-in-out; }
   /* its note goes with the theme, and is the logo's frame (Kay, 29 December 2026): it comes up as the framed K,
      which opens out into the note, the engineer's cool on the left and warm light on the right */
@@ -810,10 +783,7 @@ body {
   .welcome-note:has([data-pick="right"]:is(:hover, :focus-visible)) .welcome-corner[data-side="right"][data-foot] { translate: 5px 5px; }
   .welcome-logo { left: calc(50% - 28.5px); top: calc(50% - 28.5px); opacity: 0; animation: welcome-logo 0.85s both; pointer-events: none; }
   .welcome-dot { animation: welcome-dot 0.45s 1.75s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
-  .welcome-line { animation: welcome-line 0.5s 1.1s var(--ease-out-soft) both; }
-  .welcome-line + .welcome-line { animation-delay: 1.2s; }
-  .welcome-line + .welcome-line + .welcome-line { animation-delay: 1.3s; }
-  .welcome-line + .welcome-line + .welcome-line + .welcome-line { animation-delay: 1.4s; }
+  .welcome-line { animation: welcome-line 0.5s var(--at, 1.1s) var(--ease-out-soft) both; } /* --at: its turn (WelcomeScene) */
   @media (prefers-reduced-motion: reduce) {
     .welcome-plate, .welcome-corner, .welcome-logo, .welcome-dot, .welcome-line { animation: none; }
     .welcome-corner { transition: none; }
@@ -826,6 +796,13 @@ body {
     .turn-k-c { display: none; }
     .turn-k-k { animation: none; }
   }
+  /* folded away under the tiles, it waits for the note to be opened */
+  .welcome-fold .turn-k-c { animation-delay: 0.9s; }
+  .welcome-fold .turn-k-k { animation-delay: 1.4s; }
+  .welcome-fold:not([open]) :is(.turn-k-c, .turn-k-k) { animation: none; }
+  /* the studio's previews of it (WelcomeDesk): as it is once it has settled */
+  .welcome-shot :is(.welcome-plate, .welcome-corner, .welcome-logo, .welcome-dot, .welcome-line, .turn-k-k) { animation: none; }
+  .welcome-shot .turn-k-c { display: none; }
 
   /* The logo strip under each side's hero (LogoStrip): it slides, fading in and out at the sides, and
      stops under the pointer. Reduced motion: still, centred, the list once. */

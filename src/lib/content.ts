@@ -2,6 +2,7 @@
 // Anything marked PLACEHOLDER is waiting on real assets or wording from Kay.
 
 import type { HeroPhoto } from "@/components/kreative/HeroPicture";
+import type { Greeting } from "./studio/types";
 
 export type Side = "engineer" | "kreative";
 
@@ -592,22 +593,35 @@ export const landingStill = {
 
 // ---------- The two views ----------
 
-// The welcome (Welcome.tsx), Kay's own words, tidied: on a first visit only. The first letter of `word` turns over from a c to a k. "click" is "tap" on phones.
-export const welcome = {
+// The welcome (Welcome.tsx), on a first visit only. These are Kay's own words, tidied, and what shows until he
+// writes others in the studio, under Welcome (getWelcome in work.ts). In the note a new line begins at each \n.
+// By itself, the first "kreativity" turns its c over into a k, "click" reads "tap" on phones, and the simple
+// view's name is in bold (WelcomeNote.tsx).
+export const welcome: Greeting = {
+  look: "note",
   title: "Welcome to my portfolio.",
-  body: "It's meant to be fun and interactive, showing how I add ",
-  word: "kreativity",
-  after: ", but with a K, to everything I do.",
-  straight: "If you'd rather go straight to the point, ",
-  else: " above at any time. Otherwise, enjoy the kreative experience.",
+  note: [
+    "It's meant to be fun and interactive,",
+    "showing how I add kreativity, but with a K, to everything I do.",
+    "If you'd rather go straight to the point, click Simple view in the menu at any time.",
+    "Otherwise, enjoy the kreative experience.",
+  ].join("\n"),
+  read: "Read my note",
+  simple: "Simple",
+  simpleLine: "Quick and calm",
+  kreative: "Kreative",
+  kreativeLine: "Full motion",
+};
+export const welcomeSaid = {
+  fold: "Fold it away", // the link, once the note is open
   alt: "Kay, drawn in particles, standing on the line between his two sides: cyan pixels on the left, warm light on the right",
 };
 
-// what each view is called, in the menu, on the landing's tab and in the welcome
+// what each view is called, in the menu and in the welcome
 export const viewNames = { simple: "Simple view", kreative: "Kreative experience" };
 
 // the menu at the top right of each side (SideMenu). The way to the other view is named by viewNames and
-// told by viewBox, and turning it over by the other side's label
+// told by viewNotes, and turning it over by the other side's label
 export const sideMenu = {
   name: "Menu",
   out: { label: "Step out", note: "Back to where the two sides meet" },
@@ -615,10 +629,10 @@ export const sideMenu = {
   theme: { label: "Theme", dark: "Dark", light: "Light" },
 };
 
-// what the other view is, in a sentence (in the menu, and in the small box the landing's tab opens), and that box's way to it
-export const viewBox = {
-  simple: { note: "The same pages and words, kept plain and quick.", go: "Switch to simple view" },
-  kreative: { note: "The full site, with all the fun and motion.", go: "Enjoy the kreative experience" },
+// what the other view is, in a sentence, in the menu
+export const viewNotes = {
+  simple: "The same pages and words, kept plain and quick.",
+  kreative: "The full site, with all the fun and motion.",
 };
 
 // ---------- The pages that aren't pages ----------

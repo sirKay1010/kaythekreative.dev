@@ -156,7 +156,33 @@ export const newHero = (h: Omit<Hero, "alt" | "face" | "close"> & Partial<Hero>)
   return { alt: "", close: closeFor(h, face), ...h, face };
 };
 
-// pictures and videos something newer has taken the place of. They go once nothing shows them
+/*
+ * The welcome a first visit opens on (Kay's idea, 30 December 2026: two looks to pick from, and its words
+ * his to change with the seasons). Both looks have the same heading and the same note: "note" has it written
+ * out over the two buttons, "tiles" has a tile for each view and folds the note away behind a link.
+ * In the note, a new line begins wherever Kay pressed Enter, and an empty one leaves a gap.
+ */
+export type WelcomeLook = "note" | "tiles";
+export const WELCOME_LOOKS: WelcomeLook[] = ["note", "tiles"];
+export type Greeting = {
+  look: WelcomeLook;
+  title: string;
+  note: string;
+  read: string; // the link that unfolds the note under the tiles
+  simple: string; // the tiles: a name each, and a few words under it
+  simpleLine: string;
+  kreative: string;
+  kreativeLine: string;
+};
+// as many letters as each takes: more, and the note stops fitting a small phone, or a tile's name breaks in two ("Kreative View" fits)
+export const WELCOME_MOST = { title: 50, note: 420, read: 32, simple: 14, simpleLine: 30, kreative: 14, kreativeLine: 30 } as const;
+export type WelcomeWord = keyof typeof WELCOME_MOST;
+// the note's lines, and which have a gap before them
+export const noteLines = (note: string) => {
+  const all = note.split("\n").map((l) => l.trim());
+  return all.flatMap((words, i) => (words ? [{ words, gap: i > 0 && !all[i - 1] }] : []));
+};
+
 /*
  * The logos of who Kay has worked with, shown on each side of the site (Clients and teams on the
  * engineering side, the credits on photo and film's). A brand with no logo yet waits in the studio:
@@ -188,6 +214,7 @@ export const logoSize = (w: number, h: number, scale = 1) => {
   return { width: Math.round(width * scale), height: Math.round(height * scale) };
 };
 
+// pictures and videos something newer has taken the place of. They go once nothing shows them
 export type Old = { key: string; w: number; original?: string; at: number } | { asset: string; at: number } | { files: string[]; original?: string; at: number };
 
 export type Catalogue = {
@@ -204,6 +231,7 @@ export type Catalogue = {
   heroPlay?: HeroPlay; // none yet: it opens on the first and goes through the rest in a new order, as it did before there was a choice
   heroLine?: string; // the line under him there; none yet: the one in content.ts
   brands?: Brand[]; // in the order the site shows them
+  welcome?: Partial<Greeting>; // what Kay has changed of the welcome; the rest is in content.ts
   old?: Old[];
 };
 

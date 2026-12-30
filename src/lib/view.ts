@@ -1,3 +1,5 @@
+import type { Greeting } from "./studio/types";
+
 /*
  * The two views of the site (Kay's idea, 24 December 2026): the kreative experience, which is the site as
  * it is, and the simple view, the same pages and words with the fun and the motion taken out.
@@ -60,6 +62,10 @@ export const changeTo = async (view: View, refresh: () => void) => {
 // studio, on the old site, or where cookies are blocked (it would come back on every page), and search
 // engines get the page itself
 export const welcomeScript = `try{if(navigator.cookieEnabled&&!/bot|crawl|spider/i.test(navigator.userAgent)&&!/(?:^|; )view=/.test(document.cookie)&&!/^\\/(studio|old)(\\/|$)/.test(location.pathname))document.documentElement.dataset.welcome="first"}catch(e){}`;
+
+// the studio asks for the welcome, full size and from the start, with the words being tried
+export const TRY_WELCOME = "kay:try-welcome";
+export const tryWelcome = (words: Greeting) => window.dispatchEvent(new CustomEvent(TRY_WELCOME, { detail: words }));
 
 /** What <html data-welcome> says: up (first), going (a view was picked), leaving (its ground is lifting). */
 export type Phase = "first" | "going" | "leaving";

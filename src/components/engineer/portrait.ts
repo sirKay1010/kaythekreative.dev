@@ -252,6 +252,8 @@ export type PortraitOptions = {
   active?: boolean;
   /** a seam down the canvas (px): past it he is photo and film's warm light */
   seam?: (W: number) => number;
+  /** drawn once and left, looking at nobody (the studio's previews of the welcome). setActive(true) draws it again */
+  still?: boolean;
 };
 
 export type Portrait = {
@@ -276,7 +278,7 @@ export type Portrait = {
 export function runPortrait(o: PortraitOptions): Portrait {
   const { canvas } = o;
   const ctx = canvas.getContext("2d")!;
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduced = o.still || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const mouse = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
   let pts: Points | null = null;
@@ -616,7 +618,7 @@ export function runPortrait(o: PortraitOptions): Portrait {
   // ---------- input: where to look ----------
   // the mouse, anywhere on the page: the head turns toward it
   const onMove = (e: PointerEvent) => {
-    if (e.pointerType !== "mouse") return;
+    if (e.pointerType !== "mouse" || o.still) return;
     const r = canvas.getBoundingClientRect();
     const L = o.layout(W, H);
     st.lookTo = clamp((e.clientX - (r.left + L.cx)) / (window.innerWidth / 2), -1, 1) * LOOK;
@@ -639,7 +641,7 @@ export function runPortrait(o: PortraitOptions): Portrait {
   };
   const onDown = (e: Event) => {
     const pe = e as PointerEvent;
-    if (pe.pointerType === "mouse") return;
+    if (pe.pointerType === "mouse" || o.still) return;
     st.touch = pe.pointerId;
     aimAt(pe.clientX);
   };
