@@ -66,9 +66,8 @@ const LOGO = {
   dot: [198, 42, 9] as const,
 };
 
-export type LogoPart = 0 | 1 | 2; // 0 cyan (left), 1 gold (right), 2 the rec red dot
 
-/** Sample `count` points (normalised to -1..1) from the logo, and which part each one is. */
+/** Sample `count` points (normalised to -1..1) from the logo, and which part each one is: 0 cyan (left), 1 gold (right), 2 the rec red dot. */
 export function sampleLogo(count: number, res = 220): { pts: Float32Array; part: Uint8Array } {
   const pts = sampleDrawing(
     (ctx) => {
