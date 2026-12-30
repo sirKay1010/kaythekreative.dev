@@ -11,13 +11,20 @@ export const site = "https://kaythekreative.dev";
 export const person = {
   name: "Kayode Kolawole",
   short: "Kay",
-  email: "sirkay1001@gmail.com",
   location: "The Gambia", // the country alone, for the landing's clock
   // the brand's one answer for where Kay is: every bio and location line uses it
   place: "Africa-based, currently in The Gambia and open to remote work",
   availability: "Available for contract work, remote or on-site",
   cv: "/resume.pdf",
 };
+
+// Each side has its own address (Kay, 30 December 2026), and its own word at the front of an email's subject,
+// so what comes in sorts itself. The forms use the same words (useFormspree.ts has where they are sent)
+export const mail: Record<Side, { address: string; subject: string }> = {
+  engineer: { address: "sirkay1001@gmail.com", subject: "[Build]" },
+  kreative: { address: "kaythekreative1@gmail.com", subject: "[Shoot]" },
+};
+export const mailTo = (side: Side) => `mailto:${mail[side].address}?subject=${encodeURIComponent(`${mail[side].subject} `)}`;
 
 export const taglines = {
   landing: "I build things that work and frame things that matter.",
@@ -52,7 +59,7 @@ export type Social = {
   label: string;
   shape: SocialShape;
   href: string;
-  placeholder?: boolean;
+  placeholder?: boolean; // not shown until it has a real address
 };
 
 export const socials: Record<Side, Social[]> = {
@@ -60,14 +67,14 @@ export const socials: Record<Side, Social[]> = {
     { label: "Kay", shape: "k", href: "/" },
     { label: "GitHub", shape: "github", href: "https://github.com/sirKay1010" },
     { label: "LinkedIn", shape: "linkedin", href: "https://www.linkedin.com/in/kayode-kolawole/" },
-    { label: "Email", shape: "mail", href: "mailto:sirkay1001@gmail.com?subject=%5BBuild%5D%20" },
+    { label: "Email", shape: "mail", href: mailTo("engineer") },
   ],
   kreative: [
     { label: "Kay", shape: "k", href: "/" },
     { label: "Instagram", shape: "instagram", href: "https://www.instagram.com/sir.kayy__" },
     // PLACEHOLDER: swap for Kay's real YouTube / TikTok / Vimeo
     { label: "YouTube", shape: "youtube", href: "https://www.youtube.com/", placeholder: true },
-    { label: "Email", shape: "mail", href: "mailto:sirkay1001@gmail.com?subject=%5BKreate%5D%20" },
+    { label: "Email", shape: "mail", href: mailTo("kreative") },
   ],
 };
 

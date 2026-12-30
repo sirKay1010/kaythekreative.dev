@@ -1,4 +1,5 @@
-// A deliberately blurred, invented stand-in for GTQR. No real data or screens.
+// A deliberately blurred, invented stand-in for GTQR. No real data or screens, and no figures at all, made up
+// ones included (Kay, 30 December 2026): where a number would be there is a bar.
 const BARS = [38, 52, 44, 61, 58, 72, 66, 81, 77, 90, 86, 97];
 
 export default function GtqrMock({ className = "border border-eng-line" }: { className?: string }) {
@@ -13,10 +14,10 @@ export default function GtqrMock({ className = "border border-eng-line" }: { cla
         </div>
         <div className="flex-1 p-4">
           <div className="mb-4 flex gap-3">
-            {["0000", "0.0M", "00%"].map((v) => (
-              <div key={v} className="flex-1 border border-eng-line bg-eng-ink/[0.03] p-2.5">
+            {["w-3/5", "w-1/2", "w-2/5"].map((w) => (
+              <div key={w} className="flex-1 border border-eng-line bg-eng-ink/[0.03] p-2.5">
                 <div className="mb-1.5 h-1.5 w-1/2 rounded-sm bg-eng-ink/25" />
-                <div className="font-mono text-lg text-eng-ink/80">{v}</div>
+                <div className={`my-1.5 h-4 rounded-sm bg-eng-ink/60 ${w}`} />
               </div>
             ))}
           </div>

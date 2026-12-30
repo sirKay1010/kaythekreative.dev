@@ -12,7 +12,7 @@ import TypedLine from "@/components/engineer/TypedLine";
 import VerbCycle from "@/components/engineer/VerbCycle";
 import Mark from "@/components/engineer/Mark";
 import LogoStrip from "@/components/site/LogoStrip";
-import { education, engineerBrands, engineerHero, engineerOffers, engineerStats, experience, person, projects, stack, taglines } from "@/lib/content";
+import { education, engineerBrands, engineerHero, engineerOffers, engineerStats, experience, mail, mailTo, person, projects, stack, taglines } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "The Kreative Engineer",
@@ -342,8 +342,8 @@ export default async function EngineerPage() {
             <p className="mt-6 max-w-md type-body text-eng-ink/90">
               Tell me what you need and when you need it. Contract, remote or on-site. {taglines.engineer}
             </p>
-            <a href={`mailto:${person.email}?subject=%5BBuild%5D%20`} className="mt-6 inline-block font-mono text-sm text-eng-accent underline-offset-4 hover:underline">
-              {person.email}
+            <a href={mailTo("engineer")} className="mt-6 inline-block font-mono text-sm text-eng-accent underline-offset-4 hover:underline">
+              {mail.engineer.address}
             </a>
           </div>
           <div className="border border-eng-line bg-eng-bg">
@@ -352,7 +352,7 @@ export default async function EngineerPage() {
               <span>Request for build</span>
             </p>
             <div className="p-5 md:p-8">
-              <ContactForm side="engineer" />
+              <ContactForm />
             </div>
           </div>
         </div>

@@ -5,7 +5,7 @@ import GtqrMock from "@/components/engineer/GtqrMock";
 import { withTicks } from "@/components/engineer/Tick";
 import ContactForm from "@/components/site/ContactForm";
 import { Logos, Section, SimpleFooter, SimpleNav, wrap } from "@/components/simple/SimpleChrome";
-import { education, engineerAbout as about, engineerBrands, engineerHero, engineerOffers, engineerStats, experience, person, projects, stack, taglines } from "@/lib/content";
+import { education, engineerAbout as about, engineerBrands, engineerHero, engineerOffers, engineerStats, experience, mail, mailTo, person, projects, stack, taglines } from "@/lib/content";
 import { getBrands } from "@/lib/work";
 
 export const metadata: Metadata = {
@@ -173,11 +173,11 @@ export default async function SimpleEngineer() {
           <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
             <div>
               <p className="type-body text-eng-ink/90">Tell me what you need and when you need it. Contract, remote or on-site. {taglines.engineer}</p>
-              <a href={`mailto:${person.email}?subject=%5BBuild%5D%20`} className="mt-5 inline-block font-mono text-sm text-eng-accent underline-offset-4 hover:underline">
-                {person.email}
+              <a href={mailTo("engineer")} className="mt-5 inline-block font-mono text-sm text-eng-accent underline-offset-4 hover:underline">
+                {mail.engineer.address}
               </a>
             </div>
-            <ContactForm side="engineer" />
+            <ContactForm />
           </div>
         </Section>
       </main>

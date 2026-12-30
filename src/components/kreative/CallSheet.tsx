@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { callSheetKinds, callSheetSun, kreativeOffers, person } from "@/lib/content";
+import { callSheetKinds, callSheetSun, kreativeOffers, mail, mailTo } from "@/lib/content";
 import { clock, goldenHour } from "@/lib/goldenHour";
 import { useFormspree } from "@/components/site/useFormspree";
 import Logo from "@/components/site/Logo";
@@ -35,7 +35,7 @@ const KINDS = callSheetKinds.options;
 export default function CallSheet() {
   const { code, writes } = useSyncExternalStore(booking.subscribe, booking.get, booking.none);
   const full = code === "K"; // both sides: the shoot and the website
-  const { state, onSubmit } = useFormspree((d) => `[Kreate] ${full ? "[Build] " : ""}${d.get("name") ?? ""}`, 900);
+  const { state, onSubmit } = useFormspree("kreative", (d) => `${full ? `${mail.engineer.subject} ` : ""}${d.get("name") ?? ""}`, 900);
   // what day it is, is only known in the browser (the page itself is built ahead of time)
   const now = useSyncExternalStore(noop, today, () => "");
   const [day, setDay] = useState("");
@@ -61,8 +61,8 @@ export default function CallSheet() {
         </h2>
         <p className="mt-7 max-w-md text-lg leading-relaxed text-kre-ink/75">
           Shoots, short films and creative direction. Fill in the call sheet, or write to{" "}
-          <a href={`mailto:${person.email}?subject=%5BKreate%5D%20`} className="text-kre-gold underline-offset-4 hover:underline">
-            {person.email}
+          <a href={mailTo("kreative")} className="text-kre-gold underline-offset-4 hover:underline">
+            {mail.kreative.address}
           </a>
           .
         </p>
@@ -154,11 +154,11 @@ export default function CallSheet() {
                         </p>
                         <label>
                           <span className={label}>The one you have now</span>
-                          <input name="website_now" autoComplete="url" placeholder="Its address, or none yet" className={`${line} focus:!border-[#0071a3]`} />
+                          <input name="website_now" maxLength={300} autoComplete="url" placeholder="Its address, or none yet" className={`${line} focus:!border-[#0071a3]`} />
                         </label>
                         <label>
                           <span className={label}>What the new one should do</span>
-                          <input name="website_new" placeholder="E.g. take orders, show the work" className={`${line} focus:!border-[#0071a3]`} />
+                          <input name="website_new" maxLength={300} placeholder="E.g. take orders, show the work" className={`${line} focus:!border-[#0071a3]`} />
                         </label>
                       </div>
                     </div>
@@ -168,15 +168,15 @@ export default function CallSheet() {
               <div className="grid gap-7 sm:grid-cols-2">
                 <label>
                   <span className={label}>Your name or company</span>
-                  <input required name="name" autoComplete="name" className={line} />
+                  <input required name="name" maxLength={100} autoComplete="name" className={line} />
                 </label>
                 <label>
                   <span className={label}>Email</span>
-                  <input required type="email" name="email" autoComplete="email" className={line} />
+                  <input required type="email" name="email" maxLength={200} autoComplete="email" className={line} />
                 </label>
                 <label className="sm:col-span-2">
                   <span className={label}>Location</span>
-                  <input name="where" placeholder="E.g. Kololi, a studio, your city" className={line} />
+                  <input name="where" maxLength={200} placeholder="E.g. Kololi, a studio, your city" className={line} />
                 </label>
               </div>
               <fieldset>
@@ -199,11 +199,14 @@ export default function CallSheet() {
                   required={!code}
                   name="message"
                   rows={4}
+                  maxLength={5000}
                   placeholder="Who or what it's for, and what you want to feel when you see it."
                   className="callsheet-lines mt-1 block w-full resize-y border-0 bg-transparent px-0 text-[17px] text-[#1d110b] placeholder:text-[#1d110b]/40 focus:outline-none"
                 />
               </label>
               <input type="hidden" name="side" value="kreative" />
+              {/* a trap for bots: people never see it, and Formspree drops any message that fills it in */}
+              <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
               <div className="flex flex-wrap items-end gap-x-5 gap-y-9 max-sm:gap-y-3">
                 <button
                   type="submit"
@@ -216,7 +219,7 @@ export default function CallSheet() {
                 </button>
                 {state === "error" && (
                   <p role="alert" className="order-last w-full text-[15px] text-[#bd361a]">
-                    That didn&apos;t send. Email me directly at {person.email}.
+                    That didn&apos;t send. Email me directly at {mail.kreative.address}.
                   </p>
                 )}
                 {/* on a phone it is signed first, at the right, with the button just under it (Kay, 29 December 2026) */}

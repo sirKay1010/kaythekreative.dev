@@ -1,38 +1,26 @@
 "use client";
 
-import type { Side } from "@/lib/content";
+import { mail } from "@/lib/content";
 import { useFormspree } from "./useFormspree";
 
-const COPY: Record<Side, { prefix: string; ask: string; cta: string; placeholder: string; sent: string }> = {
-  engineer: {
-    prefix: "[Build]",
-    ask: "What are we building?",
-    cta: "Send the brief",
-    placeholder: "E.g. a payments dashboard, a launch site, an assistant that answers on WhatsApp... Timeline and budget help.",
-    sent: "Brief received. I'll reply within two working days.",
-  },
-  kreative: {
-    prefix: "[Kreate]",
-    ask: "What are we making?",
-    cta: "Book the shoot",
-    placeholder: "E.g. portraits, a product launch, an event, a short film... Dates and location help.",
-    sent: "Got it. I'll be in touch about dates soon.",
-  },
+const COPY = {
+  ask: "What are we building?",
+  cta: "Send the brief",
+  placeholder: "E.g. a payments dashboard, a launch site, an assistant that answers on WhatsApp... Timeline and budget help.",
+  sent: "Brief received. I'll reply within two working days.",
 };
 
-export default function ContactForm({ side }: { side: Side }) {
-  const c = COPY[side];
-  const eng = side === "engineer";
-  const { state, onSubmit } = useFormspree((data) => `${c.prefix} ${data.get("name") ?? ""}`);
+/* The engineering side's request for a build. The kreative side has the call sheet (CallSheet.tsx) */
+export default function ContactForm() {
+  const c = COPY;
+  const { state, onSubmit } = useFormspree("engineer", (data) => String(data.get("name") ?? ""));
 
-  const field = eng
-    ? "w-full border border-eng-line bg-eng-raise/60 px-4 py-3.5 font-mono text-sm text-eng-ink placeholder:text-eng-dim focus:border-eng-accent focus:outline-none"
-    : "w-full rounded-2xl border border-kre-ink/15 bg-kre-raise/70 px-4 py-3.5 text-base text-kre-ink placeholder:text-kre-dim focus:border-kre-gold focus:outline-none";
-  const label = eng ? "mb-2 block type-label text-eng-dim" : "mb-2 block text-sm text-kre-dim";
+  const field = "w-full border border-eng-line bg-eng-raise/60 px-4 py-3.5 font-mono text-sm text-eng-ink placeholder:text-eng-dim focus:border-eng-accent focus:outline-none";
+  const label = "mb-2 block type-label text-eng-dim";
 
   if (state === "sent") {
     return (
-      <p role="status" className={eng ? "border border-eng-accent/50 p-6 font-mono text-sm text-eng-accent" : "rounded-2xl border border-kre-gold/40 p-6 font-serif text-xl italic text-kre-gold"}>
+      <p role="status" className="border border-eng-accent/50 p-6 font-mono text-sm text-eng-accent">
         {c.sent}
       </p>
     );
@@ -54,24 +42,20 @@ export default function ContactForm({ side }: { side: Side }) {
         <span className={label}>{c.ask}</span>
         <textarea required name="message" rows={5} maxLength={5000} placeholder={c.placeholder} className={`${field} resize-y`} />
       </label>
-      <input type="hidden" name="side" value={side} />
+      <input type="hidden" name="side" value="engineer" />
       {/* a trap for bots: people never see it, and Formspree drops any message that fills it in */}
       <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
       <div className="flex flex-wrap items-center gap-4">
         <button
           type="submit"
           disabled={state === "sending"}
-          className={
-            eng
-              ? "bg-eng-mark px-6 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.2em] text-graphite transition hover:bg-eng-ink disabled:opacity-60"
-              : "rounded-full bg-kre-ink px-7 py-3.5 text-sm font-medium text-kre-bg transition hover:bg-kre-gold hover:text-graphite disabled:opacity-60"
-          }
+          className="bg-eng-mark px-6 py-3.5 font-mono text-xs font-bold uppercase tracking-[0.2em] text-graphite transition hover:bg-eng-ink disabled:opacity-60"
         >
           {state === "sending" ? "Sending..." : c.cta}
         </button>
         {state === "error" && (
-          <p role="alert" className="text-sm text-[#ff8a7a]">
-            That didn&apos;t send. Email me directly at sirkay1001@gmail.com.
+          <p role="alert" className="text-sm text-rec-ink">
+            That didn&apos;t send. Email me directly at {mail.engineer.address}.
           </p>
         )}
       </div>

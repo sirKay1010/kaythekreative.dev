@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { callSheetKinds, callSheetSun, kreativeOffers, person } from "@/lib/content";
+import { callSheetKinds, callSheetSun, kreativeOffers, mail, mailTo } from "@/lib/content";
 import { clock, goldenHour } from "@/lib/goldenHour";
 import DayPicker from "@/components/site/DayPicker";
 import { useFormspree } from "@/components/site/useFormspree";
@@ -23,7 +23,7 @@ export default function SimpleBooking() {
   const [day, setDay] = useState("");
   const now = useSyncExternalStore(noop, today, () => ""); // what day it is, is only known in the browser
   const full = code === "K";
-  const { state, onSubmit } = useFormspree((d) => `[Kreate] ${full ? "[Build] " : ""}${d.get("name") ?? ""}`);
+  const { state, onSubmit } = useFormspree("kreative", (d) => `${full ? `${mail.engineer.subject} ` : ""}${d.get("name") ?? ""}`);
   const sun = day ? goldenHour(new Date(`${day}T12:00Z`), callSheetSun.lat, callSheetSun.lon) : null;
   const light = sun ? `${clock(sun.start)} to ${clock(sun.sunset)}` : "";
   return (
@@ -50,8 +50,8 @@ export default function SimpleBooking() {
         <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
           <p className="type-body text-kre-ink/80">
             Shoots, short films and creative direction. Fill this in, or write to{" "}
-            <a href={`mailto:${person.email}?subject=%5BKreate%5D%20`} className="text-kre-gold underline underline-offset-4">
-              {person.email}
+            <a href={mailTo("kreative")} className="text-kre-gold underline underline-offset-4">
+              {mail.kreative.address}
             </a>
             .
           </p>
@@ -85,11 +85,11 @@ export default function SimpleBooking() {
                 <>
                   <label>
                     <span className={label}>The website you have now</span>
-                    <input name="website_now" autoComplete="url" placeholder="Its address, or none yet" className={field} />
+                    <input name="website_now" maxLength={300} autoComplete="url" placeholder="Its address, or none yet" className={field} />
                   </label>
                   <label>
                     <span className={label}>What the new one should do</span>
-                    <input name="website_new" placeholder="E.g. take orders, show the work" className={field} />
+                    <input name="website_new" maxLength={300} placeholder="E.g. take orders, show the work" className={field} />
                   </label>
                 </>
               )}
@@ -107,7 +107,7 @@ export default function SimpleBooking() {
               {light && <input type="hidden" name="golden_hour" value={`${light}, ${callSheetSun.place}`} />}
               <label>
                 <span className={label}>Location</span>
-                <input name="where" placeholder="E.g. Kololi, a studio, your city" className={field} />
+                <input name="where" maxLength={200} placeholder="E.g. Kololi, a studio, your city" className={field} />
               </label>
               <fieldset className="sm:col-span-2">
                 <legend className={label}>{callSheetKinds.asks}</legend>
@@ -133,7 +133,7 @@ export default function SimpleBooking() {
                 </button>
                 {state === "error" && (
                   <p role="alert" className="mt-3 text-[15px] text-rec-ink">
-                    That didn&apos;t send. Email me directly at {person.email}.
+                    That didn&apos;t send. Email me directly at {mail.kreative.address}.
                   </p>
                 )}
               </div>
