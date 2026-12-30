@@ -157,30 +157,38 @@ export const newHero = (h: Omit<Hero, "alt" | "face" | "close"> & Partial<Hero>)
 };
 
 /*
- * The welcome a first visit opens on (Kay's idea, 30 December 2026: two looks to pick from, and its words
- * his to change with the seasons). Both looks have the same heading and the same note: "note" has it written
- * out over the two buttons, "tiles" has a tile for each view and folds the note away behind a link.
+ * The welcome a first visit opens on (Kay's idea, 30 December 2026: a few looks to pick from, and its words
+ * his to change with the seasons). They all have the same heading and the same note: "note" has it written out
+ * over the two buttons, "tiles" has a tile for each view and folds the note away behind a link, and "short" has
+ * its first line or two over the buttons, with a small link that opens the rest.
  * In the note, a new line begins wherever Kay pressed Enter, and an empty one leaves a gap.
  */
-export type WelcomeLook = "note" | "tiles";
-export const WELCOME_LOOKS: WelcomeLook[] = ["note", "tiles"];
+export type WelcomeLook = "note" | "tiles" | "short";
+export const WELCOME_LOOKS: WelcomeLook[] = ["note", "tiles", "short"];
 export type Greeting = {
   look: WelcomeLook;
   title: string;
   note: string;
   read: string; // the link that unfolds the note under the tiles
+  more: string; // and the small one that opens the rest of it, in the short look
   simple: string; // the tiles: a name each, and a few words under it
   simpleLine: string;
   kreative: string;
   kreativeLine: string;
 };
 // as many letters as each takes: more, and the note stops fitting a small phone, or a tile's name breaks in two ("Kreative View" fits)
-export const WELCOME_MOST = { title: 50, note: 420, read: 32, simple: 14, simpleLine: 30, kreative: 14, kreativeLine: 30 } as const;
+export const WELCOME_MOST = { title: 50, note: 420, read: 32, more: 32, simple: 14, simpleLine: 30, kreative: 14, kreativeLine: 30 } as const;
 export type WelcomeWord = keyof typeof WELCOME_MOST;
 // the note's lines, and which have a gap before them
 export const noteLines = (note: string) => {
   const all = note.split("\n").map((l) => l.trim());
   return all.flatMap((words, i) => (words ? [{ words, gap: i > 0 && !all[i - 1] }] : []));
+};
+
+// what the short look shows of it, and the rest: the first two lines, or only the first if a gap follows it
+export const shortNote = (lines: ReturnType<typeof noteLines>) => {
+  const n = lines[1]?.gap ? 1 : 2;
+  return [lines.slice(0, n), lines.slice(n)] as const;
 };
 
 /*

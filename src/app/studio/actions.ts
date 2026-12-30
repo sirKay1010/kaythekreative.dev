@@ -405,18 +405,19 @@ export const writeWelcome = async (patch: Partial<Greeting>) =>
   edit((list) => {
     const said = only<Greeting>(patch, {
       look: (x) => {
-        if (!WELCOME_LOOKS.includes(x as WelcomeLook)) throw new Say("Pick one of the two looks.");
+        if (!WELCOME_LOOKS.includes(x as WelcomeLook)) throw new Say("Pick one of the looks.");
         return x as WelcomeLook;
       },
       title: (x) => words(x, WELCOME_MOST.title),
       note: (x) => lined(x, WELCOME_MOST.note), // may be empty: then there is no note
       read: (x) => words(x, WELCOME_MOST.read),
+      more: (x) => words(x, WELCOME_MOST.more),
       simple: (x) => words(x, WELCOME_MOST.simple),
       simpleLine: (x) => words(x, WELCOME_MOST.simpleLine),
       kreative: (x) => words(x, WELCOME_MOST.kreative),
       kreativeLine: (x) => words(x, WELCOME_MOST.kreativeLine),
     });
-    for (const k of ["title", "read", "simple", "kreative"] as const) if (said[k] === "") throw new Say("That one can't be empty.");
+    for (const k of ["title", "read", "more", "simple", "kreative"] as const) if (said[k] === "") throw new Say("That one can't be empty.");
     list.welcome = { ...list.welcome, ...said };
   });
 

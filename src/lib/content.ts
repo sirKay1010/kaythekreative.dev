@@ -607,13 +607,15 @@ export const welcome: Greeting = {
     "Otherwise, enjoy the kreative experience.",
   ].join("\n"),
   read: "Read my note",
+  more: "Read more",
   simple: "Simple",
   simpleLine: "Quick and calm",
   kreative: "Kreative",
   kreativeLine: "Full motion",
 };
 export const welcomeSaid = {
-  fold: "Fold it away", // the link, once the note is open
+  fold: "Fold it away", // the link under the tiles, once the note is open
+  less: "Read less", // the short look's
   alt: "Kay, drawn in particles, standing on the line between his two sides: cyan pixels on the left, warm light on the right",
 };
 

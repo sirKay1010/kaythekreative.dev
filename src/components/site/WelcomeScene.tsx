@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, type CSSProperties, type MouseEvent, type Ref } from "react";
+import { useState, type CSSProperties, type MouseEvent, type ReactNode, type Ref } from "react";
 import { viewNames, welcomeSaid } from "@/lib/content";
-import { noteLines, type Greeting } from "@/lib/studio/types";
+import { noteLines, shortNote, type Greeting } from "@/lib/studio/types";
 import type { View } from "@/lib/view";
 import Logo from "./Logo";
 import { ViewIcon } from "./ViewTab";
@@ -13,13 +13,14 @@ import { ViewIcon } from "./ViewTab";
  * is what a first visit gets. It sizes itself to the box it is in (which sets container-type: size), not the
  * window, so a preview of a phone is laid out as a phone.
  *
- * It has two looks (Kay, 30 December 2026), picked in the studio, as its words are:
+ * It has three looks (Kay, 30 December 2026), picked in the studio, as its words are:
  *   note    his words written out, and a button for each view under them
  *   tiles   a tile for each view straight under the heading, to be read at a glance, and his words folded
  *           away behind a link
  * The buttons and the tiles are empty, each outlined in its own colour and cut as its side of the frame is:
  * square and cyan, round and gold (Kay's call).
- * In both, a line of the note begins where he pressed Enter. On a computer the first look widens so that each
+ *   short   the first line or two of his words, a small link under them that opens the rest, and the buttons
+ * In all of them, a line of the note begins where he pressed Enter. On a computer the first look widens so that each
  * of his lines stays on one row, as long as they are short enough to; longer ones wrap in the narrow box.
  */
 
@@ -47,9 +48,10 @@ type Props = {
 export default function WelcomeScene({ words, pick, canvas, slot, note, titleId, unfold = false, onFold }: Props) {
   const lines = noteLines(words.note);
   const tiles = words.look === "tiles";
-  const wide = !tiles && lines.length > 1 && Math.max(...lines.map((l) => l.words.length)) <= EACH_ON_A_ROW;
+  const [first, rest] = shortNote(lines);
+  const wide = words.look === "note" && lines.length > 1 && Math.max(...lines.map((l) => l.words.length)) <= EACH_ON_A_ROW;
   // the heading, the lines and the buttons come in one after another, over the same third of a second however many there are
-  const steps = tiles ? 2 : lines.length + 1;
+  const steps = tiles ? 2 : words.look === "short" ? first.length + 2 : lines.length + 1;
   const turn = (i: number) => ({ "--at": `${(1.1 + (0.3 * i) / steps).toFixed(3)}s` }) as CSSProperties;
   const to = (view: View) => ({ href: `/view?to=${view}`, rel: "nofollow", onClick: (e: MouseEvent) => pick(view, e), "data-pick": view === "simple" ? "left" : "right" });
 
@@ -72,7 +74,7 @@ export default function WelcomeScene({ words, pick, canvas, slot, note, titleId,
         <div
           ref={note}
           tabIndex={-1}
-          className={`welcome-note relative w-full max-w-[19.25rem] shrink-0 px-[18px] py-4 text-cream @3xl:px-6 @3xl:py-5 [@container_(max-height:700px)]:py-3.5 ${wide ? "@3xl:w-max @3xl:min-w-[26rem] @3xl:max-w-[38rem]" : "@3xl:max-w-[26rem]"}`}
+          className={`welcome-note relative w-full max-w-[19.25rem] shrink-0 px-[18px] py-4 text-cream @3xl:px-6 @3xl:py-5 [@container_(max-height:700px)]:py-3.5 ${wide ? "@3xl:w-max @3xl:min-w-[26rem] @3xl:max-w-[38rem]" : words.look === "short" ? "@3xl:max-w-[29.5rem]" : "@3xl:max-w-[26rem]"}`}
           style={{ outline: "none" }}
         >
           <div aria-hidden className="welcome-plate">
@@ -87,6 +89,17 @@ export default function WelcomeScene({ words, pick, canvas, slot, note, titleId,
             {words.title}
           </h2>
 
+          {words.look === "note" && <Note lines={lines} turn={turn} />}
+          {words.look === "short" && (
+            <div className="text-balance text-center">
+              <Note lines={first} turn={turn} />
+              {rest.length > 0 && (
+                <Folded link={[words.more, welcomeSaid.less]} unfold={unfold} onFold={onFold} style={turn(steps - 1)} fine>
+                  <Note lines={rest} carriesOn spent={first.some((l) => KREATIVITY.test(l.words))} />
+                </Folded>
+              )}
+            </div>
+          )}
           {tiles ? (
             <>
               <div style={turn(1)} className="welcome-line relative mt-3.5 grid grid-cols-2 gap-2.5 @3xl:mt-4 @3xl:gap-3">
@@ -105,20 +118,21 @@ export default function WelcomeScene({ words, pick, canvas, slot, note, titleId,
                   </span>
                 </a>
               </div>
-              {lines.length > 0 && <Folded words={words} unfold={unfold} onFold={onFold} style={turn(2)} />}
+              {lines.length > 0 && (
+                <Folded link={[words.read, welcomeSaid.fold]} unfold={unfold} onFold={onFold} style={turn(2)}>
+                  <Note lines={lines} />
+                </Folded>
+              )}
             </>
           ) : (
-            <>
-              <Note lines={lines} turn={turn} />
-              <div style={turn(steps)} className="welcome-line relative mx-auto mt-3.5 flex max-w-[23rem] items-stretch gap-2.5">
-                <a {...to("simple")} className="grid place-items-center border-[1.5px] border-eng-accent px-3 py-2.5 text-center font-mono text-[9.5px] uppercase leading-tight tracking-[0.06em] transition-colors hover:bg-eng-accent/12 @3xl:px-4 @3xl:text-[10px] @3xl:tracking-[0.12em]">
-                  {viewNames.simple}
-                </a>
-                <a {...to("kreative")} className="flex-1 rounded-lg border-[1.5px] border-kre-gold px-3 py-3 text-center font-serif text-[15px] italic leading-none transition-colors hover:bg-kre-gold/12">
-                  The {viewNames.kreative.toLowerCase()}
-                </a>
-              </div>
-            </>
+            <div style={turn(steps)} className="welcome-line relative mx-auto mt-3.5 flex max-w-[23rem] items-stretch gap-2.5">
+              <a {...to("simple")} className="grid place-items-center border-[1.5px] border-eng-accent px-3 py-2.5 text-center font-mono text-[9.5px] uppercase leading-tight tracking-[0.06em] transition-colors hover:bg-eng-accent/12 @3xl:px-4 @3xl:text-[10px] @3xl:tracking-[0.12em]">
+                {viewNames.simple}
+              </a>
+              <a {...to("kreative")} className="flex-1 rounded-lg border-[1.5px] border-kre-gold px-3 py-3 text-center font-serif text-[15px] italic leading-none transition-colors hover:bg-kre-gold/12">
+                The {viewNames.kreative.toLowerCase()}
+              </a>
+            </div>
           )}
         </div>
       </div>
@@ -129,8 +143,10 @@ export default function WelcomeScene({ words, pick, canvas, slot, note, titleId,
 const long = (name: string) => name.length > 9; // "Kreative View": a little smaller, to stay on one row
 const TILE = "grid border-[1.5px] transition-colors min-h-[6.5rem] content-between gap-4 px-3 pb-3 pt-3.5 text-left @3xl:min-h-[7.25rem] @3xl:px-4 @3xl:pb-3.5 @3xl:pt-4";
 
-/* The note under the tiles, folded away. It opens without the page's script too */
-function Folded({ words, unfold, onFold, style }: { words: Greeting; unfold: boolean; onFold?: () => void; style: CSSProperties }) {
+/* The note, or the rest of it, folded away behind a link: [to open it, to fold it]. It opens without the page's
+   script too. `fine`: small, and once it is open the link goes to the foot of it, so the words read on */
+type FoldedProps = { link: [string, string]; unfold: boolean; onFold?: () => void; style: CSSProperties; fine?: boolean; children: ReactNode };
+function Folded({ link, unfold, onFold, style, fine, children }: FoldedProps) {
   const [open, setOpen] = useState(false);
   const shown = open || unfold;
   return (
@@ -141,25 +157,29 @@ function Folded({ words, unfold, onFold, style }: { words: Greeting; unfold: boo
         onFold?.();
       }}
       style={style}
-      className="welcome-line welcome-fold fold relative -mb-2"
+      className={`welcome-line welcome-fold fold relative ${fine ? "-mb-2 flex flex-col" : "-mb-2"}`}
     >
-      <summary className="mx-auto flex w-fit cursor-pointer list-none items-center gap-1.5 px-3 pb-2 pt-3 text-[13px] leading-5 text-cream/85 underline decoration-cream/30 underline-offset-4 transition-colors hover:text-cream hover:decoration-cream/70 [&::-webkit-details-marker]:hidden">
-        {shown ? welcomeSaid.fold : words.read}
-        <svg viewBox="0 0 12 12" aria-hidden className={`size-2.5 shrink-0 fill-none stroke-current transition-transform duration-300 ${shown ? "rotate-180" : ""}`} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <summary
+        className={`mx-auto flex w-fit cursor-pointer list-none items-center px-3 underline decoration-cream/30 underline-offset-4 transition-colors hover:text-cream hover:decoration-cream/70 [&::-webkit-details-marker]:hidden ${
+          fine ? "order-last gap-1 py-2 text-[11.5px] leading-4 text-cream/70" : "gap-1.5 pb-2 pt-3 text-[13px] leading-5 text-cream/85"
+        }`}
+      >
+        {link[shown ? 1 : 0]}
+        <svg viewBox="0 0 12 12" aria-hidden className={`shrink-0 fill-none stroke-current transition-transform duration-300 ${fine ? "size-2" : "size-2.5"} ${shown ? "rotate-180" : ""}`} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
           <path d="M2 4.2 6 8.2l4-4" />
         </svg>
       </summary>
-      <div className="-mt-1 pb-2 text-balance">
-        <Note lines={noteLines(words.note)} />
-      </div>
+      <div className={fine ? "" : "-mt-1 pb-2 text-balance"}>{children}</div>
     </details>
   );
 }
 
-function Note({ lines, turn }: { lines: ReturnType<typeof noteLines>; turn?: (i: number) => CSSProperties }) {
-  const turned = lines.findIndex((l) => KREATIVITY.test(l.words)); // only the first one turns over
+/* Lines of the note. `carriesOn`: they follow others, so no gap of their own before them; `spent`: the k has turned in those */
+type NoteProps = { lines: ReturnType<typeof noteLines>; turn?: (i: number) => CSSProperties; carriesOn?: boolean; spent?: boolean };
+function Note({ lines, turn, carriesOn, spent }: NoteProps) {
+  const turned = spent ? -1 : lines.findIndex((l) => KREATIVITY.test(l.words)); // only the first one turns over
   return lines.map((l, i) => (
-    <p key={i} style={turn?.(i + 1)} className={`${turn ? "welcome-line relative" : ""} text-[14px] leading-[1.55] text-cream/85 @3xl:text-[14.5px] ${i === 0 || l.gap ? "mt-2" : ""}`}>
+    <p key={i} style={turn?.(i + 1)} className={`${turn ? "welcome-line relative" : ""} text-[14px] leading-[1.55] text-cream/85 @3xl:text-[14.5px] ${l.gap || (i === 0 && !carriesOn) ? "mt-2" : ""}`}>
       <Said words={l.words} turns={i === turned} />
     </p>
   ));

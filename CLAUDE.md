@@ -26,11 +26,12 @@ Kay's idea, 24 December 2026. **The kreative experience** is the site as describ
 structure, words, colours and lettering with the spectacle taken out: simple, but not static (Kay, after a first version that
 was "a little too simple"). Add to it lightly, nothing over the top.
 
-- **The welcome's two looks** (Kay, 30 December 2026): "The note", as described below, and "Two tiles", a tile for each view under the
-  heading (Simple, Kreative; empty and outlined, as the buttons are) with the note folded behind "Read my note". Which one shows and every word is Kay's in the studio, under
+- **The welcome's three looks** (Kay, 30 December 2026): "The note", as described below; "Two tiles", a tile for each view under the
+  heading (Simple, Kreative; empty and outlined, as the buttons are) with the note folded behind "Read my note"; and "Short note", the
+  note's first two lines (only the first if an empty line follows it), a small "Read more" under them that opens the rest, then the two buttons. Which one shows and every word is Kay's in the studio, under
   Welcome (`list.welcome`, `getWelcome` in `work.ts`); `welcome` in `content.ts` is only what shows until he writes his own. In the note a
   new line begins where he pressed Enter, an empty one leaves a gap, and on a computer the box widens to keep each line on one row.
-  `WelcomeScene.tsx` draws both, for the site and the studio's previews alike, and sizes itself to its box (container queries, never `md:`).
+  `WelcomeScene.tsx` draws them all, for the site and the studio's previews alike, and sizes itself to its box (container queries, never `md:`).
 - **The welcome** (`Welcome.tsx`) comes up on a first visit only, on whichever page that is. Kay in particles
   (`portrait.ts`, its `seam`, `gather` and `scatter`) stands on the seam, cyan pixels left and warm light right, behind a note framed
   as in the logo. The note goes with the theme (Kay, 29 December 2026; it was paper in both), and opens once out of the logo itself: the framed K comes up,
@@ -302,7 +303,7 @@ Kay's brand brief and logo kit (December 2026) are the source; see the memory no
 - Videos are Mux "basic" quality, 1080p at most: free to prepare, about 25 cents a month to store the lot, inside the $20 credit. Don't turn on "plus" or MP4 downloads without asking: they cost.
 - A video's still is the middle of it, or the nearest clear moment if that is black or a title card (`clearMoment`); Kay moves it with the slider.
 - `dbf` and `naming-ceremony` show children's faces: Kay cleared both to go online on 18 December 2026.
-- **Welcome** (`/studio/welcome`, `list.welcome`; Kay, 30 December 2026) is the first visit's welcome: which of its two looks people get,
+- **Welcome** (`/studio/welcome`, `list.welcome`; Kay, 30 December 2026) is the first visit's welcome: which of its three looks people get,
   and its words, for the seasons too. The previews are the real thing at a computer's and a phone's size and follow the typing; "Play it
   full size" plays it over the studio without remembering a view (`tryWelcome`). "Put the first words back" returns to `content.ts`.
 - **Brands** (`/studio/brands`, `list.brands`; Kay's ask, 21 December 2026) are the logos of who Kay has worked with, in the strip
