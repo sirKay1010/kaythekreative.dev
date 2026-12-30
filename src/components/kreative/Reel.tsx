@@ -718,11 +718,12 @@ function Rolls({ rolls, lit, onGo }: { rolls: Roll[]; lit: string | null; onGo: 
             const on = r.id === now?.id;
             return (
               <li key={r.id}>
-                <a href={`?set=${r.id}`} aria-current={on} aria-label={`${rollName(r)}, ${r.title}, ${r.shots.length} ${r.shots.length === 1 ? "frame" : "frames"}`} onClick={go(r.id)} className="roll-link group block pt-1">
+                <a href={`?set=${r.id}`} aria-current={on} onClick={go(r.id)} className="roll-link group block pt-1">
                   <ShootStack of={r} picked={!r.n} lit={on} />
-                  <span aria-hidden className={`mt-2 block truncate font-serif text-[13.5px] italic leading-tight transition-colors ${on ? "text-kre-gold" : "text-kre-ink/70 group-hover:text-kre-ink"}`}>{r.title}</span>
-                  <span aria-hidden className="mt-0.5 block font-mono text-[9.5px] uppercase tabular-nums tracking-[0.14em] text-kre-dim">
+                  <span className={`mt-2 block truncate font-serif text-[13.5px] italic leading-tight transition-colors ${on ? "text-kre-gold" : "text-kre-ink/70 group-hover:text-kre-ink"}`}>{r.title}</span>
+                  <span className="mt-0.5 block font-mono text-[9.5px] uppercase tabular-nums tracking-[0.14em] text-kre-dim">
                     {r.n ? pad(r.n) : kreativePicks.tag} · {r.shots.length}
+                    <span className="sr-only"> {r.shots.length === 1 ? "frame" : "frames"}</span>
                   </span>
                 </a>
               </li>
@@ -749,6 +750,7 @@ function Rolls({ rolls, lit, onGo }: { rolls: Roll[]; lit: string | null; onGo: 
                     <span className={`mt-2 block truncate font-serif text-[15px] italic leading-tight ${on ? "text-kre-gold" : ""}`}>{r.title}</span>
                     <span className="mt-0.5 block whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.08em] text-kre-dim">
                       {r.n ? pad(r.n) : kreativePicks.tag} · {r.shots.length}
+                      <span className="sr-only"> {r.shots.length === 1 ? "frame" : "frames"}</span>
                     </span>
                   </a>
                 </li>

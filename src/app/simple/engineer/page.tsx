@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import Mark from "@/components/engineer/Mark";
 import GtqrMock from "@/components/engineer/GtqrMock";
@@ -6,13 +5,10 @@ import { withTicks } from "@/components/engineer/Tick";
 import ContactForm from "@/components/site/ContactForm";
 import { Logos, Section, SimpleFooter, SimpleNav, wrap } from "@/components/simple/SimpleChrome";
 import { education, engineerAbout as about, engineerBrands, engineerHero, engineerOffers, engineerStats, experience, mail, mailTo, person, projects, stack, taglines } from "@/lib/content";
+import { metaFor } from "@/lib/meta";
 import { getBrands } from "@/lib/work";
 
-export const metadata: Metadata = {
-  title: "The Kreative Engineer",
-  description: `${engineerHero.intro} Available for contract work.`,
-  alternates: { canonical: "/engineer" },
-};
+export const metadata = metaFor.engineer;
 
 /*
  * The engineering side in the simple view: the same sheets in the same order, on a plain ground, with

@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
-import { callSheetKinds, callSheetSun, mail, mailTo, type Offer } from "@/lib/content";
+import { callSheetKinds, callSheetSun, mail, mailTo, privacyLinks, type Offer } from "@/lib/content";
 import { clock, goldenHour } from "@/lib/goldenHour";
 import DayPicker from "@/components/site/DayPicker";
 import { useFormspree } from "@/components/site/useFormspree";
@@ -136,6 +137,9 @@ export default function SimpleBooking({ offers }: { offers: Offer[] }) {
                     That didn&apos;t send. Email me directly at {mail.kreative.address}.
                   </p>
                 )}
+                <Link href="/privacy" className="mt-5 block w-fit text-[13px] text-kre-dim underline underline-offset-4 hover:text-kre-gold">
+                  {privacyLinks.form}
+                </Link>
               </div>
             </form>
           )}

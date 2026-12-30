@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import SiteFooter from "@/components/site/SiteFooter";
 import FocusHero from "@/components/kreative/FocusHero";
 import WorkStory from "@/components/kreative/WorkStory";
@@ -7,6 +6,7 @@ import CallSheet from "@/components/kreative/CallSheet";
 import Reframe from "@/components/kreative/Reframe";
 import LogoStrip from "@/components/site/LogoStrip";
 import { kreativeBrands } from "@/lib/content";
+import { metaFor } from "@/lib/meta";
 import { forStory, getBrands, getHeroes, getOffers, getWork } from "@/lib/work";
 
 /*
@@ -16,20 +16,19 @@ import { forStory, getBrands, getHeroes, getOffers, getWork } from "@/lib/work";
  * another (the nav, the hero's buttons, a booking card) is the camera reframing (Reframe).
  */
 
-export const metadata: Metadata = {
-  title: "Kreative with a K",
-  description: "I'm Kay, a photographer and filmmaker. Africa-based, currently in The Gambia and open to remote work. Stills and stills in motion, and open for bookings.",
-};
+export const metadata = metaFor.kreative;
 
 export default async function KreativePage() {
   const [{ photos, play, line }, work, brands, offers] = await Promise.all([getHeroes(), getWork(), getBrands("kreative"), getOffers()]);
   return (
     <>
-      <FocusHero photos={photos} play={play} line={line} />
-      <LogoStrip brands={brands} title={kreativeBrands.title} side="kreative" />
-      <WorkStory work={forStory(work)} />
-      <Booked offers={offers} />
-      <CallSheet offers={offers} />
+      <main>
+        <FocusHero photos={photos} play={play} line={line} />
+        <LogoStrip brands={brands} title={kreativeBrands.title} side="kreative" />
+        <WorkStory work={forStory(work)} />
+        <Booked offers={offers} />
+        <CallSheet offers={offers} />
+      </main>
       <SiteFooter side="kreative" />
       {/* from section to section, the camera reframes */}
       <Reframe />

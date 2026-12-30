@@ -1,6 +1,7 @@
 "use client";
 
-import { mail } from "@/lib/content";
+import Link from "next/link";
+import { mail, privacyLinks } from "@/lib/content";
 import { useFormspree } from "./useFormspree";
 
 const COPY = {
@@ -59,6 +60,9 @@ export default function ContactForm() {
           </p>
         )}
       </div>
+      <Link href="/privacy" className="w-fit text-xs text-eng-dim underline underline-offset-4 hover:text-eng-accent">
+        {privacyLinks.form}
+      </Link>
     </form>
   );
 }

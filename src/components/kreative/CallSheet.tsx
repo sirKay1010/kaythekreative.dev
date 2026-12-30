@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
-import { callSheetKinds, callSheetSun, mail, mailTo, type Offer } from "@/lib/content";
+import { callSheetKinds, callSheetSun, mail, mailTo, privacyLinks, type Offer } from "@/lib/content";
 import { clock, goldenHour } from "@/lib/goldenHour";
 import { useFormspree } from "@/components/site/useFormspree";
 import Logo from "@/components/site/Logo";
@@ -61,7 +62,7 @@ export default function CallSheet({ offers }: { offers: Offer[] }) {
         </h2>
         <p className="mt-7 max-w-md text-lg leading-relaxed text-kre-ink/75">
           Shoots, short films and creative direction. Fill in the call sheet, or write to{" "}
-          <a href={mailTo("kreative")} className="text-kre-gold underline-offset-4 hover:underline">
+          <a href={mailTo("kreative")} className="text-kre-gold underline underline-offset-4">
             {mail.kreative.address}
           </a>
           .
@@ -225,6 +226,9 @@ export default function CallSheet({ offers }: { offers: Offer[] }) {
                 {/* on a phone it is signed first, at the right, with the button just under it (Kay, 29 December 2026) */}
                 <div className="max-sm:order-first max-sm:flex max-sm:basis-full max-sm:justify-end sm:ml-auto">{signed}</div>
               </div>
+              <Link href="/privacy" className="-mt-2 w-fit text-[13px] text-[#5b3a28] underline underline-offset-4 hover:text-[#1d110b]">
+                {privacyLinks.form}
+              </Link>
             </div>
           </form>
         )}

@@ -10,5 +10,5 @@ export default function Player({ video, poster, label }: { video: string; poster
   useEffect(() => {
     if (el.current && mux) return stream(el.current, video).stop;
   }, [mux, video]);
-  return <video ref={el} src={mux ? undefined : video} poster={poster} aria-label={label} controls autoPlay playsInline className="size-full bg-black object-contain" />;
+  return <video ref={el} src={mux ? undefined : video} poster={poster} aria-label={label} controls controlsList="nodownload" autoPlay playsInline className="size-full bg-black object-contain" />;
 }

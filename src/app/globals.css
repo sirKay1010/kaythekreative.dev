@@ -156,6 +156,15 @@ body {
   label:has(> input[type="checkbox"], > input[type="radio"]) {
     cursor: pointer;
   }
+  /* Kay's pictures aren't for taking: nothing to save from a long press on an iPhone, and nothing to drag out (KeepPictures.tsx) */
+  img,
+  video,
+  a:has(img, video) {
+    -webkit-touch-callout: none;
+  }
+  img {
+    -webkit-user-drag: none;
+  }
 }
 
 ::selection {

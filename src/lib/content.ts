@@ -136,7 +136,7 @@ export const engineerPortrait = {
   alt: "Kay's portrait drawn in cyan pixels: the afro, a steady look, the patterned shirt. It turns its head toward your cursor.",
   tag: "A", // the detail callout on the small figure
   open: "About me",
-  openLabel: "About Kay: opens Detail A, his portrait enlarged with a few words about him",
+  openLabel: "Fig. 01, About me: opens Detail A, Kay's portrait enlarged with a few words about him",
 };
 
 export const engineerAbout = {
@@ -274,12 +274,12 @@ export const projects: Project[] = [
   },
 ];
 
-// The blank sheet at the end of Selected work: held for the next build.
+// The blank sheet at the end of Selected work: held for the visitor, to work with Kay (his idea).
 export const workReserved = {
-  stamp: "Reserved",
+  stamp: "Reserved for you",
   kind: "Your project",
-  title: "This sheet is blank",
-  body: "Held for the next build. A product, a site with a point of view, or an assistant that stays inside the lines.",
+  title: "This sheet is yours",
+  body: "I've kept it blank for what we build together. A product, a site with a point of view, or an assistant that stays inside the lines.",
   cta: "Start a build →",
 };
 
@@ -661,6 +661,49 @@ export const errorPage = {
   sub: "That one's on me, not you. Try again, or pick a side.",
   retry: "Try again",
 };
+
+// The privacy note (/privacy), a draft for Kay to approve or rewrite. Every line says what the code does, so change it
+// when that changes: the forms (useFormspree.ts), the counting (Visits.tsx), and what the browser keeps (view.ts, ThemeSwitch, kit.tsx)
+export const privacyNote = {
+  title: "Privacy note",
+  about: "What Kay does with your name, email and message when you write to him, what this website counts, and what your browser remembers.",
+  date: { iso: "2026-12-30", said: "30 December 2026" },
+  intro: "On a shoot, you'd sign a release for me. This is the same form the other way round: what I do with what you give me, signed by me.",
+  clauses: [
+    {
+      title: "When you write to me",
+      body: [
+        "The forms ask for your name, your email and what you have in mind. The call sheet also takes a day, a place and, if you want the website too, a few words about it. I use all of it to answer you and to plan the work.",
+        "I don't sell it, and I won't put you on a mailing list.",
+      ],
+    },
+    {
+      title: "Where it goes",
+      body: ["A service called Formspree takes the form and sends it to my email, which is with Google. Formspree keeps a copy in my account there. This website doesn't keep one."],
+    },
+    {
+      title: "If you're only looking around",
+      body: [
+        "I count visits, to see what people look at: which pages, roughly where from, on what kind of device, and which website sent them. Vercel does the counting. It uses no cookies, and it can't tell that you're the same person tomorrow, or follow you to another website.",
+        "There are no adverts here.",
+      ],
+    },
+    {
+      title: "What your browser remembers",
+      body: ["One cookie, for the view you picked, for a year. Your browser also keeps whether you like it light or dark, and whether you paused the motion. None of it says who you are."],
+    },
+    {
+      title: "Who delivers it",
+      body: ["As with any website, the companies that deliver this one see your internet address when they send you a page, a photo or a film. Here those are Vercel, Cloudflare and Mux. Links to places like Instagram and GitHub take you to their websites, which have their own rules."],
+    },
+    {
+      title: "If you change your mind",
+      body: ["Ask me what I have from you, or ask me to delete it, and I will."],
+    },
+  ],
+};
+// how the pages and the forms point to it
+export const privacyLinks = { foot: "Privacy", form: "What I do with your details" };
 
 export const seamLinks = {
   engineer: "Software engineer",

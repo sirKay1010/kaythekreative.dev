@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Framed } from "@/components/kreative/pictures";
 import { SimpleNav, wrap } from "@/components/simple/SimpleChrome";
 import SimpleWork, { WorkFromAddress } from "@/components/simple/SimpleWork";
 import { kreativeHome, kreativeWork, socials } from "@/lib/content";
+import { metaForWork } from "@/lib/meta";
 import { getWork } from "@/lib/work";
 
 // Photography, and filmmaking, in the simple view: the full pages' work as plain grids (SimpleWork)
@@ -14,10 +14,7 @@ export const generateStaticParams = () => kreativeWork.map((w) => ({ work: w.slu
 
 type Props = { params: Promise<{ work: string }> };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { work } = await params;
-  return { title: `${kreativeWork.find((w) => w.slug === work)?.name}, Kreative with a K`, alternates: { canonical: `${kreativeHome}/${work}` } };
-}
+export const generateMetadata = async ({ params }: Props) => metaForWork((await params).work);
 
 export default async function SimpleWorkPage({ params }: Props) {
   const { work: slug } = await params;

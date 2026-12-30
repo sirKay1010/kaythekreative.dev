@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import SideNav from "@/components/site/SideNav";
 import SiteFooter from "@/components/site/SiteFooter";
@@ -13,11 +12,9 @@ import VerbCycle from "@/components/engineer/VerbCycle";
 import Mark from "@/components/engineer/Mark";
 import LogoStrip from "@/components/site/LogoStrip";
 import { education, engineerBrands, engineerHero, engineerOffers, engineerStats, experience, mail, mailTo, person, projects, stack, taglines } from "@/lib/content";
+import { metaFor } from "@/lib/meta";
 
-export const metadata: Metadata = {
-  title: "The Kreative Engineer",
-  description: `${engineerHero.intro} Available for contract work.`,
-};
+export const metadata = metaFor.engineer;
 
 /*
  * The engineer side is a set of drawing sheets on a drafting table. The blueprint grid is the

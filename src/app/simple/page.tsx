@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import Logo from "@/components/site/Logo";
 import ThemeSwitch from "@/components/site/ThemeSwitch";
 import { landingHint, landingPeek, person, sideNames, taglines } from "@/lib/content";
+import { metaFor } from "@/lib/meta";
 
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+export const metadata = metaFor.home;
 
 // The landing, plainly: the two sides next to each other, both of the headline's words at once,
 // the logo on the seam where the mark turns. Each half is the way in.

@@ -492,8 +492,9 @@ export default function Orbit({ work, more, set: askedSet = null, shoot: askedSh
                           >
                             <span className="min-w-0 truncate font-serif text-[17px] italic leading-snug">{s.title}</span>
                             {cs.length > 1 && (
-                              <span className="ml-auto shrink-0 font-mono text-[11px] tabular-nums text-kre-dim" aria-label={`${cs.length} clips`}>
+                              <span className="ml-auto shrink-0 font-mono text-[11px] tabular-nums text-kre-dim">
                                 {cs.length}
+                                <span className="sr-only"> clips</span>
                               </span>
                             )}
                           </button>

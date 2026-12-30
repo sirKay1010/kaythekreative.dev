@@ -68,7 +68,8 @@ export default function ScrambleText({ text, charset = "mixed", duration = 650, 
   }, [text, charset, duration, replayKey, reduced]);
 
   return (
-    <span className={className} aria-label={text}>
+    <span className={className}>
+      <span className="sr-only">{text}</span>
       <span aria-hidden>{reduced ? text : shown}</span>
     </span>
   );

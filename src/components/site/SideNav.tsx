@@ -2,7 +2,7 @@ import Link from "next/link";
 import Logo from "./Logo";
 import SectionNav from "./SectionNav";
 import SideMenu from "./SideMenu";
-import { person, sideNames, type Side } from "@/lib/content";
+import { person, seamLinks, sideNames, type Side } from "@/lib/content";
 
 const LINKS: Record<Side, { href: string; label: string }[]> = {
   engineer: [
@@ -31,7 +31,7 @@ export default function SideNav({ side, home, sections = true }: { side: Side; h
     >
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-5 md:px-8">
         {/* the logo, small, then Kay and what Kay does on this side, as in the kit's email signature */}
-        <Link href="/" className="flex items-center gap-2 sm:gap-2.5" aria-label="Back to the start">
+        <Link href="/" className="flex items-center gap-2 sm:gap-2.5">
           <Logo variant="logo" size={32} />
           <span className="whitespace-nowrap leading-none">
             <span className="block text-[14px] font-semibold sm:text-[15px]">{person.name}</span>
@@ -39,6 +39,7 @@ export default function SideNav({ side, home, sections = true }: { side: Side; h
               {sideNames[side].label}
             </span>
           </span>
+          <span className="sr-only">, {seamLinks.start.toLowerCase()}</span>
         </Link>
         <nav className="flex items-center gap-2 sm:gap-5 md:gap-7">
           {sections && <SectionNav side={side} links={LINKS[side]} home={home} quiet={eng ? undefined : "work"} />}

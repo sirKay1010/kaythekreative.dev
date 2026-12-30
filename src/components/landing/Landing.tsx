@@ -633,7 +633,7 @@ export default function Landing() {
         href="/engineer"
         onClick={onSideClick("engineer")}
         onFocus={onFocusSide("engineer")}
-        aria-label="Enter the engineering side: software engineering work"
+        aria-label="Engineer: enter the engineering side, software engineering work"
         className="absolute inset-y-0 left-0 overflow-hidden outline-none"
         style={{ width: "var(--split)" }}
       >
@@ -668,7 +668,7 @@ export default function Landing() {
         href="/kreative"
         onClick={onSideClick("kreative")}
         onFocus={onFocusSide("kreative")}
-        aria-label="Enter the photo and film side: photography and film"
+        aria-label="kreative: enter the photo and film side, photography and filmmaking"
         className="kreative absolute inset-y-0 right-0 overflow-hidden outline-none"
         style={{ left: "var(--split)" }}
       >

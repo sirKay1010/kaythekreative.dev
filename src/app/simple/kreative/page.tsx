@@ -1,17 +1,13 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { coverOf, Framed, Picture, Play } from "@/components/kreative/pictures";
 import { sources } from "@/components/kreative/HeroPicture";
 import SimpleBooking from "@/components/simple/SimpleBooking";
 import { Logos, Section, SimpleFooter, SimpleNav, wrap } from "@/components/simple/SimpleChrome";
 import { kreativeBrands, kreativeHero as hero, kreativeHome, kreativeInProgress, kreativePlace } from "@/lib/content";
+import { metaFor } from "@/lib/meta";
 import { forStory, getBrands, getHeroes, getOffers, getWork } from "@/lib/work";
 
-export const metadata: Metadata = {
-  title: "Kreative with a K",
-  description: "I'm Kay, a photographer and filmmaker. Africa-based, currently in The Gambia and open to remote work. Stills and stills in motion, and open for bookings.",
-  alternates: { canonical: "/kreative" },
-};
+export const metadata = metaFor.kreative;
 
 /*
  * The kreative side in the simple view: Kay, the brands, the work, what he is booked for and the booking

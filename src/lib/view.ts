@@ -59,9 +59,9 @@ export const changeTo = async (view: View, refresh: () => void) => {
 };
 
 // a first visit gets the welcome from the first paint, so the page never flashes before it. Not in the
-// studio, on the old site, or where cookies are blocked (it would come back on every page), and search
+// studio, on the old site, on the privacy note (one page for both views), or where cookies are blocked (it would come back on every page), and search
 // engines get the page itself
-export const welcomeScript = `try{if(navigator.cookieEnabled&&!/bot|crawl|spider/i.test(navigator.userAgent)&&!/(?:^|; )view=/.test(document.cookie)&&!/^\\/(studio|old)(\\/|$)/.test(location.pathname))document.documentElement.dataset.welcome="first"}catch(e){}`;
+export const welcomeScript = `try{if(navigator.cookieEnabled&&!/bot|crawl|spider/i.test(navigator.userAgent)&&!/(?:^|; )view=/.test(document.cookie)&&!/^\\/(studio|old|privacy)(\\/|$)/.test(location.pathname))document.documentElement.dataset.welcome="first"}catch(e){}`;
 
 // the studio asks for the welcome, full size and from the start, with the words being tried
 export const TRY_WELCOME = "kay:try-welcome";

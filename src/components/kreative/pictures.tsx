@@ -36,8 +36,11 @@ export const pillTone = (light: string[], j: number) => `linear-gradient(135deg,
 // `under`: the small one, already here from the sheet, shows through until the big one has come.
 // `eager`: wanted now, though it may not be in view yet (the frames either side of an open one)
 type StoredProps = { src: string; w?: number; alt: string; sizes: string; colour?: string; under?: boolean; eager?: boolean };
+// a film's still can be asked for at any width, so there is one more between the first two: it is half the weight on a phone
+const widthsOf = (src: string, w: number) => (src.includes("image.mux.com") ? [...new Set([...widthsFor(w), 320])].sort((a, b) => a - b) : widthsFor(w));
+
 function Stored({ src, w = 2400, alt, sizes, colour, under, eager }: StoredProps) {
-  const widths = widthsFor(w);
+  const widths = widthsOf(src, w);
   return (
     // eslint-disable-next-line @next/next/no-img-element -- as above
     <img
