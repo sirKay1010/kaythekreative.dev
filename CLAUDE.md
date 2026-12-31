@@ -66,7 +66,8 @@ was "a little too simple"). Add to it lightly, nothing over the top.
 - GTQR at GTBank is Kay's full-time job, not contract work: keep it out of the contract offers (it stays in Selected work and Experience).
 - **GTQR is confidential.** Never show real screens. Use the blurred, invented mock (`GtqrMock.tsx`), where numbers are drawn as bars. **No figures for GTQR on the site at all** (Kay, 30 December 2026; before that, relative ones were allowed). Check with Kay before adding any more detail.
 - The sixth sheet in Selected work is kept blank on purpose: it is reserved for the visitor, to work with Kay (`workReserved`; Kay, 30 December 2026). Not a project that is missing.
-- The engineer hero's numbers are general (products, years, teams, countries), never about one product.
+- The engineer hero's numbers are general (products, years, teams, countries), never about one product. The teams are 6: the five in
+  Experience, and GGE, which Kay wants only as a logo (the studio's Brands) and in the count, with no Experience entry (31 December 2026).
 - JusGiveaway is credited as a small team. Kay led the front end and did some backend work.
 - BeepR and the old portfolio card are gone.
 - "Cool, creative and functional." **Absolutely no AI defaults or generic template looks.** Every section needs a real idea behind it.

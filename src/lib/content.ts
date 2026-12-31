@@ -123,7 +123,7 @@ export const engineerHero = {
 export const engineerStats = [
   { value: "4+", label: "products shipped since 2024" },
   { value: "5+", label: "years building for production" }, // since 2021
-  { value: "6", label: "teams built with since 2021" }, // the five in `experience`, and GGE, which Kay is adding (his count, 31 December 2026)
+  { value: "6", label: "teams built with since 2021" }, // Kay's count, 31 December 2026: the five in `experience`, and GGE, which is only a logo in the strip
   { value: "2", label: "countries, and remote anywhere" }, // Nigeria and The Gambia
 ];
 
