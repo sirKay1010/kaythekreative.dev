@@ -666,7 +666,7 @@ export const errorPage = {
 export const privacyNote = {
   title: "Privacy note",
   about: "What I do with your name, email and message when you write to me, what this website counts, and what your browser remembers.",
-  changed: "2026-12-30",
+  changed: "2026-12-31",
   intro: "On a shoot, you'd sign a release for me. This is the same form the other way round: what I do with what you give me, signed by me.",
   parts: [
     {
@@ -682,7 +682,7 @@ export const privacyNote = {
     {
       id: "if-youre-only-looking-around",
       title: "If you're only looking around",
-      body: "I count visits, to see what people look at: which pages, roughly where from, on what kind of device, and which website sent them. Vercel does the counting. It uses no cookies, and it can't tell that you're the same person tomorrow, or follow you to another website.\n\nThere are no adverts here.",
+      body: "I count visits, to see what people look at: which pages, how quickly they open, which country from, on what kind of device, and which website sent them. Cloudflare does the counting. It uses no cookies, and it doesn't follow you to other websites.\n\nThere are no adverts here.",
     },
     {
       id: "what-your-browser-remembers",

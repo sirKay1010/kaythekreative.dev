@@ -12,7 +12,6 @@
     "studio:import": "node --env-file=.env.local scripts/studio/import.ts"
   },
   "dependencies": {
-    "@vercel/analytics": "^2.0.1",
     "hls.js": "^1.7.5",
     "next": "^16.5.3",
     "postcss": "^8.5.35",

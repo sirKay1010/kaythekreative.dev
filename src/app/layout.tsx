@@ -70,6 +70,10 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
+// Cloudflare's counter, on the live site once its token is set there. The token isn't a secret: it is in every page.
+// Cloudflare hands it over inside a line of code, and the whole line may be pasted: the token is found in it
+const counter = process.env.VERCEL_ENV === "production" && process.env.CLOUDFLARE_ANALYTICS_TOKEN?.match(/[0-9a-f]{32}/i)?.[0];
+
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const words = await getWelcome();
   return (
@@ -83,7 +87,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <script dangerouslySetInnerHTML={{ __html: welcomeScript }} />
         {children}
         <Welcome words={words} />
-        {process.env.VERCEL_ENV === "production" && <Visits />}
+        {counter && <Visits token={counter} />}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(about) }} />
       </body>
     </html>

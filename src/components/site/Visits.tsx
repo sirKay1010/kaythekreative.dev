@@ -1,12 +1,15 @@
 "use client";
 
-import { Analytics } from "@vercel/analytics/next";
+import { usePathname } from "next/navigation";
+import Script from "next/script";
 
 /*
- * Counts visits, with Vercel's own counter (Kay's yes, 30 December 2026): no cookies, and it comes from this site's
- * own address, so the security policy needs nothing for it. Only on the live site (layout.tsx), and never the
- * studio or the old site. The privacy note says what it counts. It has to be turned on in Vercel, under Analytics.
+ * Counts visits, with Cloudflare Web Analytics (Kay's choice over Vercel's, 31 December 2026: free, and no cookies).
+ * Only on the live site, and only once its token is in CLOUDFLARE_ANALYTICS_TOKEN (layout.tsx). Never the studio,
+ * and /old is its own files, so it isn't counted either. It follows changes of page by itself. next.config.ts lets
+ * its script in and its counts out, and the privacy note says what it counts.
  */
-export default function Visits() {
-  return <Analytics beforeSend={(e) => (/^\/(studio|old)(\/|$)/.test(new URL(e.url).pathname) ? null : e)} />;
+export default function Visits({ token }: { token: string }) {
+  if (/^\/studio(\/|$)/.test(usePathname())) return null;
+  return <Script id="visits" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token })} />;
 }

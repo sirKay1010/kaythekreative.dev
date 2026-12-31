@@ -252,7 +252,7 @@ src/components/site/          LogoStrip (the studio's Brands just under each sid
                               times `logoSize`, so their small lettering reads: Kay, 22 December 2026),
                               Logo (every use of the kit: the logo, the wordmark, the frame-lands loops), SideNav, SideMenu, SectionNav
                               (sliding marker), ContactForm (the engineering side's), useFormspree (what every form shares: where it sends, its subject, the
-                              spam trap, a pause for anything sent quicker than a person can), Visits (Vercel's visit counter, only on the live site, never
+                              spam trap, a pause for anything sent quicker than a person can), Visits (Cloudflare Web Analytics, Kay's choice, 31 December 2026: only on the live site, once `CLOUDFLARE_ANALYTICS_TOKEN` is in Vercel, never
                               /studio or /old), KeepPictures (no save menu and no dragging on photos and videos; a determined person can still take
                               a screenshot), DayPicker (the booking
                               form's calendar in both views, instead of the browser's: a paper leaf, the day ringed in red pencil), SiteFooter, FrameLands and MainLine (the footer's sign-off),
@@ -361,7 +361,7 @@ Live at `/kreative` since 18 December 2026, when Kay had "Kreativity in progress
 
 ## Security and speed
 
-- `next.config.ts` sets the security headers. Its content security policy only allows the site itself, Formspree, the media address and Mux (and, in /studio, sending files to the stores), so any new outside service (a video embed, a booking tool) must be added there first or the browser blocks it. It is off in `npm run dev`: test new services with a build. Vercel's visit counter is served from the site's own address, so it needs nothing there.
+- `next.config.ts` sets the security headers. Its content security policy only allows the site itself, Formspree, the media address, Mux and Cloudflare's visit counter (and, in /studio, sending files to the stores), so any new outside service (a video embed, a booking tool) must be added there first or the browser blocks it. It is off in `npm run dev`: test new services with a build. Cloudflare's counter has its two addresses there (its script and where the counts go), not in /studio.
 - Every font in `layout.tsx` is sent to every visitor. Fraunces is italic only. Martian Mono's stand-in while it loads is "Martian stand-in" in `globals.css`.
 - Files in `public/kay`, `public/work` and `public/brand` are kept by browsers for a week: give a changed file a new name.
 - Every form's hidden `_gotcha` field is a spam trap. Leave it empty and hidden. Every box has a most it takes (`maxLength`).
