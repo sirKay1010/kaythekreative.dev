@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
 import type { Shot, Work } from "@/lib/content";
 import { CREDIT_FIELDS } from "@/lib/studio/types";
+import FilmControls from "./FilmControls";
 import { aspect, coverOf, Framed, Picture } from "./pictures";
 import { ShootsBar, ShootStack } from "./Shoots";
 import { isStream, stream, type Stream } from "./stream";
@@ -28,6 +29,8 @@ const pad = (n: number) => String(Math.floor(n)).padStart(2, "0");
 const timecode = (t: number) => `${pad(t / 3600)}:${pad((t / 60) % 60)}:${pad(t % 60)}:${pad((t % 1) * 24)}`;
 const length = (s?: number) => (s ? `${Math.floor(s / 60)}:${pad(s % 60)}` : "");
 const clipsIn = (n: number) => `${n} ${n === 1 ? "clip" : "clips"}`;
+const ASIDE_MS = 3000; // an open film's controls step aside after this long of playing untouched
+const HOLD_MS = 350; // a finger held this long on the picture plays it at double speed
 const FOOT = 34; // on a phone, a strip under the orbit for the words there
 const label = Object.fromEntries(CREDIT_FIELDS.map(([f, l]) => [f, l])) as Record<string, string>;
 
@@ -138,6 +141,28 @@ export default function Orbit({ work, more, set: askedSet = null, shoot: askedSh
   useEffect(() => {
     if (video.current) video.current.muted = muted;
   }, [muted]);
+  // its controls: there while it waits, and for a moment after a touch or a move of the mouse
+  const [awake, setAwake] = useState(false);
+  const asleep = useRef(0);
+  const wake = useCallback(() => {
+    setAwake(true);
+    window.clearTimeout(asleep.current);
+    asleep.current = window.setTimeout(() => setAwake(false), ASIDE_MS);
+  }, []);
+  useEffect(() => () => window.clearTimeout(asleep.current), []);
+  // double speed: by its button, for this film and the ones after it, or while a finger is held on the picture
+  const [fast, setFast] = useState(false);
+  const [held, setHeld] = useState(false);
+  const hold = useRef({ wait: 0, was: false, hidden: false });
+  const quick = fast || held;
+  useEffect(() => {
+    const v = video.current;
+    if (v) v.defaultPlaybackRate = v.playbackRate = quick ? 2 : 1; // the default too, as each new film starts from it
+  }, [quick]);
+  const unhold = () => {
+    window.clearTimeout(hold.current.wait);
+    setHeld(false);
+  };
   const letGo = useCallback(() => {
     live.current.s?.stop();
     live.current = { video: null, s: null };
@@ -167,6 +192,7 @@ export default function Orbit({ work, more, set: askedSet = null, shoot: askedSh
     }
     v.play().catch(() => {}); // not loaded yet: it starts when it can (onCanPlay)
     setRolling(true);
+    wake();
   };
 
   // ---------- the orbit: drawn straight onto its cards, frame by frame, with no re-render ----------
@@ -357,6 +383,7 @@ export default function Orbit({ work, more, set: askedSet = null, shoot: askedSh
   }, [open]);
   const close = () => {
     if (!shot) return;
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     letGo();
     say({ set, open: null });
     const el = player.current;
@@ -382,6 +409,26 @@ export default function Orbit({ work, more, set: askedSet = null, shoot: askedSh
       },
     ).finished.then(back, back);
   };
+  // full screen: the picture with its controls. An iPhone only lets a video itself fill the screen, with Apple's controls
+  const [full, setFull] = useState(false);
+  const left = useRef(0); // when it was left: the Esc that leaves it doesn't close the film too
+  useEffect(() => {
+    const on = () => {
+      const now = document.fullscreenElement !== null && document.fullscreenElement === player.current;
+      if (!now) left.current = performance.now();
+      setFull(now);
+    };
+    document.addEventListener("fullscreenchange", on);
+    return () => document.removeEventListener("fullscreenchange", on);
+  }, []);
+  const fill = () => {
+    const el = player.current;
+    const v = video.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
+    if (document.fullscreenElement) return void document.exitFullscreen().catch(() => {});
+    if (el?.requestFullscreen) el.requestFullscreen().catch(() => {});
+    else if (v?.readyState) v.webkitEnterFullscreen?.();
+  };
+  const press = () => (rolling ? video.current?.pause() : shot && roll(shot));
   const go = (c: Shot, play: boolean) => {
     setOpen(c.id);
     say({ set, open: c.id });
@@ -435,7 +482,13 @@ export default function Orbit({ work, more, set: askedSet = null, shoot: askedSh
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.key === "Escape") close();
+      if (e.key === "Escape" && !document.fullscreenElement && performance.now() - left.current > 300) close();
+      // the space bar plays and pauses, unless it is pressing a button
+      if (e.key === " " && !(e.target as Element).closest?.("button, a, input")) {
+        e.preventDefault();
+        wake();
+        press();
+      }
       if (e.key === "ArrowRight") step(1);
       if (e.key === "ArrowLeft") step(-1);
     };
@@ -701,6 +754,8 @@ export default function Orbit({ work, more, set: askedSet = null, shoot: askedSh
                 ref={player}
                 className="orbit-player relative overflow-hidden rounded-[4px] bg-black shadow-[0_40px_90px_-30px_rgb(0_0_0/0.8)]"
                 style={{ "--r": shot ? aspect(shot) : 9 / 16 } as CSSProperties}
+                data-bar={awake || !rolling || undefined}
+                onPointerMove={(e) => e.pointerType === "mouse" && wake()}
               >
                 {shot && <Picture key={shot.id} shot={{ ...shot, alt: "" }} sizes="(min-width: 1024px) 40vw, 90vw" eager />}
                 <video
@@ -709,6 +764,7 @@ export default function Orbit({ work, more, set: askedSet = null, shoot: askedSh
                   preload="none"
                   className={`absolute inset-0 size-full object-contain transition-opacity duration-300 ${showing && showing === shot?.video ? "opacity-100" : "opacity-0"}`}
                   onPlaying={() => {
+                    if (loading) wake(); // they stay a moment once it is really playing
                     setShowing(live.current.video);
                     setShort(false);
                   }}
@@ -719,13 +775,33 @@ export default function Orbit({ work, more, set: askedSet = null, shoot: askedSh
                   onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
                   onEnded={() => step(1, true)}
                 />
+                {/* the picture is the play button too, for a hand: the keyboard has the one in the controls. With a finger,
+                    a tap brings the controls back first, and one held on it plays at double speed until it lets go */}
                 <button
-                  ref={playButton}
                   type="button"
-                  aria-label={rolling ? "Pause" : "Play"}
+                  tabIndex={-1}
+                  aria-hidden
                   data-cursor={rolling ? "Pause" : "Play"}
-                  onClick={() => (rolling ? video.current?.pause() : shot && roll(shot))}
-                  className="absolute inset-0 z-10 cursor-pointer"
+                  onPointerDown={(e) => {
+                    const h = hold.current;
+                    h.was = false;
+                    h.hidden = e.pointerType !== "mouse" && rolling && !awake;
+                    if (e.pointerType === "mouse" || !rolling) return;
+                    h.wait = window.setTimeout(() => {
+                      h.was = true;
+                      setHeld(true);
+                    }, HOLD_MS);
+                  }}
+                  onPointerUp={unhold}
+                  onPointerCancel={unhold}
+                  onPointerLeave={unhold}
+                  onContextMenu={(e) => hold.current.was && e.preventDefault()}
+                  onClick={() => {
+                    if (hold.current.was) return void (hold.current.was = false);
+                    wake();
+                    if (!hold.current.hidden) press();
+                  }}
+                  className="absolute inset-0 z-10 cursor-pointer touch-pan-y select-none [-webkit-touch-callout:none]"
                 />
                 <span aria-hidden className="pointer-events-none absolute inset-3 z-20">
                   <span className="absolute left-0 top-0 size-4 border-l-2 border-t-2 border-eng-accent/80" />
@@ -739,6 +815,7 @@ export default function Orbit({ work, more, set: askedSet = null, shoot: askedSh
                 >
                   <span className={`size-2 rounded-full ${rolling ? "vf-rec bg-rec" : "bg-white/60"}`} />
                   {!rolling ? "STBY" : loading ? "LOADING" : "REC"} {timecode(time)}
+                  {quick && <span className="text-[#f2b562]">2x</span>}
                 </span>
                 <span role="status" className="sr-only">
                   {rolling && loading ? "Loading" : ""}
@@ -753,14 +830,21 @@ export default function Orbit({ work, more, set: askedSet = null, shoot: askedSh
                     </svg>
                   </span>
                 )}
-                <button
-                  type="button"
-                  onClick={() => setMuted((x) => !x)}
-                  aria-label={muted ? "Sound on" : "Sound off"}
-                  className="absolute bottom-4 right-5 z-30 rounded-full bg-black/45 px-2.5 py-1 font-mono text-[11px] tracking-[0.12em] text-white backdrop-blur-sm hover:bg-black/65"
-                >
-                  {muted ? "SOUND OFF" : "SOUND ON"}
-                </button>
+                <FilmControls
+                  filmRef={video}
+                  playRef={playButton}
+                  id={shot?.id}
+                  seconds={shot?.seconds}
+                  rolling={rolling}
+                  muted={muted}
+                  fast={quick}
+                  full={full}
+                  onPlay={press}
+                  onMuted={setMuted}
+                  onFast={() => setFast((x) => !x)}
+                  onFull={fill}
+                  onTouch={wake}
+                />
               </div>
               <div className="flex w-full items-center justify-center gap-1 font-mono text-[12px] tracking-[0.14em] text-kre-dim [contain:inline-size]">
                 <button type="button" onClick={() => step(-1)} disabled={run.length < 2} aria-label="The one before" className="shrink-0 px-2 py-1 hover:text-kre-gold disabled:opacity-30">

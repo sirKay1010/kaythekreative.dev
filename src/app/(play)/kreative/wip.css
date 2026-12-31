@@ -417,6 +417,57 @@ html[data-pan="left"] { --work-pan: -7vw; }
   .orbit-focus-grid { display: grid; justify-items: center; align-content: start; gap: 1.75rem; padding: 4rem 1rem 3rem; min-height: 100%; }
   .orbit-screen { order: -1; width: 100%; }
   .orbit-player { width: min(100%, 72svh * var(--r)); aspect-ratio: var(--r); }
+  /* an open film's controls (FilmControls), along the foot of the picture. They step aside while it plays, and stay
+     for the keyboard and while the mouse is on them. In a small picture they close up, and only the time so far shows */
+  .orbit-player { container-type: inline-size; }
+  .orbit-player:fullscreen { aspect-ratio: auto; border-radius: 0; }
+  .orbit-player:fullscreen img { object-fit: contain !important; } /* over the picture's own utility: nothing beside the film but black */
+  .orbit-player:fullscreen:not([data-bar]) * { cursor: none; }
+  .film-bar { --pad: 2.1rem; position: absolute; inset: auto 0 0; z-index: 30; padding: 4.25rem var(--pad) 1.75rem; color: #f3ede4; font: 500 0.75rem var(--font-mono); background: linear-gradient(transparent, rgb(0 0 0 / 0.72)); transition: opacity 0.3s; pointer-events: none; }
+  .film-bar > * { pointer-events: auto; }
+  .orbit-player:not([data-bar]) .film-bar:not(:has(:focus-visible)) { opacity: 0; }
+  .orbit-player:not([data-bar]) .film-bar:not(:has(:focus-visible)) > * { pointer-events: none; }
+  @media (hover: hover) {
+    .orbit-player:not([data-bar]) .film-bar:has(> :hover) { opacity: 1; }
+    .orbit-player:not([data-bar]) .film-bar:has(> :hover) > * { pointer-events: auto; }
+  }
+  .film-row { display: flex; align-items: center; gap: 0.5rem; margin: 0.1rem -0.5rem 0; }
+  .film-button { display: grid; place-items: center; min-width: 2.2rem; height: 2.2rem; border-radius: 0.35rem; cursor: pointer; transition: background 0.2s; }
+  .film-button:focus-visible { outline: 1.5px solid #f2b562; outline-offset: 0; }
+  .film-time { white-space: nowrap; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+  .film-fast { border: 1.5px solid rgb(243 237 228 / 0.55); border-radius: 99px; padding: 0.12rem 0.55rem; font-weight: 700; font-size: 0.7rem; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+  [aria-pressed="true"] > .film-fast { background: #f2b562; border-color: #f2b562; color: #170c08; }
+  /* a line and its dot: the length so far in cream, the dot the logo's rec red */
+  .film-line, .film-level { appearance: none; display: block; width: 100%; height: 1.5rem; margin: 0; background: none; cursor: pointer; touch-action: none; }
+  .film-line:disabled { cursor: default; }
+  .film-line { --track: linear-gradient(90deg, #f3ede4 calc(var(--at, 0) * 100%), rgb(243 237 228 / 0.3) 0); }
+  .film-level { --track: linear-gradient(90deg, #f3ede4 calc(var(--at, 1) * 100%), rgb(243 237 228 / 0.3) 0); }
+  .film-line::-webkit-slider-runnable-track, .film-level::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: var(--track); }
+  .film-line::-moz-range-track, .film-level::-moz-range-track { height: 3px; border-radius: 2px; background: var(--track); }
+  .film-line::-webkit-slider-thumb { appearance: none; width: 12px; height: 12px; margin-top: -4.5px; border-radius: 50%; background: var(--color-rec); box-shadow: 0 0 0 3px rgb(0 0 0 / 0.25); }
+  .film-line::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: var(--color-rec); box-shadow: 0 0 0 3px rgb(0 0 0 / 0.25); }
+  .film-line:disabled::-webkit-slider-thumb { opacity: 0; }
+  .film-level::-webkit-slider-thumb { appearance: none; width: 10px; height: 10px; margin-top: -3.5px; border-radius: 50%; background: #f3ede4; }
+  .film-level::-moz-range-thumb { width: 10px; height: 10px; border: 0; border-radius: 50%; background: #f3ede4; }
+  .film-line:focus-visible, .film-level:focus-visible { outline: 1.5px solid #f2b562; outline-offset: -2px; border-radius: 0.35rem; }
+  /* the volume comes out beside its button, with a mouse or the keyboard. A phone has its own buttons for it */
+  .film-sound { display: flex; align-items: center; }
+  .film-level { width: 0; opacity: 0; transition: width 0.25s var(--ease-out-soft), opacity 0.2s; }
+  .film-sound:has(:focus-visible) .film-level { width: 4rem; opacity: 1; }
+  @media (hover: hover) { .film-sound:hover .film-level { width: 4rem; opacity: 1; } }
+  @media (hover: none) { .film-level { display: none; } }
+  @media (hover: hover) { .film-button:hover { background: rgb(243 237 228 / 0.14); } }
+  @container (max-width: 19rem) {
+    .film-bar { --pad: 1.3rem; padding-bottom: 1.35rem; }
+    .film-row { gap: 0; }
+    .film-button { min-width: 2rem; }
+    .film-fast { padding-inline: 0.4rem; }
+    .film-all, .film-level { display: none; }
+  }
+  @container (min-width: 64rem) {
+    .film-bar { font-size: 0.9rem; }
+    .film-row { gap: 0.9rem; }
+  }
   .orbit-detail { width: 100%; max-width: 32rem; }
   .orbit-credits, .orbit-side { display: grid; align-content: start; gap: 1.75rem; }
   .orbit-credit { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); column-gap: 1.25rem; padding-block: 0.2rem; break-inside: avoid; }
