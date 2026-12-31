@@ -1,3 +1,4 @@
+import KeepPictures from "@/components/site/KeepPictures";
 import ViewTab from "@/components/site/ViewTab";
 
 // The simple view: the same pages and words as ../(play), standing still. Its pages are reached at the
@@ -7,6 +8,7 @@ export default function SimpleLayout({ children }: { children: React.ReactNode }
   return (
     <>
       {children}
+      <KeepPictures />
       <ViewTab view="simple" />
     </>
   );

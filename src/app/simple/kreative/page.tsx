@@ -1,24 +1,20 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { coverOf, Framed, Picture, Play } from "@/components/kreative/pictures";
 import { sources } from "@/components/kreative/HeroPicture";
 import SimpleBooking from "@/components/simple/SimpleBooking";
 import { Logos, Section, SimpleFooter, SimpleNav, wrap } from "@/components/simple/SimpleChrome";
 import { kreativeBrands, kreativeHero as hero, kreativeHome, kreativeInProgress, kreativePlace } from "@/lib/content";
-import { forStory, getBrands, getHeroes, getWork } from "@/lib/work";
+import { metaFor } from "@/lib/meta";
+import { forStory, getBrands, getHeroes, getOffers, getWork } from "@/lib/work";
 
-export const metadata: Metadata = {
-  title: "Kreative with a K",
-  description: "I'm Kay, a photographer and filmmaker. Africa-based, currently in The Gambia and open to remote work. Stills and stills in motion, and open for bookings.",
-  alternates: { canonical: "/kreative" },
-};
+export const metadata = metaFor.kreative;
 
 /*
  * The kreative side in the simple view: Kay, the brands, the work, what he is booked for and the booking
  * form, in the full page's order and colours. One photo of him, and the story's sets as a grid that stays put.
  */
 export default async function SimpleKreative() {
-  const [{ photos, line }, all, brands] = await Promise.all([getHeroes(), getWork(), getBrands("kreative")]);
+  const [{ photos, line }, all, brands, offers] = await Promise.all([getHeroes(), getWork(), getBrands("kreative"), getOffers()]);
   const kay = photos[0];
   return (
     <div className="simple min-h-svh bg-kre-bg text-kre-ink">
@@ -42,7 +38,7 @@ export default async function SimpleKreative() {
             {/* eslint-disable-next-line @next/next/no-img-element -- its sizes are already made, in the store */}
             <img
               {...sources(kay)}
-              sizes="(min-width: 768px) 420px, 100vw"
+              sizes="(min-width: 768px) 420px, 62vw"
               alt={kay.alt}
               fetchPriority="high"
               className={`absolute inset-0 size-full ${kay.cut ? "object-contain object-bottom" : "object-cover"}`}
@@ -90,7 +86,7 @@ export default async function SimpleKreative() {
                         <li key={s.id} className="rise">
                           <Link href={`${page}?set=${s.id}`} className="simple-card group block">
                             <span className="relative block aspect-[3/2] overflow-hidden rounded-lg bg-kre-raise">
-                              {cover && <Picture shot={{ ...cover, title: "", alt: "" }} sizes="(min-width: 768px) 360px, 45vw" />}
+                              {cover && <Picture shot={{ ...cover, title: "", alt: "" }} sizes="(min-width: 768px) 360px, 40vw" />}
                               {w.moving && <Play className="right-2.5 top-2.5 size-4" />}
                             </span>
                             <span className="mt-2 block font-semibold leading-snug group-hover:underline">{s.title}</span>
@@ -109,7 +105,7 @@ export default async function SimpleKreative() {
           </div>
         </Section>
 
-        <SimpleBooking />
+        <SimpleBooking offers={offers} />
       </main>
       <SimpleFooter side="kreative" />
     </div>

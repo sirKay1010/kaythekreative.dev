@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, ViewTransition, type ReactNode, type RefObject } from "react";
+import { elsewhere } from "@/components/site/ViewTab";
 import { kreativeHome, kreativePlace, kreativeWork } from "@/lib/content";
 
 /*
@@ -110,9 +111,20 @@ export default function WorkBar({ at, onPick, fills, middle }: Props) {
             <ViewTransition key={w.slug} name={`work-tab-${w.slug}`} share="glide" default="none">
               <li className={onPick ? "sm:w-60 md:w-[16.5rem]" : "sm:w-[12.5rem]"}>
                 {onPick ? (
-                  <button type="button" onClick={() => onPick(i)} aria-current={on} className={item}>
+                  // a link to its page, for a new tab or without the script; pressed, the story does as it says above
+                  <Link
+                    href={`${kreativeHome}/${w.slug}`}
+                    prefetch={false}
+                    aria-current={on}
+                    onClick={(e) => {
+                      if (elsewhere(e)) return;
+                      e.preventDefault();
+                      onPick(i);
+                    }}
+                    className={item}
+                  >
                     {inside}
-                  </button>
+                  </Link>
                 ) : (
                   <Link
                     href={`${kreativeHome}/${w.slug}`}

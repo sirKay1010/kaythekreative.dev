@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import SideNav from "@/components/site/SideNav";
 import SiteFooter from "@/components/site/SiteFooter";
@@ -12,12 +11,10 @@ import TypedLine from "@/components/engineer/TypedLine";
 import VerbCycle from "@/components/engineer/VerbCycle";
 import Mark from "@/components/engineer/Mark";
 import LogoStrip from "@/components/site/LogoStrip";
-import { education, engineerBrands, engineerHero, engineerOffers, engineerStats, experience, person, projects, stack, taglines } from "@/lib/content";
+import { education, engineerBrands, engineerHero, engineerOffers, engineerStats, experience, mail, mailTo, person, projects, stack, taglines } from "@/lib/content";
+import { metaFor } from "@/lib/meta";
 
-export const metadata: Metadata = {
-  title: "The Kreative Engineer",
-  description: `${engineerHero.intro} Available for contract work.`,
-};
+export const metadata = metaFor.engineer;
 
 /*
  * The engineer side is a set of drawing sheets on a drafting table. The blueprint grid is the
@@ -64,7 +61,7 @@ function Sheet({ id, n, label, className = "", children }: { id: string; n: stri
           Sheet {n} <span className="text-eng-dim">· {label}</span>
         </p>
         <span aria-hidden className="sheet-edge h-[2px] flex-1 bg-eng-accent/25" />
-        <p aria-hidden className="flex items-baseline gap-2 border border-eng-mark-ink/50 bg-eng-bg px-3 py-1 text-eng-mark-ink">
+        <p aria-hidden className="flex items-baseline gap-2 whitespace-nowrap border border-eng-mark-ink/50 bg-eng-bg px-3 py-1 text-eng-mark-ink">
           <span className="text-xl font-medium tracking-[-0.04em] md:text-2xl">{n}</span>
           <span className="text-[11px] tracking-[0.16em] text-eng-mark-ink/80 md:text-[13px]">/ {SHEETS}</span>
         </p>
@@ -342,8 +339,8 @@ export default async function EngineerPage() {
             <p className="mt-6 max-w-md type-body text-eng-ink/90">
               Tell me what you need and when you need it. Contract, remote or on-site. {taglines.engineer}
             </p>
-            <a href={`mailto:${person.email}?subject=%5BBuild%5D%20`} className="mt-6 inline-block font-mono text-sm text-eng-accent underline-offset-4 hover:underline">
-              {person.email}
+            <a href={mailTo("engineer")} className="mt-6 inline-block font-mono text-sm text-eng-accent underline-offset-4 hover:underline">
+              {mail.engineer.address}
             </a>
           </div>
           <div className="border border-eng-line bg-eng-bg">
@@ -352,7 +349,7 @@ export default async function EngineerPage() {
               <span>Request for build</span>
             </p>
             <div className="p-5 md:p-8">
-              <ContactForm side="engineer" />
+              <ContactForm />
             </div>
           </div>
         </div>

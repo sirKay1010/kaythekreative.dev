@@ -28,7 +28,12 @@ export const sources = (p: HeroPhoto) => {
 };
 const IMG = "absolute inset-0 size-full select-none transition-[filter] duration-300";
 const FIGURE_SIZES = "(min-width: 768px) 420px, 320px";
-const sceneSizes = (p: HeroPhoto) => `${Math.ceil((p.w / p.h) * p.close * 100)}vh`;
+// It fills the frame's height, and what is past its sides is never seen. A phone asks for a little less than its very sharp
+// screen could show (0.6 of it): the difference can't be seen there, and it is half the data or better
+const sceneSizes = (p: HeroPhoto) => {
+  const wide = Math.ceil((p.w / p.h) * p.close * 100);
+  return `(max-width: 767px) ${Math.ceil(wide * 0.6)}vh, ${wide}vh`;
+};
 
 // fetched and made ready ahead, so it can come in the moment its turn comes
 export const preload = (p: HeroPhoto) => {

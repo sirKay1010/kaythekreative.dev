@@ -11,13 +11,20 @@ export const site = "https://kaythekreative.dev";
 export const person = {
   name: "Kayode Kolawole",
   short: "Kay",
-  email: "sirkay1001@gmail.com",
   location: "The Gambia", // the country alone, for the landing's clock
   // the brand's one answer for where Kay is: every bio and location line uses it
   place: "Africa-based, currently in The Gambia and open to remote work",
   availability: "Available for contract work, remote or on-site",
   cv: "/resume.pdf",
 };
+
+// Each side has its own address (Kay, 30 December 2026), and its own word at the front of an email's subject,
+// so what comes in sorts itself. The forms use the same words (useFormspree.ts has where they are sent)
+export const mail: Record<Side, { address: string; subject: string }> = {
+  engineer: { address: "sirkay1001@gmail.com", subject: "[Build]" },
+  kreative: { address: "kaythekreative1@gmail.com", subject: "[Shoot]" },
+};
+export const mailTo = (side: Side) => `mailto:${mail[side].address}?subject=${encodeURIComponent(`${mail[side].subject} `)}`;
 
 export const taglines = {
   landing: "I build things that work and frame things that matter.",
@@ -52,7 +59,7 @@ export type Social = {
   label: string;
   shape: SocialShape;
   href: string;
-  placeholder?: boolean;
+  placeholder?: boolean; // not shown until it has a real address
 };
 
 export const socials: Record<Side, Social[]> = {
@@ -60,14 +67,14 @@ export const socials: Record<Side, Social[]> = {
     { label: "Kay", shape: "k", href: "/" },
     { label: "GitHub", shape: "github", href: "https://github.com/sirKay1010" },
     { label: "LinkedIn", shape: "linkedin", href: "https://www.linkedin.com/in/kayode-kolawole/" },
-    { label: "Email", shape: "mail", href: "mailto:sirkay1001@gmail.com?subject=%5BBuild%5D%20" },
+    { label: "Email", shape: "mail", href: mailTo("engineer") },
   ],
   kreative: [
     { label: "Kay", shape: "k", href: "/" },
     { label: "Instagram", shape: "instagram", href: "https://www.instagram.com/sir.kayy__" },
     // PLACEHOLDER: swap for Kay's real YouTube / TikTok / Vimeo
     { label: "YouTube", shape: "youtube", href: "https://www.youtube.com/", placeholder: true },
-    { label: "Email", shape: "mail", href: "mailto:sirkay1001@gmail.com?subject=%5BKreate%5D%20" },
+    { label: "Email", shape: "mail", href: mailTo("kreative") },
   ],
 };
 
@@ -116,7 +123,7 @@ export const engineerHero = {
 export const engineerStats = [
   { value: "4+", label: "products shipped since 2024" },
   { value: "5+", label: "years building for production" }, // since 2021
-  { value: "4", label: "teams built with since 2021" },
+  { value: "6", label: "teams built with since 2021" }, // Kay's count, 31 December 2026: the five in `experience`, and GGE, which is only a logo in the strip
   { value: "2", label: "countries, and remote anywhere" }, // Nigeria and The Gambia
 ];
 
@@ -129,7 +136,7 @@ export const engineerPortrait = {
   alt: "Kay's portrait drawn in cyan pixels: the afro, a steady look, the patterned shirt. It turns its head toward your cursor.",
   tag: "A", // the detail callout on the small figure
   open: "About me",
-  openLabel: "About Kay: opens Detail A, his portrait enlarged with a few words about him",
+  openLabel: "Fig. 01, About me: opens Detail A, the portrait enlarged with a few words about me",
 };
 
 export const engineerAbout = {
@@ -181,8 +188,7 @@ export const projects: Project[] = [
     summary:
       "The bank's merchant QR-payments platform: a staff portal for onboarding merchants and a merchant portal for tracking and reconciling payments.",
     stack: [".NET 10", "ASP.NET Core", "EF Core", "SQL Server", "xUnit"],
-    // GTQR results only as relative measures Kay has given (e.g. "40%" / "faster onboarding"),
-    // never raw counts. PLACEHOLDER until he shares one.
+    // no figures for GTQR on the site at all (Kay, 30 December 2026)
     details: [
       "Led it end to end: architecture, security, automated testing, deployment and UAT",
       "A staff portal for onboarding merchants",
@@ -267,12 +273,12 @@ export const projects: Project[] = [
   },
 ];
 
-// The blank sheet at the end of Selected work: held for the next build.
+// The blank sheet at the end of Selected work: held for the visitor, to work with Kay (his idea).
 export const workReserved = {
-  stamp: "Reserved",
+  stamp: "Reserved for you",
   kind: "Your project",
-  title: "This sheet is blank",
-  body: "Held for the next build. A product, a site with a point of view, or an assistant that stays inside the lines.",
+  title: "This sheet is yours",
+  body: "I've kept it blank for what we build together. A product, a site with a point of view, or an assistant that stays inside the lines.",
   cta: "Start a build →",
 };
 
@@ -333,24 +339,26 @@ export const education = [
 // The heading over the logo strip under the kreative hero. The logos are the studio's (/studio/brands)
 export const kreativeBrands = { title: "Brands I've worked with" };
 
+// The cards in "What I'm booked for". Kay changes their words in the studio, under Booking (getOffers in work.ts), and
+// these are what shows until he does. `proof` is who it was for: empty, it doesn't show. K is always both sides
 export const kreativeOffers: Offer[] = [
   {
     code: "A",
     title: "Brand and product content",
     body: "Photo and short-form video for launches, menus, products and socials. Made to be posted, not just admired.",
-    proof: "PLACEHOLDER client",
+    proof: "",
   },
   {
     code: "B",
     title: "Portraits and personal brands",
     body: "Portraits that look like the person on a good day. For founders, artists, profiles and press kits.",
-    proof: "PLACEHOLDER shoot",
+    proof: "",
   },
   {
     code: "C",
     title: "Events and behind the scenes",
     body: "Coverage that catches the in-between moments, delivered fast enough to post while people still care.",
-    proof: "PLACEHOLDER event",
+    proof: "",
   },
   {
     code: "K",
@@ -607,14 +615,16 @@ export const welcome: Greeting = {
     "Otherwise, enjoy the kreative experience.",
   ].join("\n"),
   read: "Read my note",
+  more: "Read more",
   simple: "Simple",
   simpleLine: "Quick and calm",
   kreative: "Kreative",
   kreativeLine: "Full motion",
 };
 export const welcomeSaid = {
-  fold: "Fold it away", // the link, once the note is open
-  alt: "Kay, drawn in particles, standing on the line between his two sides: cyan pixels on the left, warm light on the right",
+  fold: "Fold it away", // the link under the tiles, once the note is open
+  less: "Read less", // the short look's
+  alt: "Kay, drawn in particles, standing on the line between two sides: cyan pixels on the left, warm light on the right",
 };
 
 // what each view is called, in the menu and in the welcome
@@ -650,6 +660,49 @@ export const errorPage = {
   sub: "That one's on me, not you. Try again, or pick a side.",
   retry: "Try again",
 };
+
+// The privacy note (/privacy), a draft for Kay to approve or rewrite. Every line says what the code does, so change it
+// when that changes: the forms (useFormspree.ts), the counting (Visits.tsx), and what the browser keeps (view.ts, ThemeSwitch, kit.tsx)
+export const privacyNote = {
+  title: "Privacy note",
+  about: "What I do with your name, email and message when you write to me, what this website counts, and what your browser remembers.",
+  changed: "2026-12-31",
+  intro: "On a shoot, you'd sign a release for me. This is the same form the other way round: what I do with what you give me, signed by me.",
+  parts: [
+    {
+      id: "when-you-write-to-me",
+      title: "When you write to me",
+      body: "The forms ask for your name, your email and what you have in mind. The call sheet also takes a day, a place and, if you want the website too, a few words about it. I use all of it to answer you and to plan the work.\n\nI don't sell it, and I won't put you on a mailing list.",
+    },
+    {
+      id: "where-it-goes",
+      title: "Where it goes",
+      body: "A service called Formspree takes the form and sends it to my email, which is with Google. Formspree keeps a copy in my account there. This website doesn't keep one.",
+    },
+    {
+      id: "if-youre-only-looking-around",
+      title: "If you're only looking around",
+      body: "I count visits, to see what people look at: which pages, how quickly they open, which country from, on what kind of device, and which website sent them. Cloudflare does the counting. It uses no cookies, and it doesn't follow you to other websites.\n\nThere are no adverts here.",
+    },
+    {
+      id: "what-your-browser-remembers",
+      title: "What your browser remembers",
+      body: "One cookie, for the view you picked, for a year. Your browser also keeps whether you like it light or dark, and whether you paused the motion. None of it says who you are.",
+    },
+    {
+      id: "who-delivers-it",
+      title: "Who delivers it",
+      body: "As with any website, the companies that deliver this one see your internet address when they send you a page, a photo or a film. Here those are Vercel, Cloudflare and Mux. Links to places like Instagram and GitHub take you to their websites, which have their own rules.",
+    },
+    {
+      id: "if-you-change-your-mind",
+      title: "If you change your mind",
+      body: "Ask me what I have from you, or ask me to delete it, and I will.",
+    },
+  ],
+};
+// how the pages and the forms point to it
+export const privacyLinks = { foot: "Privacy", form: "What I do with your details" };
 
 export const seamLinks = {
   engineer: "Software engineer",

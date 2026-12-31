@@ -16,6 +16,9 @@ import { at, CREDIT_FIELDS } from "@/lib/studio/types";
 
 const time = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
 const count = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
+// how wide a tile asks for its picture: a little under its real width, as at that width a sharp phone's three dots
+// to one land just past 480 and would bring the 960 instead, four times the weight for no difference anyone can see
+const TILE = "(min-width: 1024px) 236px, 40vw";
 const link = "text-kre-gold underline decoration-current/30 underline-offset-4 transition-colors hover:decoration-current";
 
 export function WorkFromAddress({ work }: { work: Work }) {
@@ -61,17 +64,17 @@ export default function SimpleWork({ work, settle, set = null, shoot = null, ope
             </li>
           ))}
         </ul>
-        {sets.map((s) => (
+        {sets.map((s, n) => (
           <section key={s.id} id={s.id} className="scroll-mt-20 pt-12">
             <h2 className="type-kre-h2">{s.title}</h2>
             <p className="mt-1 text-sm text-kre-dim">{s.sub}</p>
             <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 lg:grid-cols-4">
-              {s.shots.map((x) => (
+              {s.shots.map((x, i) => (
                 <li key={x.id} data-shoot={x.shoot} className="rise scroll-mt-24">
                   <button type="button" onClick={() => setOpen(x.id)} className="simple-card group block w-full text-left">
                     <span className="relative block aspect-[4/3] overflow-hidden rounded-lg bg-black">
                       <span className="absolute inset-y-0 left-1/2 max-w-full -translate-x-1/2" style={{ aspectRatio: x.ratio }}>
-                        <Picture shot={{ ...x, title: "", alt: "" }} sizes="(min-width: 1024px) 270px, 45vw" />
+                        <Picture shot={{ ...x, title: "", alt: "" }} sizes={aspect(x) < 1 ? "(min-width: 1024px) 120px, 24vw" : TILE} eager={n === 0 && i < 4} />
                       </span>
                       <Play className="right-2.5 top-2.5 size-4" />
                     </span>
@@ -99,11 +102,11 @@ export default function SimpleWork({ work, settle, set = null, shoot = null, ope
   if (!album)
     return (
       <ul className={`grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 ${enter}`}>
-        {albums.map((a) => (
+        {albums.map((a, i) => (
           <li key={a.id} className="rise">
             <Link href={`?set=${a.id}`} className="simple-card group block">
               <span className="relative block aspect-[4/5] overflow-hidden rounded-lg bg-kre-raise">
-                <Picture shot={{ ...(a.cover ?? a.shots[0]), title: "", alt: "" }} sizes="(min-width: 1024px) 270px, 45vw" />
+                <Picture shot={{ ...(a.cover ?? a.shots[0]), title: "", alt: "" }} sizes={aspect(a.cover ?? a.shots[0]) < 1 ? TILE : "(min-width: 1024px) 420px, 62vw"} eager={i < 4} />
               </span>
               <span className="mt-2 block font-semibold leading-snug group-hover:underline">{a.title}</span>
               <span className="block text-sm text-kre-dim">{count(a.shots.length, "photo")}</span>

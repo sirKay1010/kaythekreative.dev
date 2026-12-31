@@ -3,7 +3,9 @@ import localFont from "next/font/local";
 import "./globals.css";
 import Welcome from "@/components/site/Welcome";
 import { themeScript } from "@/components/site/ThemeSwitch";
-import { person, site, socials } from "@/lib/content";
+import Visits from "@/components/site/Visits";
+import { mail, person, site, socials } from "@/lib/content";
+import { metaFor } from "@/lib/meta";
 import { welcomeScript } from "@/lib/view";
 import { getWelcome } from "@/lib/work";
 
@@ -32,43 +34,45 @@ const serif = localFont({
   display: "swap",
 });
 
-const description =
-  "I'm Kay. I build things that work and frame things that matter. Software engineer for fintech, websites and AI assistants, and a photographer and filmmaker. Africa-based, currently in The Gambia and open to remote work.";
-
 export const metadata: Metadata = {
   metadataBase: new URL(site),
-  alternates: { canonical: "./" }, // each page is its own address, whatever link it was reached by
-  title: {
-    default: "kaythekreative · Kay, software engineer, photographer and filmmaker",
-    template: "%s · kaythekreative",
-  },
-  description,
+  ...metaFor.home, // each page has its own (src/lib/meta.ts)
+  alternates: undefined,
+  title: { default: "kaythekreative", template: "%s · kaythekreative" },
   // Preview deploys (like next.kaythekreative.dev) stay out of search.
   robots: process.env.VERCEL_ENV === "preview" ? { index: false, follow: false } : undefined,
-  openGraph: {
-    type: "website",
-    title: "kaythekreative",
-    description,
-    siteName: "kaythekreative",
-  },
-  twitter: { card: "summary_large_image", title: "kaythekreative", description },
 };
 
 // Who the site is about, said so that search engines can tie the two names together
 const about = {
   "@context": "https://schema.org",
-  "@type": "Person",
-  name: person.name,
-  alternateName: ["Kay", "kaythekreative"],
-  url: site,
-  jobTitle: ["Software engineer", "Photographer and filmmaker"],
-  sameAs: [...socials.engineer, ...socials.kreative].filter((s) => s.href.startsWith("https://") && !s.placeholder).map((s) => s.href),
+  "@graph": [
+    { "@type": "WebSite", "@id": `${site}/#website`, url: site, name: "kaythekreative", alternateName: "kay.the.kreative", inLanguage: "en-GB", publisher: { "@id": `${site}/#kay` } },
+    {
+      "@type": "Person",
+      "@id": `${site}/#kay`,
+      name: person.name,
+      alternateName: ["Kay", "kaythekreative"],
+      url: site,
+      image: `${site}/kay/kay-sax.webp`,
+      jobTitle: ["Software engineer", "Photographer and filmmaker"],
+      contactPoint: [
+        { "@type": "ContactPoint", contactType: "Software work", email: mail.engineer.address },
+        { "@type": "ContactPoint", contactType: "Photo and film bookings", email: mail.kreative.address },
+      ],
+      sameAs: [...socials.engineer, ...socials.kreative].filter((s) => s.href.startsWith("https://") && !s.placeholder).map((s) => s.href),
+    },
+  ],
 };
 
 export const viewport: Viewport = {
   themeColor: "#0b0d0f",
   colorScheme: "dark",
 };
+
+// Cloudflare's counter, on the live site once its token is set there. The token isn't a secret: it is in every page.
+// Cloudflare hands it over inside a line of code, and the whole line may be pasted: the token is found in it
+const counter = process.env.VERCEL_ENV === "production" && process.env.CLOUDFLARE_ANALYTICS_TOKEN?.match(/[0-9a-f]{32}/i)?.[0];
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const words = await getWelcome();
@@ -83,6 +87,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <script dangerouslySetInnerHTML={{ __html: welcomeScript }} />
         {children}
         <Welcome words={words} />
+        {counter && <Visits token={counter} />}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(about) }} />
       </body>
     </html>

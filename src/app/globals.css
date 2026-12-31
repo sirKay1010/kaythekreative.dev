@@ -156,6 +156,15 @@ body {
   label:has(> input[type="checkbox"], > input[type="radio"]) {
     cursor: pointer;
   }
+  /* Kay's pictures aren't for taking: nothing to save from a long press on an iPhone, and nothing to drag out (KeepPictures.tsx) */
+  img,
+  video,
+  a:has(img, video) {
+    -webkit-touch-callout: none;
+  }
+  img {
+    -webkit-user-drag: none;
+  }
 }
 
 ::selection {
@@ -229,6 +238,11 @@ body {
   font-size: 30px;
   line-height: 38px;
   letter-spacing: -0.01em;
+  /* the smallest phones: a highlighted line of 15 letters still fits */
+  @media (width < 22rem) {
+    font-size: 27px;
+    line-height: 35px;
+  }
   @media (width >= 48rem) {
     font-size: 40px;
     line-height: 48px;

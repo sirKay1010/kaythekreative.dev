@@ -26,11 +26,12 @@ Kay's idea, 24 December 2026. **The kreative experience** is the site as describ
 structure, words, colours and lettering with the spectacle taken out: simple, but not static (Kay, after a first version that
 was "a little too simple"). Add to it lightly, nothing over the top.
 
-- **The welcome's two looks** (Kay, 30 December 2026): "The note", as described below, and "Two tiles", a tile for each view under the
-  heading (Simple, Kreative; empty and outlined, as the buttons are) with the note folded behind "Read my note". Which one shows and every word is Kay's in the studio, under
+- **The welcome's three looks** (Kay, 30 December 2026): "The note", as described below; "Two tiles", a tile for each view under the
+  heading (Simple, Kreative; empty and outlined, as the buttons are) with the note folded behind "Read my note"; and "Short note", the
+  note's first two lines (only the first if an empty line follows it), a small "Read more" under them that opens the rest, then the two buttons. Which one shows and every word is Kay's in the studio, under
   Welcome (`list.welcome`, `getWelcome` in `work.ts`); `welcome` in `content.ts` is only what shows until he writes his own. In the note a
   new line begins where he pressed Enter, an empty one leaves a gap, and on a computer the box widens to keep each line on one row.
-  `WelcomeScene.tsx` draws both, for the site and the studio's previews alike, and sizes itself to its box (container queries, never `md:`).
+  `WelcomeScene.tsx` draws them all, for the site and the studio's previews alike, and sizes itself to its box (container queries, never `md:`).
 - **The welcome** (`Welcome.tsx`) comes up on a first visit only, on whichever page that is. Kay in particles
   (`portrait.ts`, its `seam`, `gather` and `scatter`) stands on the seam, cyan pixels left and warm light right, behind a note framed
   as in the logo. The note goes with the theme (Kay, 29 December 2026; it was paper in both), and opens once out of the logo itself: the framed K comes up,
@@ -63,8 +64,10 @@ was "a little too simple"). Add to it lightly, nothing over the top.
 - Both halves get equal weight. The engineer side leans toward **freelance and contract work**. Visitors on either side should be able to reach out for that side's work.
 - Kay is remote and open to travel. He currently works at GTBank (GTCO) Gambia.
 - GTQR at GTBank is Kay's full-time job, not contract work: keep it out of the contract offers (it stays in Selected work and Experience).
-- **GTQR is confidential.** Never show real screens. Use the blurred, invented mock (`GtqrMock.tsx`). No raw figures for GTQR anywhere (no merchant counts, test counts or totals): results only as relative measures, such as a percentage improvement, and only ones Kay has given. Check with Kay before adding any more detail.
-- The engineer hero's numbers are general (products, years, teams, countries), never about one product.
+- **GTQR is confidential.** Never show real screens. Use the blurred, invented mock (`GtqrMock.tsx`), where numbers are drawn as bars. **No figures for GTQR on the site at all** (Kay, 30 December 2026; before that, relative ones were allowed). Check with Kay before adding any more detail.
+- The sixth sheet in Selected work is kept blank on purpose: it is reserved for the visitor, to work with Kay (`workReserved`; Kay, 30 December 2026). Not a project that is missing.
+- The engineer hero's numbers are general (products, years, teams, countries), never about one product. The teams are 6: the five in
+  Experience, and GGE, which Kay wants only as a logo (the studio's Brands) and in the count, with no Experience entry (31 December 2026).
 - JusGiveaway is credited as a small team. Kay led the front end and did some backend work.
 - BeepR and the old portfolio card are gone.
 - "Cool, creative and functional." **Absolutely no AI defaults or generic template looks.** Every section needs a real idea behind it.
@@ -120,14 +123,19 @@ src/app/(play)/kreative/     the kreative side, built section by section as Kay 
                               Between the hero and the story, "Brands I've worked with" (LogoStrip). Below the story, "What I'm booked for" (Kay's pick: simple, made a little
                               livelier), then the call sheet, standing in until Kay gets to it
 src/app/studio/               Kay's private studio (see "The studio"). (desk)/ is the signed-in part: shoots, one shoot, film sets, the
-                              bin, brands, the welcome. actions.ts is everything it can do; photo/route.ts develops an uploaded photo, logo/route.ts a logo
-src/app/robots.ts, sitemap.ts for search engines. The sitemap lists the pages (the kreative work pages too), never /old or the studio
+                              bin, brands, the welcome, the booking cards, the privacy note. actions.ts is everything it can do; photo/route.ts develops an uploaded photo, logo/route.ts a logo
+src/app/robots.ts, sitemap.ts for search engines. The sitemap lists the pages (the kreative work pages and the privacy note too), never /old or the studio
+src/app/privacy/page.tsx      the privacy note, one page for both views: a release form the other way round, on paper across the seam.
+                              Its words are the studio's (Privacy; `privacyNote` until Kay changes one). Every line says what the code does, so tell
+                              him when the forms, the counting or what the browser keeps changes. Linked from every footer and under each form (`privacyLinks`)
 src/app/not-found.tsx, error.tsx  an address that isn't on the site (404 torn down the seam) and a page that broke
                               (the logo torn and pulled apart). Both stand on the landing's seam (components/site/Seam.tsx)
 src/app/icon.svg, icon1.png, apple-icon.png, manifest.ts   the kit's icons and the web app manifest
 public/brand/                 the logo kit's files the site uses, with the kit's own names. The whole kit is Kay's (see "The brand")
 public/old/                   the old portfolio, a static export served at /old (see "The old site")
-src/app/opengraph-image.tsx   social preview image: the kit's both-sides frame-lands lockup over the two grounds
+src/app/share/[picture]/route.tsx  the pictures a shared link shows: both.png, engineer.png and kreative.png, the kit's frame-lands
+                              lockups over the grounds
+src/lib/meta.ts               each page's title, description, own address and share picture, the same in both views. Give a new page its own
 src/lib/content.ts            ALL copy and data. Edit here first.
 src/lib/work.ts               getWork(): the kreative pages' work, from the studio's list, with content.ts's stand-ins until there is some.
                               forStory() trims it to what the story draws, as everyone on the landing fetches /kreative ahead
@@ -176,7 +184,7 @@ src/components/kreative/   FocusHero: the viewfinder, a frame inside the page (D
                               CallSheet (the booking form, approved by Kay December 2026: no Crew box, and kay.the.kreative signs it at
                               the foot; on a phone at the right, with the button just under it. It asks for things literally (`callSheetKinds`). Its golden hour, from src/lib/goldenHour.ts, is today's in Banjul until a shoot day is picked (DayPicker),
                               then that day's, with the evening drawn to scale. The full Kay brings in the blueprint and asks about the
-                              website; its email's subject is [Kreate] [Build]),
+                              website; its email's subject is [Shoot] [Build]),
                               FrameCursor (the side's cursor, from the logo), WorkStory (the story; low light, daylight on paper. Its pills are cards showing what is in their set as they float, in
                               two lanes between the title and the caption; Kay, December 2026), FloatCard (what a card carries: a shoot
                               coming soon is "Kreativity in progress" in small (SoonCard), the screen /kreative showed while the side was
@@ -228,10 +236,17 @@ src/components/kreative/   FocusHero: the viewfinder, a frame inside the page (D
                               soft behind (blurred, still turning slowly), and around it are its details: the shoot and Kay's role on one side, the crew, the kit and a slate on the other (upright clips),
                               or in a row under it (wide ones, the picture sized to leave them room; on a short, wide screen beside it). The details are the studio's
                               Credits for that shoot, and one left empty doesn't show. Esc, Close or a press on the soft ones send it
-                              back to its place in the orbit. On a phone it fills the screen, the picture first. Nothing streams
+                              back to its place in the orbit. Its controls (FilmControls, Kay's yes to the drawing, 31 December 2026): play, a
+                              line to drag through it with the logo's red dot, 2x (gold while on, kept for the next films), sound with a volume
+                              slider for a mouse, and full screen, its button the logo's frame. They step aside after three seconds of playing and come back with
+                              the mouse or a tap; a finger held on the picture plays it at 2x until it lets go. An iPhone's full screen is Apple's
+                              own player. The simple view keeps the browser's controls. On a phone it fills the screen, the picture first. Nothing streams
                               until a clip is open, and one video element is kept and reloaded, so the next plays with its
                               sound. Player (the studio's) and stream.ts (a Mux stream: Apple's browsers play it, the rest load
-                              hls.js when one is needed. Never hls.js/light: Mux sends the sound apart, and that one plays it silently), pictures.tsx (shared: a shot or its stand-in, the play mark, and a pill's
+                              hls.js when one is needed. Never hls.js/light: Mux sends the sound apart, and that one plays it silently. A film begins at a size
+                              the visitor's line can bring quickly and sharpens from there, is asked for again when the line drops, and
+                              says LOADING beside the REC light until it rolls. Mux makes each size the first time someone asks for it,
+                              so a film nobody has watched lately takes a few seconds more, once), pictures.tsx (shared: a shot or its stand-in, the play mark, and a pill's
                               square, which shows its set's first picture once there is one). The pills glide from the story to the
                               page with React's ViewTransition (styles in src/app/(play)/kreative/wip.css)
 src/components/studio/        the studio's pages: a light table, each shoot a strip of film, picks circled in rec red pencil
@@ -241,7 +256,10 @@ src/components/site/          LogoStrip (the studio's Brands just under each sid
                               parts list and a credits roll. Headings in `engineerBrands` and `kreativeBrands`. The logos at 1.2
                               times `logoSize`, so their small lettering reads: Kay, 22 December 2026),
                               Logo (every use of the kit: the logo, the wordmark, the frame-lands loops), SideNav, SideMenu, SectionNav
-                              (sliding marker), ContactForm (Formspree), DayPicker (the booking
+                              (sliding marker), ContactForm (the engineering side's), useFormspree (what every form shares: where it sends, its subject, the
+                              least time "sending" stays up), Visits (Cloudflare Web Analytics, Kay's choice, 31 December 2026: only on the live site, once `CLOUDFLARE_ANALYTICS_TOKEN` is in Vercel, never
+                              /studio or /old), KeepPictures (no save menu and no dragging on photos and videos; a determined person can still take
+                              a screenshot), DayPicker (the booking
                               form's calendar in both views, instead of the browser's: a paper leaf, the day ringed in red pencil), SiteFooter, FrameLands and MainLine (the footer's sign-off),
                               ThemeSwitch (light or dark), TurnLink and TurnOver (the particle flip to the other side), Seam (the 404
                               and error pages' ground)
@@ -256,7 +274,7 @@ Kay's brand brief and logo kit (December 2026) are the source; see the memory no
 - **The logo** is the framed K, always framed, never redrawn: use the kit's files through `<Logo variant="..."/>`. The small cut from 32 to 47px, the large from 48px, nothing under 32px. Never beside a separate copy of the name: use a frame-lands version instead. Clear space: a quarter of the frame's height.
 - **The main line:** "I build things that work and frame things that matter." (`taglines.landing`, `mainLine`). Its pairs (things/things, products/memories, websites/moments, apps/stories) change with the footer's loop (every 2.3 to 2.8s); reduced motion keeps the first, screen readers get the one sentence.
 - **The place line:** "Africa-based, currently in The Gambia and open to remote work." (`person.place`)
-- Contact subjects: [Build] and [Kreate].
+- **Each side has its own email** (`mail` in `content.ts`; Kay, 30 December 2026): sirkay1001 for everything engineering, kaythekreative1 for everything kreative. Each side's forms go to a Formspree form of its own (`FORMS` in `useFormspree.ts`; the kreative one since 31 December 2026). Subjects: [Build] and [Shoot] ([Kreate] is retired), and the full Kay is [Shoot] [Build].
 - Retired colours (gone from the site, /old aside): mustard `#d4a935`, the off-whites `#e9edf1` and `#f5e8da`, coral `#ff7a4d`, the old REC red `#ff3b2e`, grease pencil `#f0432c`.
 
 ## Design system
@@ -265,7 +283,7 @@ Kay's brand brief and logo kit (December 2026) are the source; see the memory no
 - **Kreative:** ember `#170c08`, film grain (`.grain`), gold `#f2b562`, Fraunces italic with the SOFT axis at 100 (set once in `@theme`, so every `font-serif` has it). Motifs: light leaks, viewfinder, REC timecode, glowing chips (`.chip-rim`). Rec red `#ff5e3e` (`rec`) is this side's accent and marker, where coral was: "Let's make **something.**", the turn-it-over pills to this side, the full Kay card, the 404's kreative half, the REC dot, warm light. It is the only red on the site: no other reds. On paper rec red is too faint for words (2.6:1), so words in it use `rec-ink`: rec red on dark, a deep red `#bd361a` on paper (Kay's pick, 4.9:1). That deep red is rec red's own light-mode shade, the way amber is gold's, not another red. Don't set it beside gold at the same size. Cyan is the reverse here: faint, and only to mark things: the left corners of the viewfinders, the booking cards and My kreative place's tabs (square, cyan; the right ones round, gold, as in the logo), the thirds, the chips' rims, the full Kay card's blueprint, and highlights (a selection is faint cyan).
 - **Shared:** cream `#f3ede4` for the main text on dark. Instrument Sans for body text. Graphite `#0b0d0f` (`graphite`) is for words on the gold band, in both modes.
 - **Type roles** (`@utility` in `globals.css`, from the brief): `type-label` (mono 11px, 0.18em), `type-body` (17/27), `type-eng-h1` (40/48), `type-eng-h2` (24/32), `type-eng-display` (the big cover and contact headings), `type-kre-h1` (64/66), `type-kre-h2` (36/42). Use them before a size of your own.
-- **Light mode:** dark is the default; the switch in the menu and right of the landing's gauge remembers light (`localStorage` "theme", `data-theme="light"` on `<html>`, put back before the first paint). Engineering on cool paper `#edf0f2`, photo and film on cream `#f3ede4`, text ink `#0b0d0f`, faded text grey `#5f6770`, cyan deepens to `#0071a3`. Gold on paper is one deeper gold, for words, lines, marks, the logo's light files and the particles alike (`kre-gold`, `eng-mark-ink`). Gold words stay gold: no bands behind them and no turning them ink (Kay, December 2026). That gold is **amber `#c98c25`** (Kay's pick, December 2026, over the kit's deep gold `#995c09`, which read brown): `kre-gold` and `eng-mark-ink` in light mode, the particles' tones, the cursor, and the kit's -light files in `public/brand`, recoloured to match. The brand kit and guide are to be updated to it. Rec red's words are deep red (`rec-ink`). Photo and film is **daylight** on paper (Kay's pick): the viewfinder hero (its ground `--focus-ground`, the sun gold on the paper) and My kreative place (`.place`'s variables) go light with the page, so it flows as engineering does on its paper. It is the same tokens with light values, so a new piece that uses the tokens works in both. A `.stay-dark` piece would keep the dark values; none does at the moment. The engineer's portrait brings its own dark ground on paper, cut out to his outline. Canvases ask `isLight()` each frame. /old has no light mode.
+- **Light mode:** dark is the default; the switch in the menu and right of the landing's gauge remembers light (`localStorage` "theme", `data-theme="light"` on `<html>`, put back before the first paint). Engineering on cool paper `#edf0f2`, photo and film on cream `#f3ede4`, text ink `#0b0d0f`, faded text grey `#5f6770`, cyan deepens to `#0071a3`. Gold on paper is one deeper gold, for words, lines, marks, the logo's light files and the particles alike (`kre-gold`, `eng-mark-ink`). Gold words stay gold: no bands behind them and no turning them ink (Kay, December 2026). That gold is **amber `#c98c25`** (Kay's pick, December 2026, over the kit's deep gold `#995c09`, which read brown; it is 2.5:1 on paper, and on 31 December 2026 he saw two deeper ones for small words and kept this): `kre-gold` and `eng-mark-ink` in light mode, the particles' tones, the cursor, and the kit's -light files in `public/brand`, recoloured to match. The brand kit and guide are to be updated to it. Rec red's words are deep red (`rec-ink`). Photo and film is **daylight** on paper (Kay's pick): the viewfinder hero (its ground `--focus-ground`, the sun gold on the paper) and My kreative place (`.place`'s variables) go light with the page, so it flows as engineering does on its paper. It is the same tokens with light values, so a new piece that uses the tokens works in both. A `.stay-dark` piece would keep the dark values; none does at the moment. The engineer's portrait brings its own dark ground on paper, cut out to his outline. Canvases ask `isLight()` each frame. /old has no light mode.
 - Fonts are self-hosted in `src/app/fonts` via `next/font/local`.
 - Keep custom CSS classes inside `@layer components` in `globals.css`, or they override Tailwind utilities. The kreative side's own classes are in `src/app/(play)/kreative/wip.css` (same layer), loaded only by it and the studio, so the landing and the engineering side stay light.
 - Respect `prefers-reduced-motion` everywhere. The landing also has a pause, left of the gauge at the top (`getStill` in `kit.tsx`, remembered between visits): it stops the mark turning by itself, its sway, the light leaks, the grain and the timecode. Anything new there that loops by itself should stop with it (`[data-still]` in `globals.css`). Keep pages light: many visitors are on mobile data in West Africa.
@@ -297,14 +315,21 @@ Kay's brand brief and logo kit (December 2026) are the source; see the memory no
 - **One set of stores.** Localhost, the preview and the live site share the same buckets and Mux environment, so a test upload on localhost is a real one. To test, run a build with `STUDIO_HOME=<a test name>`: it keeps a list of its own, apart from Kay's. Clear up after testing, and never touch what isn't a test.
 - Originals are in the private bucket. The public one has WebP sizes only (160, 480, 960, 1600, 2400 wide), with camera details such as location stripped, at addresses nobody can guess.
 - Uploads go from the browser straight to the stores. The private bucket's CORS only allows kaythekreative.dev, next.kaythekreative.dev and localhost:3000, so uploads don't work from another port.
-- **Signing in:** one password, set by Kay with `npm run studio:password` (never ask for it). `STUDIO_PASSWORD_HASH` and `STUDIO_SECRET` are in `.env.local` and Vercel. Every page, action and route checks for itself (`requireKay`).
+- **Signing in:** one password, set by Kay with `npm run studio:password` (never ask for it). `STUDIO_PASSWORD_HASH` and `STUDIO_SECRET` are in `.env.local` and Vercel. Every page, action and route checks for itself (`requireKay`). Eight wrong passwords, then a quarter of an hour's wait; each guess is counted before it is looked at, so a burst can't slip through (`guess` in `session.ts`).
 - **Import:** `npm run studio:import -- "<content folder>"` lists what it would send; `--go` sends it to the draft. Titles come from the folder's `content-titles.json`. It skips what is there already, so it can be run again. Number plates to blur are in the same file (`blurs`), and the watermark goes on as things go in.
 - Videos are Mux "basic" quality, 1080p at most: free to prepare, about 25 cents a month to store the lot, inside the $20 credit. Don't turn on "plus" or MP4 downloads without asking: they cost.
 - A video's still is the middle of it, or the nearest clear moment if that is black or a title card (`clearMoment`); Kay moves it with the slider.
 - `dbf` and `naming-ceremony` show children's faces: Kay cleared both to go online on 18 December 2026.
-- **Welcome** (`/studio/welcome`, `list.welcome`; Kay, 30 December 2026) is the first visit's welcome: which of its two looks people get,
+- **Welcome** (`/studio/welcome`, `list.welcome`; Kay, 30 December 2026) is the first visit's welcome: which of its three looks people get,
   and its words, for the seasons too. The previews are the real thing at a computer's and a phone's size and follow the typing; "Play it
   full size" plays it over the studio without remembering a view (`tryWelcome`). "Put the first words back" returns to `content.ts`.
+- **Booking** (`/studio/booking`, `list.offers`; Kay, 30 December 2026) is the four cards in "What I'm booked for": each one's name, what
+  it is, and who it was for (a client, a shoot, an event). An empty "who for" doesn't show, and none is made up. The letters stay, as the
+  call sheet knows a card by its letter. `kreativeOffers` is what shows until he changes one.
+- **Privacy** (`/studio/privacy`, `list.privacy`; Kay, 31 December 2026) is the privacy note, typed on as it looks: its title, its first
+  words, and its parts, which he can add to, move and take out (20 at most). Each new line in a part is a paragraph. A part with no words
+  yet stays off the site. Every change dates the note. From his first change the whole note is kept in the list, so later changes to
+  `privacyNote` in `content.ts` no longer reach the site.
 - **Brands** (`/studio/brands`, `list.brands`; Kay's ask, 21 December 2026) are the logos of who Kay has worked with, in the strip
   under each side's hero (LogoStrip): Clients and teams, and Brands I've worked with. Each is on one side or both, on the site or put
   away, in his order; one shows only once it has a logo, so a brand can wait for its logo. A logo can be any PNG, SVG, JPEG or WebP:
@@ -322,10 +347,9 @@ Search the code for `PLACEHOLDER`.
 - The work (`kreativeWork` in `content.ts`): the photos, videos, albums and sets come from the studio, and the stand-ins go as
   soon as it has something to show. Still stand-ins: the filmmaking place's button and page heading
   ("Selected cuts").
-- YouTube or TikTok handle, kreative offer proof lines.
-- Placeholder line: "Booking shoots for 2027".
+- A YouTube or TikTok handle: until there is a real one, the footer leaves it out.
+- Who each booking card was for: Kay writes them in the studio, under Booking.
 - The about card's words (`engineerAbout.body` in `content.ts`) are a first draft from Kay's details on the site. Kay to rewrite.
-- A relative measure for GTQR (for example a percentage improvement), if Kay wants one on the GTQR card.
 
 ## The kreative side
 
@@ -340,10 +364,10 @@ Live at `/kreative` since 18 December 2026, when Kay had "Kreativity in progress
 
 ## Security and speed
 
-- `next.config.ts` sets the security headers. Its content security policy only allows the site itself, Formspree, the media address and Mux (and, in /studio, sending files to the stores), so any new outside service (analytics, a video embed, a booking tool) must be added there first or the browser blocks it. It is off in `npm run dev`: test new services with a build.
+- `next.config.ts` sets the security headers. Its content security policy only allows the site itself, Formspree, the media address, Mux and Cloudflare's visit counter (and, in /studio, sending files to the stores), so any new outside service (a video embed, a booking tool) must be added there first or the browser blocks it. It is off in `npm run dev`: test new services with a build. Cloudflare's counter has its two addresses there (its script and where the counts go), not in /studio.
 - Every font in `layout.tsx` is sent to every visitor. Fraunces is italic only. Martian Mono's stand-in while it loads is "Martian stand-in" in `globals.css`.
-- Files in `public/kay` and `public/work` are kept by browsers for a week: give a changed file a new name.
-- The contact form's hidden `_gotcha` field is a spam trap. Leave it empty and hidden.
+- Files in `public/kay`, `public/work` and `public/brand` are kept by browsers for a week: give a changed file a new name.
+- Every form's hidden `_gotcha` field is a spam trap. Leave it empty and hidden. Every box has a most it takes (`maxLength`).
 - `.github/workflows/check.yml` lints, builds and audits every pull request, on the Node version in `.nvmrc` (22). Dependabot groups small updates into one pull request a month.
 
 ## Next up

@@ -157,31 +157,53 @@ export const newHero = (h: Omit<Hero, "alt" | "face" | "close"> & Partial<Hero>)
 };
 
 /*
- * The welcome a first visit opens on (Kay's idea, 30 December 2026: two looks to pick from, and its words
- * his to change with the seasons). Both looks have the same heading and the same note: "note" has it written
- * out over the two buttons, "tiles" has a tile for each view and folds the note away behind a link.
+ * The welcome a first visit opens on (Kay's idea, 30 December 2026: a few looks to pick from, and its words
+ * his to change with the seasons). They all have the same heading and the same note: "note" has it written out
+ * over the two buttons, "tiles" has a tile for each view and folds the note away behind a link, and "short" has
+ * its first line or two over the buttons, with a small link that opens the rest.
  * In the note, a new line begins wherever Kay pressed Enter, and an empty one leaves a gap.
  */
-export type WelcomeLook = "note" | "tiles";
-export const WELCOME_LOOKS: WelcomeLook[] = ["note", "tiles"];
+export type WelcomeLook = "note" | "tiles" | "short";
+export const WELCOME_LOOKS: WelcomeLook[] = ["note", "tiles", "short"];
 export type Greeting = {
   look: WelcomeLook;
   title: string;
   note: string;
   read: string; // the link that unfolds the note under the tiles
+  more: string; // and the small one that opens the rest of it, in the short look
   simple: string; // the tiles: a name each, and a few words under it
   simpleLine: string;
   kreative: string;
   kreativeLine: string;
 };
 // as many letters as each takes: more, and the note stops fitting a small phone, or a tile's name breaks in two ("Kreative View" fits)
-export const WELCOME_MOST = { title: 50, note: 420, read: 32, simple: 14, simpleLine: 30, kreative: 14, kreativeLine: 30 } as const;
+export const WELCOME_MOST = { title: 50, note: 420, read: 32, more: 32, simple: 14, simpleLine: 30, kreative: 14, kreativeLine: 30 } as const;
 export type WelcomeWord = keyof typeof WELCOME_MOST;
 // the note's lines, and which have a gap before them
 export const noteLines = (note: string) => {
   const all = note.split("\n").map((l) => l.trim());
   return all.flatMap((words, i) => (words ? [{ words, gap: i > 0 && !all[i - 1] }] : []));
 };
+
+// what the short look shows of it, and the rest: the first two lines, or only the first if a gap follows it
+export const shortNote = (lines: ReturnType<typeof noteLines>) => {
+  const n = lines[1]?.gap ? 1 : 2;
+  return [lines.slice(0, n), lines.slice(n)] as const;
+};
+
+/*
+ * The privacy note, his to edit and add to (Kay, 31 December 2026). Its first words are in content.ts, and the
+ * whole note is kept here from his first change to it. In a part, each new line is a paragraph of its own, and a
+ * part with no words yet waits in the studio.
+ */
+export type NotePart = { id: string; title: string; body: string };
+export type Note = { title: string; intro: string; changed: string; parts: NotePart[] }; // changed: the day, as 2026-12-31
+export const NOTE_MOST = { title: 40, intro: 400, name: 60, body: 1500, parts: 20 } as const;
+export const paragraphs = (body: string) => body.split("\n").flatMap((p) => p.trim() || []);
+
+// a card in "What I'm booked for": its words, and as many letters as each takes
+export const OFFER_MOST = { title: 50, body: 200, proof: 60 } as const;
+export type OfferWord = keyof typeof OFFER_MOST;
 
 /*
  * The logos of who Kay has worked with, shown on each side of the site (Clients and teams on the
@@ -231,7 +253,9 @@ export type Catalogue = {
   heroPlay?: HeroPlay; // none yet: it opens on the first and goes through the rest in a new order, as it did before there was a choice
   heroLine?: string; // the line under him there; none yet: the one in content.ts
   brands?: Brand[]; // in the order the site shows them
+  offers?: Record<string, Partial<Record<OfferWord, string>>>; // what he has changed of the booking cards, by their letter; the rest is in content.ts
   welcome?: Partial<Greeting>; // what Kay has changed of the welcome; the rest is in content.ts
+  privacy?: Note; // the privacy note, whole, once Kay has changed it; until then it is the one in content.ts
   old?: Old[];
 };
 

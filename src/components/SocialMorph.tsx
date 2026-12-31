@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import ScrambleText from "@/components/ScrambleText";
-import { socials, type Side } from "@/lib/content";
+import { socials, type Side, type Social } from "@/lib/content";
 import { runTable, SIDE, type TablePalette } from "./socialTable";
 import { onBeat } from "./site/footerBeat";
 
@@ -29,8 +29,11 @@ const PALETTE: Record<Side, TablePalette> = {
 
 const SIDE_PCT = `${Math.round((0.5 - SIDE) * 100)}%`; // where the neighbours stand, for their labels
 
+const real = (side: Side): Social[] => socials[side].filter((s) => !s.placeholder);
+const ITEMS: Record<Side, Social[]> = { engineer: real("engineer"), kreative: real("kreative") };
+
 export default function SocialMorph({ side }: { side: Side }) {
-  const items = socials[side];
+  const items = ITEMS[side];
   const pal = PALETTE[side];
   const canvasRef = useRef<HTMLCanvasElement>(null);
   // where the table has turned to, counted on without wrapping, so it always turns the short way
@@ -106,7 +109,8 @@ export default function SocialMorph({ side }: { side: Side }) {
           target={external ? "_blank" : undefined}
           rel={external ? "noopener noreferrer" : undefined}
           className={`brackets min-w-44 px-6 py-3 text-center ${labelFont}`}
-          aria-live="polite"
+          // read out as someone turns it, not each time it turns by itself
+          aria-live={paused ? "polite" : "off"}
         >
           <ScrambleText text={curItem.label} charset={pal.mono ? "mixed" : "letters"} duration={520} />
         </a>

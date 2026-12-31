@@ -49,15 +49,17 @@ export default function ViewTab({ view }: { view: View }) {
     router.push(path);
   };
   return (
-    <Link
-      href={`${kreativeHome}#work`}
-      onClick={back}
-      aria-label={`Back to ${kreativePlace.toLowerCase()}`}
-      data-cursor=""
-      className="view-tab fixed left-2.5 top-[57px] z-[39] flex items-center gap-1.5 whitespace-nowrap font-mono text-[9px] uppercase leading-none tracking-[0.08em] md:left-6 md:text-[10px] md:tracking-[0.14em]"
-    >
-      <BackIcon className="size-2.5" />
-      Back
-    </Link>
+    <nav aria-label="Back">
+      <Link
+        href={`${kreativeHome}#work`}
+        onClick={back}
+        aria-label={`Back to ${kreativePlace.toLowerCase()}`}
+        data-cursor=""
+        className="view-tab fixed left-2.5 top-[57px] z-[39] flex items-center gap-1.5 whitespace-nowrap font-mono text-[9px] uppercase leading-none tracking-[0.08em] md:left-6 md:text-[10px] md:tracking-[0.14em]"
+      >
+        <BackIcon className="size-2.5" />
+        Back
+      </Link>
+    </nav>
   );
 }

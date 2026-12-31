@@ -10,9 +10,10 @@ import { cancelUpload, newUpload, removeAsset } from "@/lib/studio/mux";
 import { undevelop } from "@/lib/studio/photos";
 import { remove, uploadAddress } from "@/lib/studio/r2";
 import { catchUp, retire, retireLogo, secret } from "@/lib/studio/remake";
-import { letIn, letOut, requireKay, tries } from "@/lib/studio/session";
-import { BRAND_SIDES, CLOSE, CREDIT_FIELDS, HERO_PLAY, heroOrder, LINE_MOST, onSide, marksOf, sameMark, SAX, SOON, SPOTS, slug, toMark, unused, WELCOME_LOOKS, WELCOME_MOST, type BrandSide, type Catalogue, type CreditField, type Credits, type FilmSet, type Greeting, type Hero, type HeroPlay, type Photo, type Shoot, type Soon, type Video, type Watermark, type WelcomeLook } from "@/lib/studio/types";
-import { WORK_TAG } from "@/lib/work";
+import { guess, letIn, letOut, requireKay } from "@/lib/studio/session";
+import { BRAND_SIDES, CLOSE, CREDIT_FIELDS, HERO_PLAY, heroOrder, LINE_MOST, NOTE_MOST, OFFER_MOST, onSide, marksOf, sameMark, SAX, SOON, SPOTS, slug, toMark, unused, WELCOME_LOOKS, WELCOME_MOST, type BrandSide, type Catalogue, type CreditField, type Credits, type FilmSet, type Greeting, type Hero, type HeroPlay, type Note, type NotePart, type OfferWord, type Photo, type Shoot, type Soon, type Video, type Watermark, type WelcomeLook } from "@/lib/studio/types";
+import { kreativeOffers } from "@/lib/content";
+import { noteOf, WORK_TAG } from "@/lib/work";
 
 /*
  * Everything the studio can do. Each one checks it is Kay first, changes the draft, and brings the
@@ -75,13 +76,10 @@ const place = <T extends { id: string }>(xs: T[], id: string, before: string | n
 export async function signIn(_: string | null, form: FormData): Promise<string | null> {
   const password = String(form.get("password") ?? "").slice(0, 400);
   if (!hasPassword()) return "The studio has no password yet. Run npm run studio:password in the project first.";
-  const t = await tries();
-  if (t.tooMany) return `Too many wrong passwords. Try again in ${t.minutes} ${t.minutes === 1 ? "minute" : "minutes"}.`;
-  if (!(await rightPassword(password, process.env.STUDIO_PASSWORD_HASH!))) {
-    await t.wrong();
-    return "That isn't it.";
-  }
-  await t.right();
+  const go = await guess();
+  if ("wait" in go) return go.wait;
+  if (!(await rightPassword(password, process.env.STUDIO_PASSWORD_HASH!))) return "That isn't it.";
+  await go.right();
   await letIn();
   redirect("/studio");
 }
@@ -98,7 +96,7 @@ const newShoot = (list: Catalogue, name: unknown, more: Pick<Shoot, "year" | "so
   const id = slug(title);
   if (!id) throw new Say("Give the shoot a name first.");
   const shoot: Shoot = {
-    id: unused(id, [...list.shoots.map((s) => s.id), "film", "watermark", "brands", "welcome", "bin", "sign-in", "photo", "again", "mark", "tidy", "hero", "hero-photo", "logo"]),
+    id: unused(id, [...list.shoots.map((s) => s.id), "film", "watermark", "brands", "welcome", "booking", "privacy", "bin", "sign-in", "photo", "again", "mark", "tidy", "hero", "hero-photo", "logo"]),
     title,
     sub: "",
     shown: false,
@@ -405,23 +403,88 @@ export const writeWelcome = async (patch: Partial<Greeting>) =>
   edit((list) => {
     const said = only<Greeting>(patch, {
       look: (x) => {
-        if (!WELCOME_LOOKS.includes(x as WelcomeLook)) throw new Say("Pick one of the two looks.");
+        if (!WELCOME_LOOKS.includes(x as WelcomeLook)) throw new Say("Pick one of the looks.");
         return x as WelcomeLook;
       },
       title: (x) => words(x, WELCOME_MOST.title),
       note: (x) => lined(x, WELCOME_MOST.note), // may be empty: then there is no note
       read: (x) => words(x, WELCOME_MOST.read),
+      more: (x) => words(x, WELCOME_MOST.more),
       simple: (x) => words(x, WELCOME_MOST.simple),
       simpleLine: (x) => words(x, WELCOME_MOST.simpleLine),
       kreative: (x) => words(x, WELCOME_MOST.kreative),
       kreativeLine: (x) => words(x, WELCOME_MOST.kreativeLine),
     });
-    for (const k of ["title", "read", "simple", "kreative"] as const) if (said[k] === "") throw new Say("That one can't be empty.");
+    for (const k of ["title", "read", "more", "simple", "kreative"] as const) if (said[k] === "") throw new Say("That one can't be empty.");
     list.welcome = { ...list.welcome, ...said };
   });
 
 // back to the words the site came with (content.ts). The look stays as it is
 export const firstWelcome = async () => edit((list) => void (list.welcome = list.welcome?.look ? { look: list.welcome.look } : undefined));
+
+// ---------- The booking cards: their words, and who each was for ----------
+
+export const writeOffer = async (code: string, patch: Partial<Record<OfferWord, string>>) =>
+  edit((list) => {
+    if (!kreativeOffers.some((o) => o.code === code)) throw new Say("That card isn't one of the four.");
+    const said = only<Record<OfferWord, string>>(patch, {
+      title: (x) => words(x, OFFER_MOST.title),
+      body: (x) => words(x, OFFER_MOST.body),
+      proof: (x) => words(x, OFFER_MOST.proof), // may be empty: then it doesn't show
+    });
+    if (said.title === "" || said.body === "") throw new Say("That one can't be empty.");
+    list.offers = { ...list.offers, [code]: { ...list.offers?.[code], ...said } };
+  });
+
+export const firstOffers = async () => edit((list) => void delete list.offers);
+
+// ---------- The privacy note: its words, and its parts ----------
+
+// the whole note is kept from the first change to it, and every change dates it
+const editNote = (fn: (note: Note) => void) =>
+  edit((list) => {
+    const note = structuredClone(noteOf(list));
+    fn(note);
+    list.privacy = { ...note, changed: new Date().toISOString().slice(0, 10) }; // Banjul keeps UTC
+  });
+const partOf = (note: Note, id: string) => {
+  const p = note.parts.find((x) => x.id === id);
+  if (!p) throw new Say("That part isn't in the note any more. Reload the page.");
+  return p;
+};
+const named = (x: unknown, most: number) => {
+  const name = words(x, most);
+  if (!name) throw new Say("That one can't be empty.");
+  return name;
+};
+
+export const writeNote = async (patch: Partial<Pick<Note, "title" | "intro">>) =>
+  editNote((note) => void Object.assign(note, only<Pick<Note, "title" | "intro">>(patch, { title: (x) => named(x, NOTE_MOST.title), intro: (x) => words(x, NOTE_MOST.intro) })));
+
+export const writePart = async (id: string, patch: Partial<Pick<NotePart, "title" | "body">>) =>
+  editNote((note) => void Object.assign(partOf(note, id), only<Pick<NotePart, "title" | "body">>(patch, { title: (x) => named(x, NOTE_MOST.name), body: (x) => lined(x, NOTE_MOST.body) })));
+
+export const addPart = async (title: string) =>
+  editNote((note) => {
+    if (note.parts.length >= NOTE_MOST.parts) throw new Say(`The note takes ${NOTE_MOST.parts} parts at most.`);
+    const name = named(title, NOTE_MOST.name);
+    note.parts.push({ id: unused(slug(name) || "part", note.parts.map((p) => p.id)), title: name, body: "" });
+  });
+
+export const movePart = async (id: string, before: string | null) =>
+  editNote((note) => {
+    partOf(note, id);
+    place(note.parts, id, before);
+  });
+
+export const removePart = async (id: string) =>
+  editNote((note) => {
+    partOf(note, id);
+    note.parts = note.parts.filter((p) => p.id !== id);
+  });
+
+// back to the words the site came with
+export const firstNote = async () => edit((list) => void delete list.privacy);
 
 // what is left to do. Read afresh, as the page's own list may be a moment behind
 export const leftToMark = async () => act(async () => toMark(await readList("draft")));
