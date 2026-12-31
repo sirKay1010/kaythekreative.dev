@@ -9,11 +9,11 @@ import { mail, type Side } from "@/lib/content";
  * that shows something while it sends.
  */
 
-// Which Formspree form each side sends to. Formspree decides the inbox, not this site: when the kreative side has a
-// form of its own there, sending to kaythekreative1, its address goes here
+// Which Formspree form each side sends to: one each, so each side's messages land in its own inbox. Formspree decides
+// the inbox, not this site
 const FORMS: Record<Side, string> = {
   engineer: "https://formspree.io/f/meozlqpg",
-  kreative: "https://formspree.io/f/meozlqpg",
+  kreative: "https://formspree.io/f/moewbkke",
 };
 
 export type SendState = "idle" | "sending" | "sent" | "error";

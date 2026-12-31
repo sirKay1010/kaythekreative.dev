@@ -257,7 +257,7 @@ src/components/site/          LogoStrip (the studio's Brands just under each sid
                               times `logoSize`, so their small lettering reads: Kay, 22 December 2026),
                               Logo (every use of the kit: the logo, the wordmark, the frame-lands loops), SideNav, SideMenu, SectionNav
                               (sliding marker), ContactForm (the engineering side's), useFormspree (what every form shares: where it sends, its subject, the
-                              spam trap, a pause for anything sent quicker than a person can), Visits (Cloudflare Web Analytics, Kay's choice, 31 December 2026: only on the live site, once `CLOUDFLARE_ANALYTICS_TOKEN` is in Vercel, never
+                              least time "sending" stays up), Visits (Cloudflare Web Analytics, Kay's choice, 31 December 2026: only on the live site, once `CLOUDFLARE_ANALYTICS_TOKEN` is in Vercel, never
                               /studio or /old), KeepPictures (no save menu and no dragging on photos and videos; a determined person can still take
                               a screenshot), DayPicker (the booking
                               form's calendar in both views, instead of the browser's: a paper leaf, the day ringed in red pencil), SiteFooter, FrameLands and MainLine (the footer's sign-off),
@@ -274,7 +274,7 @@ Kay's brand brief and logo kit (December 2026) are the source; see the memory no
 - **The logo** is the framed K, always framed, never redrawn: use the kit's files through `<Logo variant="..."/>`. The small cut from 32 to 47px, the large from 48px, nothing under 32px. Never beside a separate copy of the name: use a frame-lands version instead. Clear space: a quarter of the frame's height.
 - **The main line:** "I build things that work and frame things that matter." (`taglines.landing`, `mainLine`). Its pairs (things/things, products/memories, websites/moments, apps/stories) change with the footer's loop (every 2.3 to 2.8s); reduced motion keeps the first, screen readers get the one sentence.
 - **The place line:** "Africa-based, currently in The Gambia and open to remote work." (`person.place`)
-- **Each side has its own email** (`mail` in `content.ts`; Kay, 30 December 2026): sirkay1001 for everything engineering, kaythekreative1 for everything kreative. Subjects: [Build] and [Shoot] ([Kreate] is retired), and the full Kay is [Shoot] [Build].
+- **Each side has its own email** (`mail` in `content.ts`; Kay, 30 December 2026): sirkay1001 for everything engineering, kaythekreative1 for everything kreative. Each side's forms go to a Formspree form of its own (`FORMS` in `useFormspree.ts`; the kreative one since 31 December 2026). Subjects: [Build] and [Shoot] ([Kreate] is retired), and the full Kay is [Shoot] [Build].
 - Retired colours (gone from the site, /old aside): mustard `#d4a935`, the off-whites `#e9edf1` and `#f5e8da`, coral `#ff7a4d`, the old REC red `#ff3b2e`, grease pencil `#f0432c`.
 
 ## Design system
@@ -349,8 +349,6 @@ Search the code for `PLACEHOLDER`.
   ("Selected cuts").
 - A YouTube or TikTok handle: until there is a real one, the footer leaves it out.
 - Who each booking card was for: Kay writes them in the studio, under Booking.
-- A Formspree form that sends to the kreative email: its address goes in `FORMS` in `useFormspree.ts`. Until then both sides' forms use
-  the one address, and the subject says which side it is.
 - The about card's words (`engineerAbout.body` in `content.ts`) are a first draft from Kay's details on the site. Kay to rewrite.
 
 ## The kreative side
