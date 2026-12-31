@@ -11,9 +11,9 @@ import { undevelop } from "@/lib/studio/photos";
 import { remove, uploadAddress } from "@/lib/studio/r2";
 import { catchUp, retire, retireLogo, secret } from "@/lib/studio/remake";
 import { guess, letIn, letOut, requireKay } from "@/lib/studio/session";
-import { BRAND_SIDES, CLOSE, CREDIT_FIELDS, HERO_PLAY, heroOrder, LINE_MOST, OFFER_MOST, onSide, marksOf, sameMark, SAX, SOON, SPOTS, slug, toMark, unused, WELCOME_LOOKS, WELCOME_MOST, type BrandSide, type Catalogue, type CreditField, type Credits, type FilmSet, type Greeting, type Hero, type HeroPlay, type OfferWord, type Photo, type Shoot, type Soon, type Video, type Watermark, type WelcomeLook } from "@/lib/studio/types";
+import { BRAND_SIDES, CLOSE, CREDIT_FIELDS, HERO_PLAY, heroOrder, LINE_MOST, NOTE_MOST, OFFER_MOST, onSide, marksOf, sameMark, SAX, SOON, SPOTS, slug, toMark, unused, WELCOME_LOOKS, WELCOME_MOST, type BrandSide, type Catalogue, type CreditField, type Credits, type FilmSet, type Greeting, type Hero, type HeroPlay, type Note, type NotePart, type OfferWord, type Photo, type Shoot, type Soon, type Video, type Watermark, type WelcomeLook } from "@/lib/studio/types";
 import { kreativeOffers } from "@/lib/content";
-import { WORK_TAG } from "@/lib/work";
+import { noteOf, WORK_TAG } from "@/lib/work";
 
 /*
  * Everything the studio can do. Each one checks it is Kay first, changes the draft, and brings the
@@ -96,7 +96,7 @@ const newShoot = (list: Catalogue, name: unknown, more: Pick<Shoot, "year" | "so
   const id = slug(title);
   if (!id) throw new Say("Give the shoot a name first.");
   const shoot: Shoot = {
-    id: unused(id, [...list.shoots.map((s) => s.id), "film", "watermark", "brands", "welcome", "booking", "bin", "sign-in", "photo", "again", "mark", "tidy", "hero", "hero-photo", "logo"]),
+    id: unused(id, [...list.shoots.map((s) => s.id), "film", "watermark", "brands", "welcome", "booking", "privacy", "bin", "sign-in", "photo", "again", "mark", "tidy", "hero", "hero-photo", "logo"]),
     title,
     sub: "",
     shown: false,
@@ -437,6 +437,54 @@ export const writeOffer = async (code: string, patch: Partial<Record<OfferWord, 
   });
 
 export const firstOffers = async () => edit((list) => void delete list.offers);
+
+// ---------- The privacy note: its words, and its parts ----------
+
+// the whole note is kept from the first change to it, and every change dates it
+const editNote = (fn: (note: Note) => void) =>
+  edit((list) => {
+    const note = structuredClone(noteOf(list));
+    fn(note);
+    list.privacy = { ...note, changed: new Date().toISOString().slice(0, 10) }; // Banjul keeps UTC
+  });
+const partOf = (note: Note, id: string) => {
+  const p = note.parts.find((x) => x.id === id);
+  if (!p) throw new Say("That part isn't in the note any more. Reload the page.");
+  return p;
+};
+const named = (x: unknown, most: number) => {
+  const name = words(x, most);
+  if (!name) throw new Say("That one can't be empty.");
+  return name;
+};
+
+export const writeNote = async (patch: Partial<Pick<Note, "title" | "intro">>) =>
+  editNote((note) => void Object.assign(note, only<Pick<Note, "title" | "intro">>(patch, { title: (x) => named(x, NOTE_MOST.title), intro: (x) => words(x, NOTE_MOST.intro) })));
+
+export const writePart = async (id: string, patch: Partial<Pick<NotePart, "title" | "body">>) =>
+  editNote((note) => void Object.assign(partOf(note, id), only<Pick<NotePart, "title" | "body">>(patch, { title: (x) => named(x, NOTE_MOST.name), body: (x) => lined(x, NOTE_MOST.body) })));
+
+export const addPart = async (title: string) =>
+  editNote((note) => {
+    if (note.parts.length >= NOTE_MOST.parts) throw new Say(`The note takes ${NOTE_MOST.parts} parts at most.`);
+    const name = named(title, NOTE_MOST.name);
+    note.parts.push({ id: unused(slug(name) || "part", note.parts.map((p) => p.id)), title: name, body: "" });
+  });
+
+export const movePart = async (id: string, before: string | null) =>
+  editNote((note) => {
+    partOf(note, id);
+    place(note.parts, id, before);
+  });
+
+export const removePart = async (id: string) =>
+  editNote((note) => {
+    partOf(note, id);
+    note.parts = note.parts.filter((p) => p.id !== id);
+  });
+
+// back to the words the site came with
+export const firstNote = async () => edit((list) => void delete list.privacy);
 
 // what is left to do. Read afresh, as the page's own list may be a moment behind
 export const leftToMark = async () => act(async () => toMark(await readList("draft")));

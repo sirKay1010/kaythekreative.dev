@@ -1,19 +1,24 @@
 import Link from "next/link";
 import Logo from "@/components/site/Logo";
 import ThemeSwitch from "@/components/site/ThemeSwitch";
-import { mail, person, privacyNote as note, seamLinks } from "@/lib/content";
-import { metaFor } from "@/lib/meta";
+import { mail, person, seamLinks } from "@/lib/content";
+import { metaForNote } from "@/lib/meta";
+import { paragraphs } from "@/lib/studio/types";
+import { getNote } from "@/lib/work";
 
-export const metadata = metaFor.privacy;
+export const generateMetadata = async () => metaForNote((await getNote()).title);
+const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 /*
  * The privacy note, one page for both views and both sides. On a shoot, people sign a release for the
  * photographer. This is that form the other way round: paper laid across the seam between Kay's two sides,
- * saying what he does with what a visitor gives him, and signed by him. Its words are in content.ts, and
- * every line says what the code does, so a change to the forms, the counting or what the browser keeps
- * needs a change there too.
+ * saying what he does with what a visitor gives him, and signed by him. Its words are Kay's in the studio,
+ * under Privacy, and content.ts has the first ones. Every line says what the code does, so a change to the
+ * forms, the counting or what the browser keeps needs a change to it too: tell him.
  */
-export default function Privacy() {
+export default async function Privacy() {
+  const note = await getNote();
+  const parts = note.parts.filter((p) => p.body); // one with no words yet waits in the studio
   const label = "text-[13px] font-semibold text-[#5b3a28]";
   return (
     <div className="relative isolate min-h-svh text-cream">
@@ -36,25 +41,25 @@ export default function Privacy() {
               <h1 className="font-serif text-[clamp(38px,7vw,64px)] italic leading-[0.9]">{note.title}</h1>
               <p className="text-[13px] leading-snug text-[#5b3a28]">
                 Last changed
-                <time dateTime={note.date.iso} className="block font-semibold text-[#1d110b]">
-                  {note.date.said}
+                <time dateTime={note.changed} className="block font-semibold text-[#1d110b]">
+                  {day.format(new Date(note.changed))}
                 </time>
               </p>
             </div>
-            <p className="mt-5 max-w-xl text-[17px] leading-relaxed">{note.intro}</p>
+            {note.intro && <p className="mt-5 max-w-xl text-[17px] leading-relaxed">{note.intro}</p>}
           </header>
           <ol>
-            {note.clauses.map((c, i) => (
-              <li key={c.title} className="grid gap-x-8 gap-y-2 border-b border-[#1d110b]/25 px-5 py-6 md:grid-cols-[11rem_1fr] md:px-10 md:py-7">
+            {parts.map((c, i) => (
+              <li key={c.id} className="grid gap-x-8 gap-y-2 border-b border-[#1d110b]/25 px-5 py-6 md:grid-cols-[11rem_1fr] md:px-10 md:py-7">
                 <h2 className="text-[17px] font-semibold leading-snug">
                   <span aria-hidden className="mr-2 font-serif italic text-[#5b3a28]">
-                    {i + 1}
+                    {i + 1}.
                   </span>
                   {c.title}
                 </h2>
                 <div className="grid gap-3 text-[16px] leading-relaxed">
-                  {c.body.map((p) => (
-                    <p key={p}>{p}</p>
+                  {paragraphs(c.body).map((p, n) => (
+                    <p key={n}>{p}</p>
                   ))}
                 </div>
               </li>

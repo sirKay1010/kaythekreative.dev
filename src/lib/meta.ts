@@ -53,7 +53,9 @@ export const metaFor = {
     description: "Stills in motion by Kay: the films, the reels, the brand ads and everything behind the scenes. Based in The Gambia and open for bookings.",
     share: "kreative",
   }),
-  privacy: page({ path: "/privacy", title: privacyNote.title, description: privacyNote.about, share: "both" }),
 };
+
+// the privacy note under the title Kay gives it in the studio
+export const metaForNote = (title: string) => page({ path: "/privacy", title, description: privacyNote.about, share: "both" });
 
 export const metaForWork = (slug: string) => (slug === "filmmaking" ? metaFor.filmmaking : metaFor.photography);

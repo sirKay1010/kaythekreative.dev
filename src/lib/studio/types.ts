@@ -191,6 +191,16 @@ export const shortNote = (lines: ReturnType<typeof noteLines>) => {
   return [lines.slice(0, n), lines.slice(n)] as const;
 };
 
+/*
+ * The privacy note, his to edit and add to (Kay, 31 December 2026). Its first words are in content.ts, and the
+ * whole note is kept here from his first change to it. In a part, each new line is a paragraph of its own, and a
+ * part with no words yet waits in the studio.
+ */
+export type NotePart = { id: string; title: string; body: string };
+export type Note = { title: string; intro: string; changed: string; parts: NotePart[] }; // changed: the day, as 2026-12-31
+export const NOTE_MOST = { title: 40, intro: 400, name: 60, body: 1500, parts: 20 } as const;
+export const paragraphs = (body: string) => body.split("\n").flatMap((p) => p.trim() || []);
+
 // a card in "What I'm booked for": its words, and as many letters as each takes
 export const OFFER_MOST = { title: 50, body: 200, proof: 60 } as const;
 export type OfferWord = keyof typeof OFFER_MOST;
@@ -245,6 +255,7 @@ export type Catalogue = {
   brands?: Brand[]; // in the order the site shows them
   offers?: Record<string, Partial<Record<OfferWord, string>>>; // what he has changed of the booking cards, by their letter; the rest is in content.ts
   welcome?: Partial<Greeting>; // what Kay has changed of the welcome; the rest is in content.ts
+  privacy?: Note; // the privacy note, whole, once Kay has changed it; until then it is the one in content.ts
   old?: Old[];
 };
 

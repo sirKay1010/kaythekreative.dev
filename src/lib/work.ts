@@ -3,11 +3,11 @@ import path from "node:path";
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import type { HeroPhoto } from "@/components/kreative/HeroPicture";
-import { kreativeHero, kreativeHome, kreativeOffers, kreativeWork, storyPictures, storyPills, storySoon, welcome, type Offer, type Shot, type Work, type WorkSet } from "./content";
+import { kreativeHero, kreativeHome, kreativeOffers, kreativeWork, privacyNote, storyPictures, storyPills, storySoon, welcome, type Offer, type Shot, type Work, type WorkSet } from "./content";
 import { aspect, coverOf } from "@/components/kreative/pictures";
 import { readList } from "./studio/catalogue";
 import { HOME, stored } from "./studio/r2";
-import { alive, heroOrder, logoSrc, onSide, photoSrc, SAX, stillSrc, type Catalogue, type Greeting, type Hero, type HeroPlay, type Photo, type Shoot, type Video } from "./studio/types";
+import { alive, heroOrder, logoSrc, onSide, photoSrc, SAX, stillSrc, type Catalogue, type Greeting, type Hero, type HeroPlay, type Note, type Photo, type Shoot, type Video } from "./studio/types";
 
 /*
  * The work the kreative pages show, from what Kay has put on the site in the studio. The words
@@ -206,6 +206,13 @@ export const getWelcome = async (): Promise<Greeting> => ({ ...welcome, ...(awai
 // the cards in "What I'm booked for", with what Kay has changed of them in the studio
 export const offersOf = (c: Catalogue | null): Offer[] => kreativeOffers.map((o) => ({ ...o, ...c?.offers?.[o.code] }));
 export const getOffers = async () => offersOf(await list());
+
+// the privacy note, as Kay has it in the studio, or as it was first written
+export const noteOf = (c: Catalogue | null): Note => {
+  const { title, intro, changed, parts } = c?.privacy ?? privacyNote;
+  return { title, intro, changed, parts };
+};
+export const getNote = async () => noteOf(await list());
 
 /* The logos of who Kay has worked with, for one side of the site: those he has put on it, with a logo, in his order */
 export type SiteBrand = { id: string; name: string; tone: string; colour: string; ground: string; w: number; h: number };

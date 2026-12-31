@@ -122,11 +122,11 @@ src/app/(play)/kreative/     the kreative side, built section by section as Kay 
                               Between the hero and the story, "Brands I've worked with" (LogoStrip). Below the story, "What I'm booked for" (Kay's pick: simple, made a little
                               livelier), then the call sheet, standing in until Kay gets to it
 src/app/studio/               Kay's private studio (see "The studio"). (desk)/ is the signed-in part: shoots, one shoot, film sets, the
-                              bin, brands, the welcome, the booking cards. actions.ts is everything it can do; photo/route.ts develops an uploaded photo, logo/route.ts a logo
+                              bin, brands, the welcome, the booking cards, the privacy note. actions.ts is everything it can do; photo/route.ts develops an uploaded photo, logo/route.ts a logo
 src/app/robots.ts, sitemap.ts for search engines. The sitemap lists the pages (the kreative work pages and the privacy note too), never /old or the studio
 src/app/privacy/page.tsx      the privacy note, one page for both views: a release form the other way round, on paper across the seam.
-                              Words in `privacyNote`. Every line says what the code does, so change it when the forms, the counting or
-                              what the browser keeps changes. Linked from every footer and under each form (`privacyLinks`)
+                              Its words are the studio's (Privacy; `privacyNote` until Kay changes one). Every line says what the code does, so tell
+                              him when the forms, the counting or what the browser keeps changes. Linked from every footer and under each form (`privacyLinks`)
 src/app/not-found.tsx, error.tsx  an address that isn't on the site (404 torn down the seam) and a page that broke
                               (the logo torn and pulled apart). Both stand on the landing's seam (components/site/Seam.tsx)
 src/app/icon.svg, icon1.png, apple-icon.png, manifest.ts   the kit's icons and the web app manifest
@@ -321,6 +321,10 @@ Kay's brand brief and logo kit (December 2026) are the source; see the memory no
 - **Booking** (`/studio/booking`, `list.offers`; Kay, 30 December 2026) is the four cards in "What I'm booked for": each one's name, what
   it is, and who it was for (a client, a shoot, an event). An empty "who for" doesn't show, and none is made up. The letters stay, as the
   call sheet knows a card by its letter. `kreativeOffers` is what shows until he changes one.
+- **Privacy** (`/studio/privacy`, `list.privacy`; Kay, 31 December 2026) is the privacy note, typed on as it looks: its title, its first
+  words, and its parts, which he can add to, move and take out (20 at most). Each new line in a part is a paragraph. A part with no words
+  yet stays off the site. Every change dates the note. From his first change the whole note is kept in the list, so later changes to
+  `privacyNote` in `content.ts` no longer reach the site.
 - **Brands** (`/studio/brands`, `list.brands`; Kay's ask, 21 December 2026) are the logos of who Kay has worked with, in the strip
   under each side's hero (LogoStrip): Clients and teams, and Brands I've worked with. Each is on one side or both, on the site or put
   away, in his order; one shows only once it has a logo, so a brand can wait for its logo. A logo can be any PNG, SVG, JPEG or WebP:

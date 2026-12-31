@@ -123,7 +123,7 @@ export const engineerHero = {
 export const engineerStats = [
   { value: "4+", label: "products shipped since 2024" },
   { value: "5+", label: "years building for production" }, // since 2021
-  { value: "4", label: "teams built with since 2021" },
+  { value: "6", label: "teams built with since 2021" }, // the five in `experience`, and GGE, which Kay is adding (his count, 31 December 2026)
   { value: "2", label: "countries, and remote anywhere" }, // Nigeria and The Gambia
 ];
 
@@ -666,38 +666,38 @@ export const errorPage = {
 export const privacyNote = {
   title: "Privacy note",
   about: "What I do with your name, email and message when you write to me, what this website counts, and what your browser remembers.",
-  date: { iso: "2026-12-30", said: "30 December 2026" },
+  changed: "2026-12-30",
   intro: "On a shoot, you'd sign a release for me. This is the same form the other way round: what I do with what you give me, signed by me.",
-  clauses: [
+  parts: [
     {
+      id: "when-you-write-to-me",
       title: "When you write to me",
-      body: [
-        "The forms ask for your name, your email and what you have in mind. The call sheet also takes a day, a place and, if you want the website too, a few words about it. I use all of it to answer you and to plan the work.",
-        "I don't sell it, and I won't put you on a mailing list.",
-      ],
+      body: "The forms ask for your name, your email and what you have in mind. The call sheet also takes a day, a place and, if you want the website too, a few words about it. I use all of it to answer you and to plan the work.\n\nI don't sell it, and I won't put you on a mailing list.",
     },
     {
+      id: "where-it-goes",
       title: "Where it goes",
-      body: ["A service called Formspree takes the form and sends it to my email, which is with Google. Formspree keeps a copy in my account there. This website doesn't keep one."],
+      body: "A service called Formspree takes the form and sends it to my email, which is with Google. Formspree keeps a copy in my account there. This website doesn't keep one.",
     },
     {
+      id: "if-youre-only-looking-around",
       title: "If you're only looking around",
-      body: [
-        "I count visits, to see what people look at: which pages, roughly where from, on what kind of device, and which website sent them. Vercel does the counting. It uses no cookies, and it can't tell that you're the same person tomorrow, or follow you to another website.",
-        "There are no adverts here.",
-      ],
+      body: "I count visits, to see what people look at: which pages, roughly where from, on what kind of device, and which website sent them. Vercel does the counting. It uses no cookies, and it can't tell that you're the same person tomorrow, or follow you to another website.\n\nThere are no adverts here.",
     },
     {
+      id: "what-your-browser-remembers",
       title: "What your browser remembers",
-      body: ["One cookie, for the view you picked, for a year. Your browser also keeps whether you like it light or dark, and whether you paused the motion. None of it says who you are."],
+      body: "One cookie, for the view you picked, for a year. Your browser also keeps whether you like it light or dark, and whether you paused the motion. None of it says who you are.",
     },
     {
+      id: "who-delivers-it",
       title: "Who delivers it",
-      body: ["As with any website, the companies that deliver this one see your internet address when they send you a page, a photo or a film. Here those are Vercel, Cloudflare and Mux. Links to places like Instagram and GitHub take you to their websites, which have their own rules."],
+      body: "As with any website, the companies that deliver this one see your internet address when they send you a page, a photo or a film. Here those are Vercel, Cloudflare and Mux. Links to places like Instagram and GitHub take you to their websites, which have their own rules.",
     },
     {
+      id: "if-you-change-your-mind",
       title: "If you change your mind",
-      body: ["Ask me what I have from you, or ask me to delete it, and I will."],
+      body: "Ask me what I have from you, or ask me to delete it, and I will.",
     },
   ],
 };

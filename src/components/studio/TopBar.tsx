@@ -38,12 +38,13 @@ export default function TopBar({ changes, binned }: { changes: number; binned: n
       },
     );
   const links = [
-    { href: "/studio", label: "Shoots", on: path === "/studio" || !["/studio/film", "/studio/hero-photo", "/studio/welcome", "/studio/booking", "/studio/brands", "/studio/watermark", "/studio/bin"].includes(path) },
+    { href: "/studio", label: "Shoots", on: path === "/studio" || !["/studio/film", "/studio/hero-photo", "/studio/welcome", "/studio/booking", "/studio/privacy", "/studio/brands", "/studio/watermark", "/studio/bin"].includes(path) },
     { href: "/studio/film", label: "Film", on: path === "/studio/film" },
     { href: "/studio/hero-photo", label: "Hero", on: path === "/studio/hero-photo" },
     { href: "/studio/welcome", label: "Welcome", on: path === "/studio/welcome" },
     { href: "/studio/booking", label: "Booking", on: path === "/studio/booking" },
     { href: "/studio/brands", label: "Brands", on: path === "/studio/brands" },
+    { href: "/studio/privacy", label: "Privacy", on: path === "/studio/privacy" },
     { href: "/studio/watermark", label: "Watermark", short: "Mark", on: path === "/studio/watermark" },
     ...(binned ? [{ href: "/studio/bin", label: `Bin (${binned})`, on: path === "/studio/bin" }] : []),
   ];
